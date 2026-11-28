@@ -71,5 +71,10 @@ for (const g of list) {
   grid.append(a);
 }
 </script>
+<script>
+// iPhone/iPad の拡大（ピンチ・ダブルタップ）をふせぐ
+(function(){const stop=e=>e.preventDefault();["gesturestart","gesturechange","gestureend","dblclick"].forEach(t=>document.addEventListener(t,stop,{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});})();
+</script>
 </body>
 </html>

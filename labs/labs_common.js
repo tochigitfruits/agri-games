@@ -1,6 +1,28 @@
 // とちぎ農研セ 研究室ゲーム 共通部品
 // 使い方は LABS_SPEC.md の「共通部品」を参照。<script src="labs_common.js"> を body の最後（ゲームの script の前）で読み込む。
 "use strict";
+// ---- 画面の拡大（ピンチ・ダブルタップ）をふせぐ。iPhone/iPad の Safari は user-scalable=no を無視するため ----
+(function noZoom() {
+  const stop = e => e.preventDefault();
+  ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener("dblclick", stop, { passive: false });
+  // それでも拡大されてしまったら、ビューポートを設定しなおして元の大きさにもどす
+  const vv = window.visualViewport, meta = document.querySelector('meta[name="viewport"]');
+  if (vv && meta) {
+    const base = meta.getAttribute("content");
+    let t = 0;
+    vv.addEventListener("resize", () => {
+      if (vv.scale <= 1.01) return;
+      clearTimeout(t);
+      t = setTimeout(() => {
+        meta.setAttribute("content", "width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no");
+        setTimeout(() => meta.setAttribute("content", base), 300);
+      }, 150);
+    });
+  }
+})();
+
 const LAB = (() => {
   const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
   let opt = null, bar, stage, toastEl, toastT = 0, scoreEl, timeEl, curLevel = "normal", timerObj = null;
@@ -60,7 +82,6 @@ const LAB = (() => {
     scoreEl = bar.querySelector("#labscore"); timeEl = bar.querySelector("#labtime");
     bar.querySelector(".back").addEventListener("click", () => { sfx("tap"); goMenu(); });
     // 画面の拡大・スクロールをふせぐ
-    document.addEventListener("gesturestart", e => e.preventDefault());
     document.addEventListener("contextmenu", e => e.preventDefault());
     showTitle();
   }

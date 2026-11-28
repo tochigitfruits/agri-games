@@ -4,7 +4,7 @@
   --red:#d32f2f; --blue:#1976d2; --ink:#33291f; --accent:var(--green);
   --u:min(1vw,1.6vh);           /* 画面に合わせた基準の長さ */
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation} /* iPhone/iPad のダブルタップ拡大をふせぐ（スクロール枠の中でも効くよう全要素に） */
 html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);
   font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;
   user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
