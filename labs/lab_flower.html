@@ -31,7 +31,8 @@
 .gnote{font-size:max(13px,calc(var(--u)*1.55));color:#6d5a78;font-weight:700;line-height:1.45}
 .gnote b{color:var(--pu2)}
 @media (orientation:portrait){
-  .goal{grid-template-columns:minmax(0,36%) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"p t" "p i";height:calc(var(--u)*27)}
+  .goal{grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"p t" "p i";height:auto;min-height:calc(var(--u)*27)}
+  .grows{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}.gk,.gnote,.grows .chip{font-size:max(11px,calc(var(--u)*1.5))}.goal .gt{font-size:max(14px,calc(var(--u)*2.2))}.gnote{line-height:1.3}
   .goal .gp{min-height:0}
 }
 /* なえ・おや */
@@ -53,7 +54,7 @@
 .plant.empty{cursor:default;background:rgba(255,255,255,.55);border-style:dashed;align-items:center;justify-content:center;color:#c9a9d8;
   font-size:calc(var(--u)*6)}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding-top:2px}
-.plant .chips{min-height:calc(var(--chip)*4.3)}
+.plant .chips{min-height:0}
 .chip{font-size:var(--chip);font-weight:900;line-height:1.35;padding:0 .45em;border-radius:99px;white-space:nowrap;
   background:#fff;color:#5b4a66;border:2px solid #c9b6d6}
 .chip.ok{background:#2e7d32;color:#fff;border-color:#1b5e20}
@@ -78,8 +79,20 @@
 .cross .ct{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-weight:900;color:var(--pu2);font-size:max(14px,calc(var(--u)*1.9))}
 @keyframes fl-sweep{0%{left:0;transform:rotate(-14deg)}50%{left:calc(100% - max(54px,calc(var(--u)*8)));transform:rotate(8deg)}100%{left:0;transform:rotate(-14deg)}}
 @keyframes fl-pol{0%{opacity:0;transform:translateY(0) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--u)*-4)) scale(1.3)}}
-.row4.six{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media (orientation:portrait){.row4.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.row4.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.row4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.row4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row4.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.row4.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.row4.n5 .chip,.row4.n6 .chip{font-size:max(11px,calc(var(--chip)*.78));padding:0 .3em}
+.row4.n5 .qc,.row4.n6 .qc{font-size:max(10px,calc(var(--chip)*.7))}
+@media (orientation:portrait){.row4.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.row4.n5,.row4.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plant .chip.no{display:none}.plant .chip{font-size:max(11px,calc(var(--chip)*.78));padding:0 .3em}.plant .qc{font-size:max(10px,calc(var(--chip)*.7))}}
+/* ひんしつ（星） */
+.qs{display:flex;flex-direction:column;gap:0;width:100%;padding:0 2px}
+.qc{display:flex;justify-content:space-between;align-items:baseline;gap:.4em;font-weight:800;color:#5b4a66;font-size:max(11px,calc(var(--chip)*.8));line-height:1.3;white-space:nowrap}
+.qc .st{font-style:normal;color:#f2a30f;letter-spacing:-.06em}.qc .st s{text-decoration:none;color:#d3c8da}
+.qs.inl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 14px;width:auto}
+.qs.inl .qc{font-size:max(14px,calc(var(--u)*1.7));gap:.5em}
+.chip.dis.ok{background:#2e7d32;color:#fff;border-color:#1b5e20}.chip.dis.bad{background:#fff;color:#a03030;border-color:#d99}
+.plant .tag{position:absolute;right:5px;top:5px;z-index:2;background:#2e7d32;color:#fff;font-weight:900;border-radius:99px;padding:0 .6em;font-size:max(11px,calc(var(--chip)*.8))}
 .plant.locked{cursor:default}
 /* きめる */
 .dz{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:var(--gap);padding:var(--gap);overflow:auto}
@@ -190,133 +203,155 @@ function floret(x, y, rot, s, shape, type, pal, shade) {
   g += `<circle r="${type === "double" ? 1.3 : 1.7}" fill="#eadf7a" stroke="#a89a2a" stroke-width=".5"/></g>`;
   return g;
 }
-function leaf(tx, ty, rot, L, W, tone) {
+function leaf(tx, ty, rot, L, W, tone, weak, sd) {
   const N = 7, hw = u => W * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.9);
   const R = []; for (let k = 0; k < N; k++) { R.push([hw(k / N), -L * k / N]); const u1 = (k + 0.72) / N; R.push([hw(u1) + 3.2, -L * u1]); }
   let d = "M0 0"; R.forEach(p => d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`); d += `L0 ${-L}`;
   for (let i = R.length - 1; i >= 0; i--) d += `L${(-R[i][0]).toFixed(1)} ${R[i][1].toFixed(1)}`; d += "Z";
   let v = `<path d="M0 -1L0 ${-L * 0.9}" stroke="${mix(tone, 0.4)}" stroke-width="1.2" fill="none"/>`;
   [0.3, 0.5, 0.7].forEach(u => { v += `<path d="M0 ${-L * u}L${W * 0.55} ${-L * (u + 0.13)}M0 ${-L * u}L${-W * 0.55} ${-L * (u + 0.13)}" stroke="${mix(tone, 0.35)}" stroke-width=".8" fill="none"/>`; });
-  return `<g transform="translate(${tx} ${ty}) rotate(${rot})"><path d="${d}" fill="${tone}" stroke="${mix(tone, -0.4)}" stroke-width="1" stroke-linejoin="round"/>${v}</g>`;
+  let sp = "";
+  if (weak) {            // うどんこ病：葉に 白い 粉のような 斑点
+    for (let i = 0; i < 9; i++) {
+      const u = 0.12 + 0.8 * ((i * 0.618 + (sd || 0) * 0.37) % 1), side = ((i * 0.43 + 0.17 + (sd || 0) * 0.2) % 1) * 2 - 1;
+      sp += `<circle cx="${(side * hw(u) * 0.7).toFixed(1)}" cy="${(-L * u).toFixed(1)}" r="${(4 + (i % 3) * 1.3).toFixed(1)}" fill="#f4f4ec" opacity=".55"/>`;
+    }
+    for (let i = 0; i < 34; i++) {
+      const u = 0.1 + 0.84 * ((i * 0.7548 + (sd || 0) * 0.29) % 1), side = ((i * 0.5698 + 0.1 + (sd || 0) * 0.13) % 1) * 2 - 1;
+      sp += `<circle cx="${(side * hw(u) * 0.82).toFixed(1)}" cy="${(-L * u).toFixed(1)}" r="${(1.4 + (i % 4) * 0.7).toFixed(1)}" fill="#fff" opacity=".95"/>`;
+    }
+  }
+  return `<g transform="translate(${tx} ${ty}) rotate(${rot})"><path d="${d}" fill="${tone}" stroke="${mix(tone, -0.4)}" stroke-width="1" stroke-linejoin="round"/>${v}${sp}</g>`;
 }
+const hq = (i, m) => hv(i * m + 3) * 2;                 // -1〜1 の ならべかたで きまる ばらつき
+const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+// 品質：t.q = { u: そろい, s: 花房の大きさ, c: しまり }（1〜5）。t.lw に 弱い因子が あれば 葉に うどんこ病
 function drawAjisai(t, size) {
+  const q = t.q || { u: 5, s: 5, c: 5 }, weak = !!(t.lw && (t.lw[0] || t.lw[1]));
+  const ju = (5 - q.u) / 4, kc = (q.c - 1) / 4, gap = 1 - kc, sc = 0.55 + 0.1125 * (q.s - 1), fm = 0.58 + 0.42 * kc;
   const pal = PAL[t.color], sh = t.shape, ty = t.type;
-  let s = leaf(-8, 20, -116, 48, 17, "#3f8f3a") + leaf(8, 20, 116, 48, 17, "#4a9a3f");
+  let s = leaf(-8, 22, -112, 56, 19, "#3f8f3a", weak, 0) + leaf(8, 22, 112, 56, 19, "#4a9a3f", weak, 1);
+  s += `<g transform="scale(${sc.toFixed(3)})">`;
   if (t.form === "temari") {
     // てまり：小花 19こを ぎっしり まるく（中心ほど手前・大きい）
-    const N = 19, R = 34;
-    s += `<circle r="38" fill="${t.color === "rainbow" ? "#b4a3c6" : mix(pal.f, t.color === "white" ? -0.16 : -0.3)}"/>`;
+    const N = 19, R = 34 * (1 + gap * 0.1);
+    if (kc > 0.02) s += `<circle r="38" fill="${t.color === "rainbow" ? "#b4a3c6" : mix(pal.f, t.color === "white" ? -0.16 : -0.3)}" opacity="${kc.toFixed(2)}"/>`;
     for (let i = N - 1; i >= 0; i--) {
-      const r = R * Math.sqrt((i + 0.5) / N), th = i * 2.39996, x = r * Math.cos(th), y = r * Math.sin(th), rel = r / R;
-      const light = Math.max(-0.16, Math.min(0.16, -(x * 0.5 + y * 0.85) / R * 0.13 + hv(i) * 0.05));
-      s += floret(x, y, (i * 47) % 90, 1 - 0.2 * rel * rel, sh, ty, palAt(t, i), light);
+      const r = R * Math.sqrt((i + 0.5) / N), th = i * 2.39996, rel = r / R;
+      const x = r * Math.cos(th) + gap * 6 * hq(i, 7), y = r * Math.sin(th) + gap * 6 * hq(i, 11);
+      const light = clampN(clampN(-(x * 0.5 + y * 0.85) / R * 0.13 + hv(i) * 0.05, -0.16, 0.16) + ju * 0.6 * hq(i, 5), -0.45, 0.5);
+      s += floret(x, y, (i * 47) % 90, (1 - 0.2 * rel * rel) * (1 + ju * 0.5 * hq(i, 3)) * fm, sh, ty, palAt(t, i), light);
     }
   } else {
     // がくざき：まわりに 大きな小花 9こ、まんなかに ちいさな つぶつぶ
-    const M = 9, RR = 33;
+    const M = 9, RR = 33 * (1 + gap * 0.12);
     for (let k = 0; k < M; k++) {
-      const a = k / M * 2 * Math.PI - Math.PI / 2, x = RR * Math.cos(a), y = RR * Math.sin(a);
-      const light = Math.max(-0.14, Math.min(0.14, -(x * 0.5 + y * 0.85) / RR * 0.1 + hv(k) * 0.05));
-      s += floret(x, y, (k % 2) * 45 + 12 + hv(k) * 14, 1, sh, ty, palAt(t, k), light);
+      const a = k / M * 2 * Math.PI - Math.PI / 2, x = RR * Math.cos(a) + gap * 3 * hq(k, 7), y = RR * Math.sin(a) + gap * 3 * hq(k, 11);
+      const light = clampN(clampN(-(x * 0.5 + y * 0.85) / RR * 0.1 + hv(k) * 0.05, -0.14, 0.14) + ju * 0.6 * hq(k, 5), -0.45, 0.5);
+      s += floret(x, y, (k % 2) * 45 + 12 + hv(k) * 14, (1 + ju * 0.5 * hq(k, 3)) * fm, sh, ty, palAt(t, k), light);
     }
-    s += `<circle r="21.5" fill="#7d9a54" stroke="#5c7a3a" stroke-width=".8"/>`;
+    s += `<circle r="${(21.5 * (0.8 + 0.2 * kc)).toFixed(1)}" fill="#7d9a54" stroke="#5c7a3a" stroke-width=".8"/>`;
     const B = 37;
     for (let i = 0; i < B; i++) {
-      const r = 18.3 * Math.sqrt((i + 0.5) / B), th = i * 2.39996, x = r * Math.cos(th), y = r * Math.sin(th);
-      const bp = palAt(t, i);
-      s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.7" fill="${bp.bud}" stroke="${bp.budS}" stroke-width=".6"/>` +
+      const r = 18.3 * Math.sqrt((i + 0.5) / B) * (0.85 + 0.15 * kc), th = i * 2.39996, x = r * Math.cos(th), y = r * Math.sin(th);
+      const bp = palAt(t, i), br = 2.7 * (0.7 + 0.3 * kc) * (1 + ju * 0.3 * hq(i, 3));
+      s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${br.toFixed(2)}" fill="${bp.bud}" stroke="${bp.budS}" stroke-width=".6"/>` +
            `<circle cx="${(x - 0.8).toFixed(2)}" cy="${(y - 0.9).toFixed(2)}" r=".8" fill="#fff" opacity=".7"/>`;
     }
   }
+  s += "</g>";
   const w = size ? `width="${size}" height="${size}"` : `width="100%" height="100%"`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -50 124 100" ${w} role="img" aria-label="あじさい">${s}</svg>`;
 }
 const BRUSH = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 43L27 21" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/><path d="M25 23L32 16" stroke="#9aa0a6" stroke-width="6.5"/><path d="M31 17C34 8 40 5 45 3C44 9 41 15 34 21Z" fill="#f2c14e" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="43" cy="6" r="2.6" fill="#ffe27a"/></svg>`;
 
 /* ============ ゲーム ============ */
-const CFG = { easy: { maxGen: 2, seeds: 4, guar: true, check: true }, normal: { maxGen: 3, seeds: 5, guar: true, check: true },
-  hard: { maxGen: 3, seeds: 6, guar: false, check: false }, super: { maxGen: 4, seeds: 8, guar: false, check: false, hidden: true } };
+// maxGen＝選抜の回数、seeds＝1回の苗、parents＝親の棚、guar＝1株は見た目が最も理想に近い組合せ、check＝見た目の一致チェック、stars＝品質を星で出す
+const CFG = { easy: { maxGen: 2, seeds: 3, parents: 3, guar: true, check: true, stars: true }, normal: { maxGen: 3, seeds: 3, parents: 4, guar: false, check: true, stars: true },
+  hard: { maxGen: 3, seeds: 4, parents: 4, guar: false, check: false, stars: false }, super: { maxGen: 4, seeds: 4, parents: 4, guar: false, check: false, stars: false, hidden: true } };
+const QK = ["u", "s", "c"];
+const QJP = { u: "そろい", s: "大きさ", c: "しまり" }, QJPX = { u: "そろい", s: "花房の大きさ", c: "しまり" };
+const QLOW = [1, 2, 2, 3], QMID = [2, 3, 3, 4], QHI = [4, 5, 5, 5];
 let S = null, runId = 0, goal = null, curLevel = "normal";
 const $ = s => LAB.stage.querySelector(s);
 function later(fn, ms) { const id = runId; return setTimeout(() => { if (id === runId) fn(); }, ms); }
 const rt = () => { const t = {}; KEYS.forEach(k => t[k] = LAB.pick(VALS[k])); return t; };
 const matchN = t => KEYS.filter(k => t[k] === S.goal[k]).length;
+const isWeak = t => !!(t.lw && (t.lw[0] || t.lw[1]));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function clearGame() { Array.from(LAB.stage.children).forEach(c => { if (!c.classList.contains("overlay") && c.id !== "labtoast") c.remove(); }); }
+const qOf = pool => ({ u: LAB.pick(pool), s: LAB.pick(pool), c: LAB.pick(pool) });
+// 品質：子の値 ＝ 両親の平均 ＋ ばらつき（−1.5〜＋1.5）を 四捨五入して 1〜5
+const qChild = (a, b) => { const q = {}; QK.forEach(k => q[k] = clampN(Math.round((a.q[k] + b.q[k]) / 2 + LAB.rand(-1.5, 1.5)), 1, 5)); return q; };
+// 点数（満点 1000）。easy〜hard：見た目 4×150＋品質 3×最大133／super：見た目 4×125＋品質 3×最大100＋病気に強い 200
+function scoreParts(t, hidden) {
+  const m = matchN(t), QP = hidden ? { 5: 100, 4: 67, 3: 33 } : { 5: 133, 4: 89, 3: 44 };
+  const app = m * (hidden ? 125 : 150), qual = QK.reduce((a, k) => a + (QP[t.q[k]] || 0), 0), dis = hidden && !isWeak(t) ? 200 : 0;
+  let total = app + qual + dis; if (!hidden && m === 4 && QK.every(k => t.q[k] === 5)) total = 1000;
+  return { m, app, qual, dis, total };
+}
+const scoreOf = t => scoreParts(t, S.hidden).total;
 
 /* ---- スーパーハード：かくれた性質（各特徴 2つの因子。見た目は優性） ---- */
-const phenoOf = g => { const t = { g }; KEYS.forEach(k => t[k] = domOf(k, g[k][0], g[k][1])); return t; };
-function crossT(k, a, b) {                       // 1つの特徴で 子が もちうる 因子の組（a,b は 因子 2つの配列）
-  const m = new Map(); a.forEach(x => b.forEach(y => { const p = [x, y].sort(); m.set(p.join("|"), p); })); return [...m.values()];
-}
-// 設定した理想の花に、4株の たなから 3せだい いないに とどけるか（さいりょうの えらびかたを したとき）
-function reachable(shelf, goal) {
-  const perm = (a) => a.length < 2 ? [a] : a.flatMap((x, i) => perm(a.filter((_, j) => j !== i)).map(r => [x].concat(r)));
-  for (const o of perm([0, 1, 2, 3])) {
-    if (o[0] > o[1]) continue;
-    const okAt = [true, true, true];
-    for (const k of KEYS) {
-      let cur = crossT(k, shelf[o[0]].g[k], shelf[o[1]].g[k]);
-      for (let n = 0; n < 3; n++) {
-        if (n > 0) { const m = new Map(); cur.forEach(c => crossT(k, c, shelf[o[n + 1]].g[k]).forEach(p => m.set(p.join("|"), p))); cur = [...m.values()]; }
-        if (!cur.some(p => domOf(k, p[0], p[1]) === goal[k])) okAt[n] = false;
-      }
-    }
-    if (okAt.some(Boolean)) return true;
-  }
-  return false;
-}
+// g＝因子、lw＝連鎖している「病気によわい因子」（g[lk] の 2つに 対応。true＝よわい因子あり）、q＝品質
+const phenoOf = (g, lw, q, extra) => { const t = Object.assign({ g, lw, q }, extra || {}); KEYS.forEach(k => t[k] = domOf(k, g[k][0], g[k][1])); return t; };
 function genShelfSuper(goal) {
-  for (let tries = 0; tries < 4000; tries++) {
-    const g = [{}, {}, {}, {}];
+  const lk = S.lk, others = KEYS.filter(k => k !== lk), os = LAB.shuffle(others);
+  const specs = [{ hold: [lk, os[0], os[1]], pool: QLOW, w: "F" }, { hold: [os[2]], pool: QHI, w: "W" },
+                 { hold: LAB.shuffle(others).slice(0, 2), pool: QMID, w: "W" }, { hold: [LAB.pick(others)], pool: [5, 5, 4], w: "E" }];
+  const idx = (k, v) => DOM[k].indexOf(v), gi = k => idx(k, goal[k]);
+  const rec = k => { const r = DOM[k].filter(v => idx(k, v) > gi(k)); return r.length ? r : DOM[k].filter(v => v !== goal[k]); };   // りそうより 劣性な 値
+  return LAB.shuffle(specs.map(sp => {
+    const g = {};
     KEYS.forEach(k => {
-      const holders = LAB.shuffle([0, 1, 2, 3]).slice(0, 2), all = VALS[k];
-      g.forEach((gg, i) => {
-        if (holders.includes(i)) gg[k] = LAB.shuffle([goal[k], LAB.pick(all)]);
-        else { let a, b; do { a = LAB.pick(all); b = LAB.pick(all); } while (domOf(k, a, b) === goal[k]); gg[k] = [a, b]; }
-      });
+      const holds = sp.hold.includes(k);
+      if (k === lk) { g[k] = sp.w === "F" ? [goal[k], goal[k]] : [LAB.pick(rec(k)), LAB.pick(rec(k))]; return; }
+      if (holds) { const ys = DOM[k].filter(v => idx(k, v) >= gi(k)); g[k] = LAB.shuffle([goal[k], LAB.pick(ys)]); return; }
+      const xs = DOM[k].filter((v, i) => i < gi(k));
+      if (xs.length && Math.random() < 0.35) { g[k] = LAB.shuffle([LAB.pick(xs), goal[k]]); return; }      // 劣性で かくれて もつ
+      let a, b; do { a = LAB.pick(VALS[k]); b = LAB.pick(VALS[k]); } while (domOf(k, a, b) === goal[k]); g[k] = [a, b];
     });
-    const shelf = g.map(phenoOf);
-    if (shelf.some(t => KEYS.every(k => t[k] === goal[k]))) continue;
-    let ok = true;
-    for (let i = 0; i < 4 && ok; i++) for (let j = i + 1; j < 4; j++) if (KEYS.filter(k => shelf[i][k] !== shelf[j][k]).length < 2) { ok = false; break; }
-    if (ok && reachable(shelf, goal)) return shelf;
-  }
-  // さいごの ほしょう：全ての 因子が 理想の ぞくせいを もつ 親を 2株、のこりは ランダム
-  const g = [0, 1, 2, 3].map(i => { const o = {}; KEYS.forEach(k => o[k] = i < 2 ? [goal[k], LAB.pick(VALS[k])] : [LAB.pick(VALS[k]), LAB.pick(VALS[k])]); return o; });
-  return g.map(phenoOf);
+    const w = sp.w !== "E";
+    return phenoOf(g, [w, w], qOf(sp.pool), sp.w === "E" ? { elite: true } : {});
+  }));
 }
 function genShelf(goal, lv) {
   if (lv === "super") return genShelfSuper(goal);
-  for (let tries = 0; tries < 1000; tries++) {
-    const shelf = [rt(), rt(), rt(), rt()];
-    KEYS.forEach(k => {
-      const nHold = lv === "hard" ? 2 : (Math.random() < 0.5 ? 1 : 2);
-      const holders = LAB.shuffle([0, 1, 2, 3]).slice(0, nHold);
-      shelf.forEach((t, i) => { t[k] = holders.includes(i) ? goal[k] : LAB.pick(VALS[k].filter(v => v !== goal[k])); });
-    });
-    if (shelf.some(t => KEYS.every(k => t[k] === goal[k]))) continue;             // 1株で全部一致する親は置かない
-    let ok = true;
-    for (let i = 0; i < 4 && ok; i++) for (let j = i + 1; j < 4; j++) if (KEYS.filter(k => shelf[i][k] !== shelf[j][k]).length < 2) { ok = false; break; }
-    if (ok) return shelf;
-  }
+  // りそうの 特徴を 多く もつ おやほど 品質が ひくい。品質の たかい おやは 特徴を 1つしか もたない
+  const ks = LAB.shuffle(KEYS), n = CFG[lv].parents;
+  const spec = n === 3 ? [[[ks[0], ks[1], ks[2]], QLOW], [[ks[3]], QHI], [[LAB.pick(KEYS)], QHI]]
+    : [[[ks[0], ks[1], ks[2]], QLOW], [[ks[3]], QHI], [LAB.shuffle(ks.slice(0, 3)).slice(0, 2), QMID], [[LAB.pick(ks)], QHI]];
+  return LAB.shuffle(spec.map(([hold, pool]) => { const t = { q: qOf(pool) }; KEYS.forEach(k => t[k] = hold.includes(k) ? goal[k] : LAB.pick(VALS[k].filter(v => v !== goal[k]))); return t; }));
 }
 function makeSeeds(A, B) {
-  const n = CFG[curLevel].seeds, out = [];
+  const cf = CFG[curLevel], n = cf.seeds, out = [];
   for (let i = 0; i < n; i++) {
-    const t = {};
-    if (CFG[curLevel].hidden) {                                                                            // 因子を 1つずつ 親から うけつぐ
-      const g = {}; KEYS.forEach(k => g[k] = LAB.shuffle([LAB.pick(A.g[k]), LAB.pick(B.g[k])]));
-      out.push(phenoOf(g)); continue;
+    const q = qChild(A, B);
+    if (cf.hidden) {                                                  // 因子を 1つずつ 親から うけつぐ。連鎖：「とくちょう」と「病気によわい」は 20% で はなれる
+      const g = {}, lw = [false, false];
+      KEYS.forEach(k => {
+        const ia = LAB.randInt(0, 1), ib = LAB.randInt(0, 1); g[k] = [A.g[k][ia], B.g[k][ib]];
+        if (k === S.lk) {
+          lw[0] = A.lw[ia] && !(A.g[k][ia] === S.goal[k] && Math.random() < 0.2);
+          lw[1] = B.lw[ib] && !(B.g[k][ib] === S.goal[k] && Math.random() < 0.2);
+        }
+      });
+      out.push(phenoOf(g, lw, q)); continue;
     }
+    const t = { q };
     KEYS.forEach(k => {
-      if (CFG[curLevel].guar && i === 0 && (A[k] === S.goal[k] || B[k] === S.goal[k])) t[k] = S.goal[k];   // 両親が持つ範囲で りそうに最も近い1株
-      else t[k] = Math.random() < 0.5 ? A[k] : B[k];                                                          // ふつうは 1/2ずつ
+      if (cf.guar && i === 0 && (A[k] === S.goal[k] || B[k] === S.goal[k])) t[k] = S.goal[k];   // 両親が持つ範囲で りそうに最も近い1株
+      else t[k] = Math.random() < 0.5 ? A[k] : B[k];                                              // ふつうは 1/2ずつ
     });
     out.push(t);
   }
   return LAB.shuffle(out);
 }
+const qLabel = k => (S && S.ex ? QJPX : QJP)[k];
+function qHTML(t, inl) {
+  return `<div class="qs${inl ? " inl" : ""}">` + QK.map(k => `<span class="qc"><b>${qLabel(k)}</b><i class="st">${"★".repeat(t.q[k])}<s>${"☆".repeat(5 - t.q[k])}</s></i></span>`).join("") + "</div>";
+}
+function disChip(t) { return S.hidden ? `<span class="chip dis ${isWeak(t) ? "bad" : "ok"}">うどんこ病に ${isWeak(t) ? "よわい" : "つよい"}</span>` : ""; }
 function chipsHTML(t) {
   return KEYS.map(k => { const ok = S.check && t[k] === S.goal[k];
     return `<span class="chip ${ok ? "ok" : "no"}">${ok ? "✔" : ""}${jp(k, t[k])}</span>`; }).join("");
@@ -324,16 +359,16 @@ function chipsHTML(t) {
 function cardEl(t, kind, i) {
   const d = document.createElement("div");
   d.className = "plant " + kind; d.dataset.kind = kind; d.dataset.i = i; if (kind !== "locked") { d.setAttribute("role", "button"); d.tabIndex = 0; }
-  d.innerHTML = `<span class="badge"></span><div class="pic">${drawAjisai(t, null)}</div>${S.showChips ? `<div class="chips">${chipsHTML(t)}</div>` : ""}`;
+  d.innerHTML = `<span class="badge"></span>${t.elite ? `<span class="tag">エリート親</span>` : ""}<div class="pic">${drawAjisai(t, null)}</div>` +
+    (S.showChips ? `<div class="chips">${chipsHTML(t)}</div>` : "") + (S.stars ? qHTML(t) : "");
   return d;
 }
 function emptySlots() {
-  const n = CFG[curLevel].seeds, row = $("#seedrow"); row.innerHTML = ""; row.className = "row4" + (n > 5 ? " six" : "");
-  if (n <= 5) row.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`; else if (n === 8) row.style.gridTemplateColumns = "repeat(4,minmax(0,1fr))"; else row.style.gridTemplateColumns = "";
+  const n = CFG[curLevel].seeds, row = $("#seedrow"); row.innerHTML = ""; row.className = "row4 n" + n;
   for (let i = 0; i < n; i++) { const d = document.createElement("div"); d.className = "plant empty"; d.textContent = "🌱"; row.append(d); }
 }
 function renderParents() {
-  const row = $("#shelf"); row.innerHTML = "";
+  const row = $("#shelf"); row.innerHTML = ""; row.className = "row4 n" + S.parents.length;
   S.parents.forEach((p, i) => row.append(cardEl(p.t, p.locked ? "locked" : "parent", i)));
 }
 /* ---- 1. りそうの はなを きめる ---- */
@@ -367,15 +402,19 @@ function paintDesign() {
 /* ---- 2. こうはい と せんばつ ---- */
 function startBreeding() {
   clearGame();
-  const cf = CFG[curLevel], shelf = genShelf(goal, curLevel);
-  S = { level: curLevel, ex: LAB.expert, hidden: !!cf.hidden, showChips: !LAB.expert, maxGen: cf.maxGen, check: cf.check, goal: Object.assign({}, goal), gen: 1, phase: "pick", busy: false, sel: [], seeds: [], seedSel: -1,
-        unused: shelf.slice(), parents: shelf.map(t => ({ t, src: "shelf" })), final: null };
+  const cf = CFG[curLevel];
+  S = { level: curLevel, ex: LAB.expert, hidden: !!cf.hidden, showChips: !LAB.expert, stars: !!cf.stars, maxGen: cf.maxGen, check: cf.check, goal: Object.assign({}, goal), gen: 1, phase: "pick", busy: false, sel: [], seeds: [], seedSel: -1,
+        shelf: [], parents: [], final: null, lk: null, said: false };
+  if (cf.hidden) { const cand = KEYS.filter(k => DOM[k].indexOf(goal[k]) < DOM[k].length - 1); S.lk = LAB.pick(cand.length ? cand : KEYS); }
+  S.shelf = genShelf(S.goal, curLevel); S.parents = S.shelf.map(t => ({ t }));
   const ex = S.ex;
   const rows = KEYS.map(k => `<span class="gk">${keyjp(k)}</span><span class="chip">${jp(k, S.goal[k])}</span>`).join("");
+  const qnote = ex ? `品質（そろい・花房の大きさ・しまり）は 5 が最良${S.hidden ? "。うどんこ病に強い株がよい" : ""}`
+    : `ひんしつ（そろい・おおきさ・しまり）は ★5 が いちばん！`;
   const root = LAB.el(`<div class="fl" id="fl">
     <section class="goal"><div class="gt">${ex ? "理想の花" : "りそうの はな"}</div><div class="gp">${drawAjisai(S.goal, null)}</div>
       <div class="gi"><div class="grows">${rows}</div>
-      <div class="gnote"><b id="gen"></b><br>${ex ? "1世代 ＝ およそ 2〜3年" : "1せだい ＝ およそ 2〜3ねん"}</div></div></section>
+      <div class="gnote">${qnote}<br><b id="gen"></b></div></div></section>
     <section class="sec parents"><div class="sh" id="psh"></div><div class="row4" id="shelf"></div></section>
     <section class="act"><div class="msg" id="msg"></div><div class="btns">
       ${S.hidden ? `<button class="btn sub" id="bRule">遺伝のきまり</button>` : ""}
@@ -392,11 +431,14 @@ function startBreeding() {
   upd();
 }
 function showRule(first) {
+  const lkTxt = `${keyjp(S.lk)}（${jp(S.lk, S.goal[S.lk])}）`;
   const el = LAB.el(`<div class="done rule"><div class="rcard"><div class="rh">遺伝のきまり</div>
-    <ol><li>各株は、特徴ごとに <b>2つの因子</b>を持つ。見た目には、強い方（<b>優性</b>）が現れる。</li>
-    <li>苗は両親から因子を <b>1つずつ</b>受けつぐ。<b>親に見えていない性質（劣性）</b>が、苗に現れることがある。</li>
-    <li>優性の順（強い＞弱い）<br>咲き方：一重＞八重／花の形：手まり咲き＞がく咲き<br>がく片：丸弁＞剣弁＞フリンジ／色：青＞紫＞ピンク＞白</li></ol>
-    <div class="rn">※ ゲーム用に単純化した遺伝のモデルです</div>
+    <ol><li>各株は、特徴ごとに <b>2つの因子</b>を持つ。見た目には強い方（<b>優性</b>）が現れ、苗は両親から因子を <b>1つずつ</b>受けつぐ。<br>
+    優性の順（強い＞弱い）：咲き方 一重＞八重／花の形 手まり咲き＞がく咲き／がく片 丸弁＞剣弁＞フリンジ／色 青＞紫＞ピンク＞白</li>
+    <li>ねらった特徴 <b>${lkTxt}</b> と、<b>うどんこ病によわい</b>性質は、となりあって（連鎖して）いて、いっしょに受けつがれやすい。2つが離れる（組みかえ）確率は <b>20%</b>。</li>
+    <li>うどんこ病によわい株は、葉に<b>白い粉のような斑点</b>が出る。</li>
+    <li>棚の <b>エリート親</b>は、病気に強く品質がよい。<b>エリート親と戻し交雑</b>をくり返し、まれに出る「特徴あり・病気に強い」苗を選ぼう。</li></ol>
+    <div class="rn">※ ゲーム用に単純化したモデルです</div>
     <button class="btn orange" id="bRuleOk">${first ? "選抜を始める" : "閉じる"}</button></div></div>`);
   LAB.stage.insertBefore(el, $("#labtoast"));
   el.querySelector("#bRuleOk").addEventListener("click", () => { LAB.sfx("tap"); el.remove(); });
@@ -405,19 +447,19 @@ function need() { return S.gen === 1 ? 2 : 1; }
 function upd() {
   const root = $("#fl"); if (!root) return;
   const msgs = S.ex ? {
-    pick0: S.gen === 1 ? "交配する親株を 2株 選択" : "もう一方の親株を選択（① は前回の選抜株）",
+    pick0: S.gen === 1 ? "交配する親株を 2株 選択" : (S.hidden ? "もう一方の親株を選択（① は前回の選抜株。エリート親との戻し交雑が有効）" : "もう一方の親株を選択（① は前回の選抜株）"),
     pick1: "もう 1株、親株を選択",
     pick2: "「交配する」を押す",
     cross: "筆で花粉を付けて交配中…",
-    seeds0: "苗の中から、理想に最も近い 1株を選抜",
+    seeds0: "苗の中から、理想に最も近い 1株を選抜（品質も見よう）",
     seeds1: "「この苗を選抜」を押す",
     end: ""
   } : {
-    pick0: S.gen === 1 ? (S.check ? "おやを 2つ えらぼう！ みどりの ✔ が ふえる くみあわせが ヒント！" : "おやを 2つ タッチして えらぼう！") : "もう かたほうの おやを 1つ えらぼう！（① は まえに えらんだ なえ）",
+    pick0: S.gen === 1 ? (S.check ? "おやを 2つ えらぼう！ ✔ と ★ を みて えらぶのが ヒント！" : "おやを 2つ タッチして えらぼう！") : "もう かたほうの おやを 1つ えらぼう！（① は まえに えらんだ なえ）",
     pick1: "もう 1つ おやを えらんでね！",
     pick2: "「かけあわせる」を おしてね！",
     cross: "ふでで かふんを つけているよ…",
-    seeds0: "なえの なかから、いちばん りそうに ちかい 1つを えらぼう！",
+    seeds0: "なえの なかから、いちばん りそうに ちかい 1つを えらぼう！（★も みてね）",
     seeds1: "「この なえを えらぶ」を おしてね！",
     end: ""
   };
@@ -459,35 +501,38 @@ function doCross() {
   upd();
   const row = $("#seedrow"), n = S.seeds.length;
   const dots = [8, 22, 36, 50, 64, 78].map((x, i) => `<i class="pd" style="left:${x}%;animation-delay:${(i * 0.17).toFixed(2)}s"></i>`).join("");
+  row.className = "row4";
   row.innerHTML = `<div class="cross"><div class="cp">${drawAjisai(S.pa.t, null)}</div>
     <div class="bw"><div class="brush">${BRUSH}</div>${dots}<div class="ct">${S.ex ? "授粉・交配中…" : "かふんを つけて かけあわせ中…"}</div></div>
     <div class="cp">${drawAjisai(S.pb.t, null)}</div></div>`;
   later(() => {
-    row.innerHTML = "";
+    row.innerHTML = ""; row.className = "row4 n" + n;
     S.seeds.forEach((t, i) => {
       const d = cardEl(t, "seed", i); d.style.visibility = "hidden"; row.append(d);
-      later(() => { d.style.visibility = ""; d.classList.add("pop"); LAB.sfx("tap"); }, 120 + i * 170);
+      later(() => { d.style.visibility = ""; d.classList.add("pop"); LAB.sfx("tap"); }, 100 + i * 140);
     });
     later(() => {
       S.busy = false; S.phase = "seeds"; LAB.sfx("ok");
       S.note = (S.hidden && S.seeds.some(t => KEYS.some(k => t[k] !== S.pa.t[k] && t[k] !== S.pb.t[k]))) ? "親に見えていない性質（劣性）が、苗に現れた株がある" : "";
       upd();
-    }, 120 + n * 170);
-  }, 1550);
+    }, 100 + n * 140);
+  }, 1100);
 }
 function doKeep() {
   if (S.busy || S.phase !== "seeds" || S.seedSel < 0) return;
   const t = S.seeds[S.seedSel];
   LAB.sfx("clear");
-  if (S.gen >= S.maxGen) { S.busy = true; S.phase = "end"; upd(); showNaming(t); return; }
-  // つぎの せだいへ：えらんだ なえが 片親。もう片親は たなの のこり ＋ えらばなかった なえ 1つ
+  const hit = matchN(t) === 4 && !S.said;
+  if (hit) S.said = true;
+  if (S.gen >= S.maxGen) { S.busy = true; S.phase = "end"; upd(); if (hit) LAB.toast(S.ex ? "理想の姿になった！" : "りそうの すがたに なった！", true, 1200); showNaming(t); return; }
+  // つぎの せだいへ：えらんだ なえが 片親。もう片親は たなの（はじめの おや そのまま）＋ えらばなかった なえ 1つ
   const others = S.seeds.filter((_, i) => i !== S.seedSel);
-  const bestM = Math.max(...others.map(matchN)), left = LAB.pick(others.filter(o => matchN(o) === bestM));
-  if (S.sel.length === 2 && S.gen === 1) S.unused = S.unused.filter(u => u !== S.pa.t && u !== S.pb.t);
-  else S.unused = S.unused.filter(u => u !== S.pb.t);
-  S.parents = [{ t, locked: true }].concat(S.unused.map(u => ({ t: u })), [{ t: left }]);
+  const bestS = Math.max(...others.map(scoreOf)), left = LAB.pick(others.filter(o => scoreOf(o) === bestS));
+  S.parents = [{ t, locked: true }].concat(S.shelf.map(u => ({ t: u })), [{ t: left }]);
   S.gen++; S.sel = [0]; S.seeds = []; S.seedSel = -1; S.phase = "pick"; S.note = "";
-  renderParents(); emptySlots(); LAB.toast(S.ex ? `選抜した！ ${S.gen}回目の選抜へ` : `えらんだ！ ${S.gen}かいめの せんばつへ`, true, 1300);
+  renderParents(); emptySlots();
+  if (hit) LAB.toast(S.ex ? "理想の姿になった！ 品質を上げよう" : "りそうの すがたに なった！ しつも あげよう", true, 2000);
+  else LAB.toast(S.ex ? `選抜した！ ${S.gen}回目の選抜へ` : `えらんだ！ ${S.gen}かいめの せんばつへ`, true, 1300);
   upd();
 }
 /* ---- 3. なまえを つける ---- */
@@ -508,7 +553,7 @@ function showNaming(t) {
   const el = LAB.el(`<div class="nm" id="nm"><div class="nmtop"><div class="nmp">${drawAjisai(t, null)}</div>
     <div class="nmr"><div class="nmh">あなたの あたらしい あじさいが できた！<br>なまえを つけよう</div>
     <input id="nmIn" type="text" maxlength="10" placeholder="なまえを いれてね" autocomplete="off">
-    <div class="chips" id="nmChips">${chipsHTML(t)}</div><button class="btn orange" id="bName">けってい</button></div></div>
+    <div class="chips" id="nmChips">${chipsHTML(t)}${disChip(t)}</div>${qHTML(t, true)}<button class="btn orange" id="bName">けってい</button></div></div>
     <div><div class="sh">なまえの こうほ <small>タッチで いれられるよ</small></div><div class="nmg" id="nmg"></div></div></div>`);
   LAB.stage.insertBefore(el, LAB.stage.firstChild);
   const inp = $("#nmIn");
@@ -522,15 +567,17 @@ function showNaming(t) {
 }
 function showCert(t, name, m) {
   const el = LAB.el(`<div class="done pop"><div class="certb"><div class="c1">あたらしい ひんしゅ</div><div class="dp">${drawAjisai(t, null)}</div>
-    <div class="cname"></div><div class="chips">${chipsHTML(t)}</div><div class="cm">りそうと おなじ とくちょう：${m}/4</div>
+    <div class="cname"></div><div class="chips">${chipsHTML(t)}${disChip(t)}</div>${qHTML(t, true)}<div class="cm">りそうと おなじ とくちょう：${m}/4</div>
     <button class="btn orange" id="bNext">つぎへ ▶</button></div></div>`);
   el.querySelector(".cname").textContent = "「" + name + "」";
   LAB.stage.insertBefore(el, $("#labtoast"));
   el.querySelector("#bNext").addEventListener("click", () => {
     LAB.sfx("tap");
-    const score = m * 220 + (m === 4 ? 120 : 0), stars = m >= 4 ? 3 : m === 3 ? 2 : m === 2 ? 1 : 0;
-    const msg = m >= 3 ? "すごい！ りそうに ちかい はなが できたね！" : "あたらしい あじさいが できたね！";
-    LAB.finish({ score, stars, message: `『${esc(name)}』が たんじょう！<br><span class="small">${msg}</span>`, detail: `りそうと おなじ とくちょう ${m}/4` });
+    const P = scoreParts(t, S.hidden), score = P.total, stars = score >= 850 ? 3 : score >= 650 ? 2 : score >= 400 ? 1 : 0;
+    const msg = score >= 850 ? "すごい！ りそうに ちかい いい はなが できたね！" : score >= 650 ? "いい あじさいが できたね！ ひんしつも あげられるかな？" : "あたらしい あじさいが できたね！ せんばつを くりかえすと もっと よくなるよ";
+    const qs = QK.map(k => `${QJP[k]}★${t.q[k]}`).join("　");
+    LAB.finish({ score, stars, message: `『${esc(name)}』が たんじょう！<br><span class="small">${msg}</span>`,
+      detail: `りそうと おなじ とくちょう ${m}/4<br>ひんしつ：${qs}${S.hidden ? `<br>うどんこ病：${isWeak(t) ? "よわい" : "つよい"}` : ""}` });
   });
 }
 function onStart(level) {
@@ -542,7 +589,7 @@ function onStart(level) {
 LAB.init({
   id: "flower", title: "あじさい ブリーダー", lab: "花き研究室", icon: "💠", color: "#8e24aa",
   how: ["① すきな あじさいを きめる", "② おやを 2つ えらんで かけあわせる",
-        "③ さいた なえから 1つ えらぶ（せんばつ）", "④ できた はなに なまえを つけよう！"],
+        "③ さいた なえから 1つ えらぶ（せんばつ）を きめた かいすうだけ くりかえす", "④ できた はなに なまえを つけよう！"],
   tips: ["あたらしい ひんしゅは、おやを かけあわせて、たくさんの なえから いい ものを えらんで つくるよ。",
          "あじさいの『はなびら』に みえる ところは、じつは『がく』。ほんとうの はなは まんなかの ちいさな つぶだよ。",
          "あじさいの あおや ピンクは、つちの せいしつでも かわるよ。だから、いろが あんていした ひんしゅを えらぶのは たいへん！",

@@ -68,7 +68,7 @@ button{font-family:inherit;color:inherit}
 .shake{animation:labshake .25s}
 
 </style><style>
-#game{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1) calc(var(--u)*1.6);overflow:auto}
+#game{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1) calc(var(--u)*1.6);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
 .req{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.4) calc(var(--u)*2);flex:0 0 auto;border-color:var(--accent)}
 .req .crop svg{display:block;width:clamp(56px,calc(var(--u)*7),96px);height:clamp(56px,calc(var(--u)*7),96px)}
 .req .ask{flex:1 1 min(100%,380px);min-width:0}
@@ -78,7 +78,8 @@ button{font-family:inherit;color:inherit}
 .mkwrap{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:flex-end}
 .mkg .mklabel{font-weight:900;font-size:clamp(14px,calc(var(--u)*1.8),22px);color:#00695c;margin-bottom:.2em}
 .mk{display:flex;gap:6px}
-.mk .nt{width:clamp(40px,calc(var(--u)*4.4),64px);height:clamp(42px,calc(var(--u)*4.6),68px);font-size:clamp(22px,calc(var(--u)*2.9),40px)}
+.mk{flex-wrap:nowrap;gap:var(--gap,2px)}
+.mk .nt,.band .nt{flex:0 0 auto;width:var(--cw,28px);height:var(--ch,34px);font-size:var(--cf,16px);border-width:1.5px;border-radius:4px}
 .nt{display:flex;align-items:center;justify-content:center;font-weight:900;color:#1b1b1b;border-radius:6px;border:2px solid rgba(0,0,0,.28);line-height:1}
 .nt.A{background:#e53935}.nt.T{background:#1e88e5}.nt.G{background:#43a047}.nt.C{background:#fbc02d}
 .nt.q{background:#cfd8dc;color:#607d8b}
@@ -88,17 +89,16 @@ button{font-family:inherit;color:inherit}
 .tb{flex:1 1 12em;height:calc(var(--u)*1.6);min-height:12px;background:#cfd8dc;border-radius:99px;overflow:hidden;border:2px solid #90a4ae}
 #tbar{height:100%;width:100%;background:#00897b;transition:width .1s linear}
 #tbar.low{background:#f57c00}
-.plants{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(var(--u)*1.2);align-content:start}
-@media (orientation:portrait){.plants{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.plant{position:relative;background:#fff;border:3px solid #80cbc4;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.6);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);cursor:pointer;min-height:56px}
+.plants{flex:0 0 auto;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
+.plant{position:relative;background:#fff;border:3px solid #80cbc4;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.6);display:flex;flex-direction:row;align-items:center;gap:var(--pgap,6px);cursor:pointer;min-height:56px}
+.plant .lc{flex:0 0 var(--lw,48px);width:var(--lw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.plant .rc{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .plant:active{transform:scale(.98)}
-.plant .pn{position:absolute;left:8px;top:4px;font-weight:900;font-size:clamp(20px,calc(var(--u)*2.4),34px);color:#00695c}
-.plant svg.seed{width:calc(var(--u)*5.4);height:calc(var(--u)*4.8)}
-.band{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;width:100%}
-.band .nt{height:clamp(28px,calc(var(--u)*3.1),44px);font-size:clamp(16px,calc(var(--u)*2.1),28px)}
+.plant .pn{font-weight:900;font-size:16px;line-height:1;color:#00695c}
+.plant svg.seed{width:calc(var(--lw,48px) - 6px);height:auto;max-height:46px}
+.band{display:flex;flex-wrap:nowrap;gap:var(--gap,2px);width:100%;justify-content:flex-start}
 .band .nt.hit{position:relative;z-index:1;box-shadow:0 0 0 3px #ff9800,0 0 12px 4px #ffeb3b;animation:dnaglow .8s infinite alternate}
 .band .nt.diff{outline:3px dashed #d32f2f;outline-offset:1px}
-.gene{display:flex;align-items:center;justify-content:center;border-radius:6px;background:#fff8e1;border:3px solid #ff9800;font-size:clamp(14px,calc(var(--u)*1.9),24px);height:clamp(28px,calc(var(--u)*3.1),44px);animation:labpop .35s ease-out}
 @keyframes dnaglow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
 .plant.good{border-color:#2e7d32;background:#f1f8e9}
 .plant.bad{border-color:#d32f2f;background:#ffebee}
@@ -115,13 +115,9 @@ button{font-family:inherit;color:inherit}
 .fb .btn{margin-left:auto}
 .pairs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-top:.5em;align-items:center}
 .pairs .pl{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.7),22px);color:#00695c}
-.pr .r{display:flex;gap:3px}
-.pr .nt{width:clamp(24px,calc(var(--u)*2.9),40px);height:clamp(26px,calc(var(--u)*3),42px);font-size:clamp(14px,calc(var(--u)*1.9),26px)}
-.pr .bond{width:clamp(24px,calc(var(--u)*2.9),40px);text-align:center;font-weight:900;color:#00695c;line-height:1}
-.plants.dense .plant svg.seed{width:calc(var(--u)*3.4);height:calc(var(--u)*3)}
-.plants.dense .plant{gap:calc(var(--u)*.2);padding:calc(var(--u)*.4)}
-.plants.dense .band .nt{height:clamp(24px,calc(var(--u)*2.6),38px)}
-.plants.dense .band .nt{font-size:clamp(13px,calc(var(--u)*1.9),26px)}
+.pr .r{display:flex;gap:var(--gap,2px)}
+.pr .nt{width:var(--cw,28px);height:var(--ch,34px);font-size:var(--cf,16px)}
+.pr .bond{width:var(--cw,28px);text-align:center;font-weight:900;color:#00695c;line-height:1}
 </style></head>
 <body><main id="stage"></main>
 <script>
@@ -166,14 +162,19 @@ const LAB = (() => {
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const best = () => { try { return Number(localStorage.getItem("labs_best_" + opt.id) || 0); } catch (e) { return 0; } };
   const saveBest = (s) => { try { if (s > best()) localStorage.setItem("labs_best_" + opt.id, String(s)); } catch (e) {} };
-  function goMenu() { showTitle(); }
+  // どこから来たか：?from=menu（統合メニュー）／?from=lab-fruit（研究室ごとのメニュー）／なし（単独で開いた）
+  const FROM = (() => { try { return new URLSearchParams(location.search).get("from") || ""; } catch (e) { return ""; } })();
+  const fromMenu = FROM === "menu" || /^lab-[a-z]+$/.test(FROM);
+  function menuUrl() { return FROM === "menu" ? "index.html" : "index.html?lab=" + FROM.slice(4); }
+  // 統合メニューから来たときだけメニューへ。単独で開いたときは、このゲームの さいしょの がめん へ
+  function goMenu() { if (fromMenu) location.href = menuUrl(); else showTitle(); }
 
   // ---- 画面 ----
   function init(o) {
     opt = o;
     document.documentElement.style.setProperty("--accent", o.color || "#2e7d32");
     document.title = o.title;
-    bar = $(`<header id="labbar"><button class="back">◀ メニュー</button>
+    bar = $(`<header id="labbar"><button class="back">${fromMenu ? "◀ メニュー" : "◀ さいしょへ"}</button>
       <div class="ttl"><small>${o.lab}</small>${o.icon || ""} ${o.title}</div>
       <div class="pill" id="labtime" style="display:none"></div><div class="pill" id="labscore">0 てん</div></header>`);
     stage = document.getElementById("stage") || $(`<main id="stage"></main>`);
@@ -186,9 +187,11 @@ const LAB = (() => {
     document.addEventListener("contextmenu", e => e.preventDefault());
     showTitle();
   }
+  function showBack() { if (bar) bar.querySelector(".back").style.visibility = ""; }
   function clearOverlays() { stage.querySelectorAll(".overlay").forEach(e => e.remove()); }
   function showTitle() {
-    stopTimer(); clearOverlays(); setScore(0); timeEl.style.display = "none";
+    stopTimer(); clearOverlays();
+    if (bar) bar.querySelector(".back").style.visibility = fromMenu ? "" : "hidden"; setScore(0); timeEl.style.display = "none";
     const b = best();
     const ov = $(`<div class="overlay">
       <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
@@ -199,7 +202,7 @@ const LAB = (() => {
     const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
     list.forEach(([key, name, col, who]) => {
       const bt = $(`<button class="btn lvbtn" style="background:${col}">${name}${who ? `<small>${who}</small>` : ""}</button>`);
-      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); opt.onStart(key); });
+      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); showBack(); opt.onStart(key); });
       lv.append(bt);
     });
     stage.append(ov);
@@ -251,9 +254,9 @@ const LAB = (() => {
       ${r.detail ? `<div>${r.detail}</div>` : ""}
       ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
       ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
-      <div class="row"><button class="btn orange" id="again">もういちど</button><button class="btn sub" id="menu">メニューへ</button></div></div>`);
+      <div class="row"><button class="btn orange" id="again">もういちど</button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
     ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
-    ov.querySelector("#menu").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    const mb = ov.querySelector("#menu"); if (mb) mb.addEventListener("click", () => { sfx("tap"); goMenu(); });
     stage.append(ov);
     fitOverlay(ov);
   }
@@ -283,6 +286,7 @@ const DATA = [
     hard:{n:"びょうきに つよい", i:"🛡️"}, askHard:"あおい はなで びょうきに つよい あじさいの なえを さがして！",
     xask:"青色花のアジサイの苗を探せ。", xt:["青色花"], xhard:"耐病性", xaskHard:"青色花で耐病性のアジサイの苗を探せ。"}
 ];
+const NQ = {easy:3, normal:3, hard:4, super:4};
 const CFG = {easy:{m:3,L:8,n:3,mem:0}, normal:{m:4,L:12,n:3,mem:5}, hard:{m:6,L:18,n:4,mem:4}, super:{m:6,L:20,n:5,mem:4}};
 const X = () => LAB.expert;
 const tx = (a, b) => X() ? b : a;
@@ -294,6 +298,19 @@ function whyText(){
     (G.level === "super" ? "PCRのプライマーは、対になる配列にくっつく。" : "");
 }
 let G = null;
+/* 帯のブロック幅：使える横幅 ÷ 文字数（上限40px）。1行に必ず収める */
+function sizeBand(g, L){
+  const w = g.clientWidth, cs = getComputedStyle(g);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const lw = w < 500 ? 44 : w < 900 ? 56 : 72, pgap = w < 500 ? 5 : 10;
+  const u = Math.min(window.innerWidth * .01, window.innerHeight * .016);
+  const pad = 2 * (3 + u * .6) + 2;
+  const avail = w - padX - pad - lw - pgap - 2, gap = w < 500 ? 1 : 2;
+  const cw = Math.max(10, Math.min(40, Math.floor((avail - gap * (L - 1)) / L)));
+  g.style.setProperty("--lw", lw + "px"); g.style.setProperty("--pgap", pgap + "px"); g.style.setProperty("--gap", gap + "px");
+  g.style.setProperty("--cw", cw + "px"); g.style.setProperty("--ch", Math.round(Math.max(cw * 1.15, 18)) + "px");
+  g.style.setProperty("--cf", Math.max(11, Math.min(26, Math.round(cw * .72))) + "px");
+}
 
 /* ---------- 絵（SVG） ---------- */
 function floret(cx, cy, r, col){
@@ -376,7 +393,7 @@ function makeQuestion(qi, level){
     okAll = okAll && new Set(plants.map(p => p.seq)).size === plants.length;
     if (!okAll) continue;
     const order = LAB.shuffle(plants);
-    return {marks, shown: level === "super" ? marks.map(comp) : marks, two, plants: order, correctIdx: order.findIndex(p => p.correct), cols: c.L <= 8 ? c.L : Math.ceil(c.L / 2)};
+    return {marks, shown: level === "super" ? marks.map(comp) : marks, two, plants: order, correctIdx: order.findIndex(p => p.correct)};
   }
   throw new Error("question generation failed");
 }
@@ -409,7 +426,7 @@ function bandHTML(p, reveal){
   } else if (reveal){
     p.nears.forEach(n => { cells[n.diff].cls += " diff"; });
   }
-  return cells.map(c => `<span class="nt ${c.ch}${c.cls}">${c.ch}</span>${c.gene && !X() ? `<span class="gene">${c.gene}</span>` : ""}`).join("");
+  return cells.map(c => `<span class="nt ${c.ch}${c.cls}">${c.ch}</span>`).join("");
 }
 function statusText(p){
   if (X()){
@@ -430,8 +447,9 @@ function draw(){
   const q = G.q, d = DATA[G.qi], P = G.phase, reveal = P === "reveal", cfg = CFG[G.level];
   let g = document.getElementById("game");
   if (!g){ g = document.createElement("div"); g.id = "game"; LAB.stage.insertBefore(g, LAB.stage.firstChild); }
+  sizeBand(g, cfg.L);
   const ask = X() ? (q.two ? d.xaskHard : d.xask) : (q.two ? d.askHard : d.ask);
-  const sup = G.level === "super", np = q.plants.length;
+  const sup = G.level === "super";
   let mid = "";
   if (P === "mem") mid = `<div class="hint"><span>${sup ? "⏱ 示された配列を記憶せよ" : tx("⏱ めじるしを よく みて おぼえよう！", "⏱ DNAマーカーを記憶せよ")}</span><div class="tb"><div id="tbar"></div></div></div>`;
   else if (P === "choose") mid = `<div class="hint"><span>${sup ? (q.two ? "2つの配列それぞれと対になる並びを、両方もつ苗をタッチ" : "示された配列と対になる並びをもつ苗をタッチ")
@@ -440,7 +458,7 @@ function draw(){
   let body;
   if (P === "mem") body = `<div class="wait">${X() ? `${CFG[G.level].mem}秒で${sup ? "配列" : "マーカー"}が隠れる。<br>${sup ? "隠れたら、対になる並びをもつ苗を探せ。" : "隠れたら、同じ配列をもつ苗を探せ。"}`
     : `${G.level === "normal" ? "5" : "4"}びょうで めじるしが かくれるよ。<br>かくれたら、おなじ ならびの なえを さがそう！`}</div>`;
-  else body = `<div class="plants${np >= 4 ? " dense" : ""}" style="--n:${np <= 3 ? np : np === 4 ? 2 : 3}">${q.plants.map((p, i) => {
+  else body = `<div class="plants">${q.plants.map((p, i) => {
     let cls = "plant", extra = "";
     if (reveal){
       cls += " done " + (p.correct ? "good" : (i === G.pickedIdx ? "bad" : "dim"));
@@ -448,11 +466,11 @@ function draw(){
       extra = `<div class="st ${s.c}">${i === G.pickedIdx && !p.correct ? tx("✖ えらんだ なえ：", "✖ 選択した苗：") : ""}${s.t}</div>` +
         (p.correct ? `<div class="glabel">▲ ${G.traits.map(t => t.i + " " + t.n).join("　＋　")} ${tx("の いでんし", "の遺伝子")}</div>` : "");
     }
-    return `<div class="${cls}" role="button" tabindex="0" data-i="${i}"><div class="pn">${CIRC[i]}</div>${seedSVG(i)}<div class="band" style="--cols:${q.cols}">${bandHTML(p, reveal)}</div>${extra}</div>`;
+    return `<div class="${cls}" role="button" tabindex="0" data-i="${i}"><div class="lc">${seedSVG(i)}<div class="pn">${CIRC[i]}</div></div><div class="rc"><div class="band">${bandHTML(p, reveal)}</div>${extra}</div></div>`;
   }).join("")}</div>`;
   let fb = "";
   if (reveal){
-    const last = G.qi === 4;
+    const last = G.qi >= NQ[G.level] - 1;
     const res = X() ? (G.lastOk ? `⭕ 正解！ ＋${G.lastPts}点（速度ボーナス ＋${G.lastBonus}）` : `✖ 不正解。正解は ${CIRC[q.correctIdx]} の苗`)
       : (G.lastOk ? `⭕ せいかい！ ＋${G.lastPts}てん（はやさボーナス ＋${G.lastBonus}）` : `✖ ざんねん！ ただしい なえは ${CIRC[q.correctIdx]} だよ`);
     fb = `<div class="fb"><div class="txt"><div class="res">${res}</div>
@@ -479,7 +497,7 @@ function setBar(f){
 function clearTimers(){ if (G){ clearInterval(G.tick); clearTimeout(G.lookT); } }
 function startQ(){
   G.q = makeQuestion(G.qi, G.level); G.traits = traitsOf(G.qi, G.q.two);
-  LAB.setInfo(`${G.qi + 1} / 5 ${tx("もんめ", "問目")}`);
+  LAB.setInfo(`${G.qi + 1} / ${NQ[G.level]} ${tx("もんめ", "問目")}`);
   G.pickedIdx = -1; G.t0 = performance.now(); G.looking = false;
   if (G.level === "easy"){ G.phase = "choose"; G.show = true; }
   else { G.phase = "mem"; G.show = true; }
@@ -514,14 +532,16 @@ function pick(i){
   const el = (performance.now() - G.t0) / 1000, ok = G.q.plants[i].correct;
   G.pickedIdx = i; G.lastOk = ok; G.lastBonus = 0; G.lastPts = 0;
   if (ok){
-    G.lastBonus = Math.round(50 * Math.max(0, 1 - el / 20)); G.lastPts = 150 + G.lastBonus;
+    const N = NQ[G.level], per = Math.floor(1000 / N), mx = G.qi < N - 1 ? per : 1000 - per * (N - 1);
+    const base = Math.round(mx * .75);
+    G.lastBonus = Math.round((mx - base) * Math.max(0, 1 - el / 20)); G.lastPts = base + G.lastBonus;
     G.score += G.lastPts; G.right++; LAB.sfx("ok");
   } else { LAB.sfx("ng"); }
   LAB.setScore(G.score);
   G.phase = "reveal"; G.show = true; draw();
 }
 function next(){
-  if (G.qi >= 4){ finishGame(); return; }
+  if (G.qi >= NQ[G.level] - 1){ finishGame(); return; }
   G.qi++; startQ();
 }
 function finishGame(){
@@ -530,15 +550,15 @@ function finishGame(){
   const stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
   const msg = X() ? ["再挑戦を！", "健闘！ マーカー選抜の基本は身についた", "見事！ マーカー選抜の達人", "DNA探偵博士！ 完璧"][stars]
     : ["また ちょうせん してね！", "よく がんばったね！", "すごい！ めじるし めいじんだ！", "DNAたんてい はかせ！ かんぺき！"][stars];
-  LAB.finish({score: sc, stars, message: msg, detail: X() ? `5問中 <b>${G.right}</b>問 正解`
-    : `5もん中 <b>${G.right}</b>もん せいかい${G.looks ? `（もういちど みた：${G.looks}かい）` : ""}`});
+  LAB.finish({score: sc, stars, message: msg, detail: X() ? `${NQ[G.level]}問中 <b>${G.right}</b>問 正解`
+    : `${NQ[G.level]}もん中 <b>${G.right}</b>もん せいかい${G.looks ? `（もういちど みた：${G.looks}かい）` : ""}`});
 }
 
 LAB.init({
   id:"dna", title:"DNAたんてい", lab:"生物工学研究室", icon:"🧬", color:"#00897b",
   how:["めじるしで みつけろ！　「めじるし」は、A・T・G・C の ならび だよ。",
        "めじるしを おぼえて、おなじ ならびが ある なえを 1つ タッチ！",
-       "はやく えらぶほど ボーナスてん。ぜんぶで 5もん！"],
+       "はやく えらぶほど ボーナスてん。ぜんぶで 3〜4もん！"],
   tips:["DNAは、いきものの せっけいず。A・T・G・C の 4しゅるいの もじが ながく ならんで いるよ。",
         "ほしい とくちょうの いでんしの ちかくに ある『めじるし』を、DNAマーカーと いうよ。",
         "めじるしを しらべれば、そだてる まえの ちいさな なえでも、とくちょうが わかる。だから ひんしゅづくりが はやく なるんだ。",
