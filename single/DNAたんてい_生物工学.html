@@ -77,7 +77,7 @@ ruby{ruby-position:over}
 .req{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.4) calc(var(--u)*2);flex:0 0 auto;border-color:var(--accent)}
 .req .crop svg{display:block;width:clamp(56px,calc(var(--u)*7),96px);height:clamp(56px,calc(var(--u)*7),96px)}
 .req .ask{flex:1 1 min(100%,380px);min-width:0}
-.req .q{font-weight:900;font-size:clamp(18px,calc(var(--u)*2.6),34px);line-height:1.35}
+.req .q{font-weight:900;font-size:clamp(18px,calc(var(--u)*2.6),34px);line-height:1.6}
 .req .traits{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.35em}
 .trait{display:inline-block;background:#e0f2f1;color:#00695c;border:2px solid #00897b;border-radius:99px;padding:.05em .75em;font-weight:900;font-size:clamp(15px,calc(var(--u)*1.9),24px)}
 .mkwrap{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:flex-end}
@@ -109,14 +109,14 @@ ruby{ruby-position:over}
 .plant.bad{border-color:#d32f2f;background:#ffebee}
 .plant.dim{opacity:.85}
 .plant.done{cursor:default}
-.st{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);line-height:1.35;text-align:center}
+.st{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);line-height:1.8;text-align:center}
 .st.ok{color:#2e7d32}.st.no{color:#b71c1c}
-.glabel{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);background:#fff8e1;border:2px solid #ff9800;border-radius:10px;padding:.15em .6em;text-align:center}
+.glabel{line-height:1.8;font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);background:#fff8e1;border:2px solid #ff9800;border-radius:10px;padding:.15em .6em;text-align:center}
 .wait{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:calc(var(--u)*3.2);color:#00695c}
 .fb{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.2) calc(var(--u)*2);background:#fffde7;border:3px solid var(--accent);border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*1.1) calc(var(--u)*1.6)}
 .fb .txt{flex:1 1 min(100%,360px);min-width:0}
 .fb .res{font-weight:900;font-size:clamp(18px,calc(var(--u)*2.5),34px)}
-.fb .why{font-weight:700;font-size:clamp(14px,calc(var(--u)*1.9),26px);line-height:1.5;margin-top:.15em}
+.fb .why{font-weight:700;font-size:clamp(14px,calc(var(--u)*1.9),26px);line-height:1.85;margin-top:.15em}
 .fb .btn{margin-left:auto}
 .pairs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-top:.5em;align-items:center}
 .pairs .pl{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.7),22px);color:#00695c}
@@ -521,8 +521,8 @@ function draw(){
     : K() ? (q.two ? "2つの目印を両方持っている苗をタッチ！" : "目印と同じ並びを持っている苗をタッチ！")
     : (q.two ? "ふたつの めじるしを りょうほう もっている なえを タッチ！" : "めじるしと おなじ ならびを もっている なえを タッチ！")}</span><div class="tb"><div id="tbar"></div></div><span class="small">${t3("はやいほど ボーナス", "速いほどボーナス", "速いほど加点")}</span></div>`;
   let body;
-  if (P === "mem") body = `<div class="wait">${X() ? `${CFG[G.level].mem}秒で${sup ? "配列" : "マーカー"}が隠れる。<br>${sup ? "隠れたら、対になる並びをもつ苗を探せ。" : "隠れたら、同じ配列をもつ苗を探せ。"}`
-    : `${CFG[G.level].mem}秒で目印が隠れるよ。<br>隠れたら、同じ並びの苗を探そう！`}</div>`;
+  if (P === "mem") body = `<div class="wait"><span>${X() ? `${CFG[G.level].mem}秒で${sup ? "配列" : "マーカー"}が隠れる。<br>${sup ? "隠れたら、対になる並びをもつ苗を探せ。" : "隠れたら、同じ配列をもつ苗を探せ。"}`
+    : `${CFG[G.level].mem}秒で目印が隠れるよ。<br>隠れたら、同じ並びの苗を探そう！`}</span></div>`;
   else body = `<div class="plants">${q.plants.map((p, i) => {
     let cls = "plant", extra = "";
     if (reveal){

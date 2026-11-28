@@ -281,7 +281,7 @@ const SVG = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role
 <rect y="${SOIL}" width="800" height="100" fill="url(#soilg)"/>
 <path d="M0 352q50 -6 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" stroke="#a1887f" stroke-width="2" stroke-dasharray="8 6" fill="none"/>
 ${PEBBLES}
-<text x="400" y="392" font-size="17" font-weight="900" fill="#d7ccc8" text-anchor="middle" font-family="sans-serif">つち（ねが のびて いるよ）</text>
+<text id="soiltxt" x="400" y="392" font-size="17" font-weight="900" fill="#d7ccc8" text-anchor="middle" font-family="sans-serif">つち（ねが のびて いるよ）</text>
 <g id="cracks">${CRACKS}</g>
 <g id="roots"></g>
 <g id="plants"></g>
@@ -359,6 +359,7 @@ function qLabel(n) { return exp ? `第${n}問 / ${scenes.length}問` : kj ? `${n
 function qLabelR(n) { return exp ? T(qLabel(n)) : kj ? R_(`${n} / ${scenes.length} {問目|もんめ}`) : qLabel(n); }
 function showScene() {
   const S = scenes[idx]; done = false; E.info.classList.remove("answered");
+  const stx = document.getElementById("soiltxt"); if (stx) stx.textContent = kj || exp ? "土（根が伸びているよ）" : "つち（ねが のびて いるよ）";
   setMode(null); backdrop(S.sky); drawPlants(S.stage, false, false, false); setWater(curLv);
   E.plants.setAttribute("class", "grow");
   drawSeason(idx);
@@ -376,7 +377,7 @@ function showScene() {
 const nm = k => exp ? NAMEK[k] : kj ? NAMEN[k] : NAME[k];
 function answer(choice) {
   if (done) return; done = true;
-  if (tm) { tm.stop(); tm = null; }
+  if (tm) { tm.stop(); tm = null; LAB.setInfo(qLabel(idx + 1)); }
   const S = scenes[idx], half = S.half || [];
   const kind = choice === S.correct ? "full" : (choice && half.includes(choice)) ? "half" : choice ? "ng" : "time";
   const pts = kind === "full" ? perQ : kind === "half" ? perQ / 2 : 0;
@@ -432,6 +433,7 @@ function next() {
   showScene();
 }
 function end() {
+  const rt = document.querySelector(".ine"); if (rt) rt.style.display = "none";   // 結果画面のうしろに 絵が すけないように
   const N = scenes.length, all = fullN === N, bonus = all ? 40 : 0, score = Math.min(1000, total + bonus);
   const pct = score / 1000, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
   LAB.finish({ score, stars,

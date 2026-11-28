@@ -231,12 +231,13 @@ const ST = {
 };
 const KNEAD_CAP = { udon: "こむぎこと しおみずを こねたよ", pan: "こむぎこ・みず・イースト・しおを こねたよ" };
 /* 米・ほかの作物の工程（まどわし） */
+const KAKI = '<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><path d="M5 27C5 15 14 10 24 10C34 10 43 15 43 27C43 38 34 43 24 43C14 43 5 38 5 27Z" fill="#f08a24" stroke="#b35a0c" stroke-width="2"/><path d="M24 11L14 14L18 19L24 15L30 19L34 14Z" fill="#6a9b3a" stroke="#3f6b1f" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 11V5" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/></svg>';   // 渋抜きは カキ（🍑 は モモ なので使わない）
 const CROPD = [
   { id: "x_seimai", n: "せいまい", d: "米を けずる", e: "🍚", why: "せいまいは 米を けずる こうていだよ", rice: true },
   { id: "x_momi", n: "もみすり", d: "", e: "🌰", why: "もみすりは 米の こうていだよ", rice: true },
   { id: "x_taue", n: "たうえ", d: "", e: "👩‍🌾", why: "たうえは 米の こうていだよ", rice: true },
   { id: "x_shibo", n: "しぼる", d: "ジュースに する", e: "🍊", why: "しぼるは ジュースに する こうていだよ", rice: true },
-  { id: "x_shibu", n: "しぶぬき", d: "", e: "🍑", why: "しぶぬきは むぎの こうていでは ないよ" },
+  { id: "x_shibu", n: "しぶぬき", d: "", e: KAKI, why: "しぶぬきは むぎの こうていでは ないよ" },
   { id: "x_kun", n: "くんせい", d: "", e: "💨", why: "くんせいは むぎの こうていでは ないよ" },
   { id: "x_koori", n: "こおらせる", d: "", e: "❄️", why: "こおらせるは むぎの こうていでは ないよ" }
 ];
@@ -906,7 +907,7 @@ function endGame(cleared) {
   if (d) detail += `<div class="small">作ったもの：${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}${g.grain ? "<br>" + RB("使", "つか") + "った麦：" + grainLabel() : ""}${g.miniRes.length ? "<br>" + g.miniRes.map(r => `${lab(r)}：${kl(r[1])}`).join("　") : ""}</div>`;
   const msg = cleared ? ["もう一度" + RB("挑戦", "ちょうせん") + "！", RB("完成", "かんせい") + "！ " + RB("頑張", "がんば") + "ったね", RB("上手", "じょうず") + "！ いい" + RB("製品", "せいひん") + "だね", RB("名人", "めいじん") + "！ " + RB("完璧", "かんぺき") + "な" + RB("工場", "こうじょう")][stars] : "時間" + RB("切", "ぎ") + "れ… ここまでの点だよ";
   const tips = d ? d.tip.slice() : undefined;
-  g.dead = true; window.__MG = g;
+  g.dead = true; window.__MG = g; if (g.root) g.root.style.display = "none";
   LAB.finish({ score, stars, message: msg, detail, tips });
 }
 
