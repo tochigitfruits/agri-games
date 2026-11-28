@@ -18,6 +18,7 @@
 .pack .phd i{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .pack .phd small{font-weight:700;opacity:.8;font-size:.8em}
 .pack.done{opacity:.6;transform:translateY(-4px) scale(.97)}
+.pack.done.kj::after{content:"箱へ ✓"}
 .pack.done::after{content:"はこへ ✓";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-weight:900;font-size:var(--cf2,20px);
   color:#2e7d32;background:rgba(255,255,255,.88);border:3px solid #2e7d32;border-radius:10px;padding:.1em .5em;white-space:nowrap;z-index:30;pointer-events:none}
 .slot{position:absolute;background:#e8d3a6;border:2px solid #d2b98a;border-radius:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}
@@ -52,7 +53,21 @@ const LVS = {
   hard:   { frac: { S: .56, M: .69, L: .82, "2L": .95 }, packs: [["S", 3, 2], ["M", 3, 2], ["L", 3, 2], ["2L", 3, 2]], rej: ["scar", "unripe", "shape", "*"], aid: "none", orient: true, hide: false, fill: 800, time: 60 },
   super:  { frac: { S: .62, M: .73, L: .84, "2L": .95 }, packs: [["S", 4, 2], ["M", 4, 2], ["L", 4, 2], ["2L", 3, 2]], rej: ["scar", "scar", "unripe", "unripe", "scar"], aid: "none", orient: true, hide: true, fill: 800, time: 60 }
 };
-const REASON = { scar: "きずが あるよ", unripe: "まだ あかく ないよ", shape: "かたちが わるいよ", size: "おおきさが ちがうよ" };
+/* 表記：イージー＝ひらがな、ノーマル以上＝漢字（ノーマルはふりがな多め、ハード以上は難しい字だけ）。最初・最後の画面は全レベルで漢字＋ふりがな */
+const WORDS = [["傷","きず"],["熟","じゅく"],["揃","そろ"],["弾","はじ"],["詰","つ"]];
+const WORDS_N = [["未熟","みじゅく"],["良品","りょうひん"],["間違","まちが"],["時間切","じかんぎ"],["個","こ"],["残","のこ"],["向","む"],["完成","かんせい"],["違","ちが"],["悪","わる"],["混","ま"],["周","まわ"],["傷","きず"],["熟","じゅく"],["揃","そろ"],["弾","はじ"],["詰","つ"],["柔","やわ"],["扱","あつか"],["優","やさ"],["挑戦","ちょうせん"],["上手","じょうず"],["名人","めいじん"],["見た目","みため"],["選","えら"],["買","か"],["箱","はこ"],["最高","さいこう"],["正","ただ"],["傷","きず"],["先","さき"],["大","おお"]];
+function mkRuby(list){
+  const sorted = list.slice().sort((a, b) => b[0].length - a[0].length), map = new Map(sorted);
+  const re = new RegExp(sorted.map(a => a[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+  return html => html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => tag ? tag : text.replace(re, w => `<ruby>${w}<rt>${map.get(w)}</rt></ruby>`));
+}
+const rbX = mkRuby(WORDS), rbN = mkRuby(WORDS_N);
+const Fall = h => rbN(h);
+const S = (e, k) => LAB.kanji ? (LAB.expert ? rbX(k) : rbN(k)) : e;   // いまのレベルの表記
+const REASON = {
+  get scar() { return S("きずが あるよ", "傷があるよ"); }, get unripe() { return S("まだ あかく ないよ", "まだ赤くないよ"); },
+  get shape() { return S("かたちが わるいよ", "形が悪いよ"); }, get size() { return S("おおきさが ちがうよ", "大きさが違うよ"); } };
+const TIPS = ["同じ大きさを揃えて詰めると、見た目がきれいで買う人も選びやすい。", "傷んだいちごが混ざると、周りも傷みやすい。だから弾く。", "いちごは柔らかいので、優しく扱う。"].map(Fall);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -111,7 +126,7 @@ function calcScore(final, cleared) {
   if (cleared) s += 100 * clamp(G.left, 0, cfg.time) / cfg.time;
   return clamp(Math.round(s), 0, 1000);
 }
-function updateScore() { LAB.setScore(calcScore(false, false)); const l = document.getElementById("pk-left"); if (l) l.textContent = "のこり " + tableBerries().length + " こ"; }
+function updateScore() { LAB.setScore(calcScore(false, false)); const l = document.getElementById("pk-left"); if (l) l.innerHTML = S("のこり " + tableBerries().length + " こ", "残り " + tableBerries().length + " 個"); }
 
 /* ---------- 配置 ---------- */
 function relRect(el) { const r = el.getBoundingClientRect(), R = G.root.getBoundingClientRect(); return { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }; }
@@ -223,9 +238,9 @@ function toTable(b, pos, orig) {
 }
 function toBasket(b) {
   b.loc = "basket"; b.rot = rnd(-30, 30); settle(b, true); G.berries.forEach(q => { if (q.loc === "basket") settle(q, true); });
-  if (G.cfg.hide) { LAB.toast("はじいたよ", true); LAB.sfx("tap"); }
-  else if (b.bad) { LAB.toast("はじいたよ！", true); LAB.sfx("ok"); }
-  else { LAB.toast("いい いちごだよ。パックへ！", false, 1100); LAB.sfx("ng"); }
+  if (G.cfg.hide) { LAB.toast(S("はじいたよ", "弾いたよ"), true); LAB.sfx("tap"); }
+  else if (b.bad) { LAB.toast(S("はじいたよ！", "弾いたよ！"), true); LAB.sfx("ok"); }
+  else { LAB.toast(S("いい いちごだよ。パックへ！", "このいちごは良品だよ。パックへ！"), false, 1100); LAB.sfx("ng"); }
 }
 function toSlot(b, sl) {
   const p = sl.pack; sl.berry = b; b.loc = { pack: p, slot: sl };
@@ -235,19 +250,19 @@ function toSlot(b, sl) {
   if (!G.cfg.hide) { if (v) { LAB.toast(v, false, 1100); LAB.sfx("ng"); } else LAB.sfx("ok"); } else LAB.sfx("tap");
   if (p.slots.every(s => s.berry)) {
     if (G.cfg.orient && !isAligned(p)) {   // むきが ばらばら：なおす じかんを すこし あげる
-      refreshPack(p); LAB.toast("先の むきを そろえよう（タップで くるっ）", true, 2200);
+      refreshPack(p); LAB.toast(S("先の むきを そろえよう（タップで くるっ）", "先の向きを揃えよう（タップでくるっ）"), true, 2200);
       clearTimeout(p.pend); p.pend = setTimeout(() => { p.pend = 0; if (G && !G.locked && !p.done) { finishPack(p); after(); } }, 3200);
     } else finishPack(p);
   } else refreshPack(p);
 }
 const isAligned = p => new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
 function finishPack(p) {
-  clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); p.slots.forEach(s => s.berry.el.classList.add("lock"));
+  clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); if (LAB.kanji) p.el.classList.add("kj"); p.slots.forEach(s => s.berry.el.classList.add("lock"));
   refreshPack(p);
   const errs = p.slots.filter(s => verdict(s.berry, p)).length, aligned = new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
-  if (G.cfg.hide && errs) { LAB.toast("まちがいが " + errs + " こ あったよ", false, 1500); LAB.sfx("ng"); }
-  else if (G.cfg.orient && !aligned) { LAB.toast("むきが ばらばら…", false, 1500); LAB.sfx("ng"); }
-  else if (!errs) { LAB.toast("パック かんせい！", true, 1200); LAB.sfx("clear"); }
+  if (G.cfg.hide && errs) { LAB.toast(S("まちがいが " + errs + " こ あったよ", "間違いが " + errs + " 個あったよ"), false, 1500); LAB.sfx("ng"); }
+  else if (G.cfg.orient && !aligned) { LAB.toast(S("むきが ばらばら…", "向きがばらばら…"), false, 1500); LAB.sfx("ng"); }
+  else if (!errs) { LAB.toast(S("パック かんせい！", "パック完成！"), true, 1200); LAB.sfx("clear"); }
 }
 function after() { updateScore(); checkEnd(); }
 function checkEnd() {
@@ -262,17 +277,16 @@ function endGame() {
   let ok = 0, rej = 0, aligned = 0;
   G.packs.forEach(p => { p.slots.forEach(s => { if (s.berry && !verdict(s.berry, p)) ok++; }); if (p.slots.every(s => s.berry) && new Set(p.slots.map(s => dirOf(s.berry))).size === 1) aligned++; });
   G.berries.forEach(b => { if (b.loc === "basket" && b.bad) rej++; });
-  let detail = `ただしく つめた：${ok} / ${G.N} こ` + (G.R ? `　はじいた：${rej} / ${G.R} こ` : "");
-  if (G.cfg.orient) detail += `<br>むきが そろった パック：${aligned} / ${G.packs.length}`;
-  const msg = ["もういちど ちょうせん！", "がんばったね！", "じょうず！ きれいな パック", "めいじん！ きれいに つめたね"][stars];
-  LAB.finish({ score, stars, message: msg, detail,
-    tips: ["おなじ 大きさを そろえて つめると、見た目が きれいで 買う人も えらびやすい。", "いたんだ いちごが まざると、まわりも いたみやすい。だから はじく。", "いちごは やわらかいので、やさしく あつかう。"] });
+  let detail = `正しく詰めた：${ok} / ${G.N} 個` + (G.R ? `　弾いた：${rej} / ${G.R} 個` : "");
+  if (G.cfg.orient) detail += `<br>向きが揃ったパック：${aligned} / ${G.packs.length}`;
+  const msg = ["もう一度挑戦！", "がんばったね！", "上手！ きれいなパック", "名人！ きれいに詰めたね"][stars];
+  LAB.finish({ score, stars, message: Fall(msg), detail: Fall(detail), tips: TIPS });
   G = null;
 }
 function timeUp() {
   if (!G || G.locked) return;
   G.packs.forEach(p => { clearTimeout(p.pend); p.pend = 0; });
-  G.locked = true; G.cleared = false; LAB.toast("じかんぎれ！", false, 1200);
+  G.locked = true; G.cleared = false; LAB.toast(S("じかんぎれ！", "時間切れ！"), false, 1200);
   if (G.drag && G.drag.moved) { const b = G.drag.b; b.el.classList.remove("drag"); G.drag = null; toTable(b, null); }
   setTimeout(() => endGame(), 1100);
 }
@@ -336,8 +350,8 @@ function start(level) {
   if (onResize) { window.removeEventListener("resize", onResize); onResize = null; }
   LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
   const cfg = LVS[level], classes = Object.keys(cfg.frac);
-  const root = LAB.el(`<div id="pk"><div id="pk-table"><div id="pk-left"></div><div id="pk-hint">パックの いちごを タップで くるっ</div></div>
-    <div id="pk-side"><div id="pk-packs"></div><div id="pk-basket"><div class="bl">🧺 はじく かご<small>きず・みじゅく・かたち</small></div></div></div><div id="pk-layer"></div></div>`);
+  const root = LAB.el(`<div id="pk"><div id="pk-table"><div id="pk-left"></div><div id="pk-hint">${S("パックの いちごを タップで くるっ", "パックのいちごをタップでくるっ")}</div></div>
+    <div id="pk-side"><div id="pk-packs"></div><div id="pk-basket"><div class="bl">${LAB.kanji ? S("", "🧺 弾くかご<small>傷・未熟・形</small>") : "🧺 はじく かご<small>きず・みじゅく・かたち</small>"}</div></div></div><div id="pk-layer"></div></div>`);
   LAB.stage.append(root);
   G = { cfg, level, root, tableEl: root.querySelector("#pk-table"), packsEl: root.querySelector("#pk-packs"), basketEl: root.querySelector("#pk-basket"), layer: root.querySelector("#pk-layer"),
     packs: [], berries: [], drag: null, locked: false, final: false, cleared: false, left: cfg.time, c: 0 };
@@ -376,15 +390,14 @@ function start(level) {
   onResize = () => { if (G) layout(); }; window.addEventListener("resize", onResize);
   window.__PK = G;
   updateScore();
-  if (cfg.orient) LAB.toast("先の むきを そろえよう（タップで くるっ）", true, 2000);
+  if (cfg.orient) LAB.toast(S("先の むきを そろえよう（タップで くるっ）", "先の向きを揃えよう（タップでくるっ）"), true, 2000);
   LAB.timer(cfg.time, left => { if (G) G.left = left; }, timeUp);
 }
 
 LAB.init({
   id: "ichigo", title: "いちご パックづめ めいじん", lab: "いちご研究所", icon: "🍓", color: "#e53935",
-  how: ["いちごを パックに ドラッグ", "おなじ 大きさを おなじ パックへ", "いたんだ いちごは はじく かごへ",
-        "ハード いじょう：先の むきを そろえよう（タップで くるっ）"],
-  tips: ["おなじ 大きさを そろえて つめると、見た目が きれいで 買う人も えらびやすい。", "いたんだ いちごが まざると、まわりも いたみやすい。だから はじく。", "いちごは やわらかいので、やさしく あつかう。"],
+  how: ["いちごをパックにドラッグ", "同じ大きさを同じパックへ", "傷んだいちごは弾くかごへ", "ハード以上：先の向きを揃えよう（タップでくるっ）"].map(Fall),
+  tips: TIPS,
   onStart: start
 });
 </script></body></html>

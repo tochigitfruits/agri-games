@@ -66,6 +66,11 @@ button{font-family:inherit;color:inherit}
 .pop{animation:labpop .28s ease-out}
 @keyframes labshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:labshake .25s}
+/* ふりがな（<ruby>） */
+rt{font-size:.5em;font-weight:700;letter-spacing:0;opacity:.85}
+ruby{ruby-position:over}
+.overlay .how li,.overlay .tips p,.overlay .big,#labtoast{line-height:1.9}
+.lvbtn small{line-height:2.2;margin-top:.1em}
 
 </style><style>
 #game{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1) calc(var(--u)*1.6);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
@@ -150,9 +155,12 @@ const LAB = (() => {
   const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
   let opt = null, bar, stage, toastEl, toastT = 0, scoreEl, timeEl, curLevel = "normal", timerObj = null;
   // 4だんかい。key は "easy" | "normal" | "hard" | "super"
-  const LEVELS = [["easy", "イージー", "#2e9e44", "しょうがく 1〜3ねん"], ["normal", "ノーマル", "#f57c00", "しょうがく 4ねん〜ちゅうがく"],
-                  ["hard", "ハード", "#d32f2f", "高校・農大生"], ["super", "スーパーハード", "#8e24aa", "おとなも てこずる"]];
+  const LEVELS = [["easy", "イージー", "#2e9e44", "<ruby>小学<rt>しょうがく</rt></ruby> 1〜3<ruby>年<rt>ねん</rt></ruby>"], ["normal", "ノーマル", "#f57c00", "<ruby>小学<rt>しょうがく</rt></ruby> 4<ruby>年<rt>ねん</rt></ruby>〜<ruby>中学<rt>ちゅうがく</rt></ruby>"],
+                  ["hard", "ハード", "#d32f2f", "<ruby>高校<rt>こうこう</rt></ruby>・<ruby>農大生<rt>のうだいせい</rt></ruby>"], ["super", "スーパーハード", "#8e24aa", "<ruby>大人<rt>おとな</rt></ruby>も <ruby>手<rt>て</rt></ruby>こずる"]];
   const LEVEL_NAME = { easy: "イージー", normal: "ノーマル", hard: "ハード", super: "スーパーハード" };
+  const kanji = () => curLevel !== "easy";
+  // 漢字にふりがな：LAB.r("品種", "ひんしゅ") → <ruby>品種<rt>ひんしゅ</rt></ruby>
+  const ruby = (k, y) => `<ruby>${k}<rt>${y}</rt></ruby>`;
 
   // ---- 音（かんたんな合成音） ----
   let actx = null;
@@ -218,7 +226,7 @@ const LAB = (() => {
       <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
       <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
       <div class="levels"></div>
-      ${b ? `<div class="small">これまでの さいこう：<b>${b}</b> てん</div>` : ""}</div>`);
+      ${b ? `<div class="small">これまでの <ruby>最高<rt>さいこう</rt></ruby>：<b>${b}</b> <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`);
     const lv = ov.querySelector(".levels");
     const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
     list.forEach(([key, name, col, who]) => {
@@ -237,8 +245,8 @@ const LAB = (() => {
       if (need > have + 2) ov.style.zoom = String(Math.max(0.6, (have / need) * 0.98));
     } catch (e) {}
   }
-  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + " てん"; }
-  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = "のこり " + Math.max(0, Math.ceil(sec)) + " びょう"; }
+  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + (kanji() ? " 点" : " てん"); }
+  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = (kanji() ? "残り " : "のこり ") + Math.max(0, Math.ceil(sec)) + (kanji() ? " 秒" : " びょう"); }
   function setInfo(text) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = text; }   // 例：「3 / 5 もんめ」
   function stopTimer() { if (timerObj) { clearInterval(timerObj.h); timerObj = null; } }
   // seconds 秒のカウントダウン。onTick(のこり秒) を0.1秒ごと、onEnd() を最後に1回
@@ -257,7 +265,7 @@ const LAB = (() => {
     timerObj = me; setTime(seconds); return me;
   }
   function toast(text, good = true, ms = 900) {
-    toastEl.textContent = text; toastEl.className = "show" + (good ? "" : " ng");
+    toastEl.innerHTML = text;   /* <ruby> も使える */ toastEl.className = "show" + (good ? "" : " ng");
     clearTimeout(toastT); toastT = setTimeout(() => { toastEl.className = ""; }, ms);
   }
   // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
@@ -270,12 +278,12 @@ const LAB = (() => {
     const ov = $(`<div class="overlay">
       <div class="lab">${opt.lab}｜${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
       <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
-      <div class="score pop">${score} てん</div>
+      <div class="score pop">${score} <ruby>点<rt>てん</rt></ruby></div>
       <div class="big">${r.message || ""}</div>
       ${r.detail ? `<div>${r.detail}</div>` : ""}
-      ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
+      ${tips.length ? `<div class="tips"><b>💡 <ruby>豆知識<rt>まめちしき</rt></ruby></b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
       ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
-      <div class="row"><button class="btn orange" id="again">もういちど</button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
+      <div class="row"><button class="btn orange" id="again">もう<ruby>一度<rt>いちど</rt></ruby></button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
     ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
     const mb = ov.querySelector("#menu"); if (mb) mb.addEventListener("click", () => { sfx("tap"); goMenu(); });
     stage.append(ov);
@@ -283,8 +291,11 @@ const LAB = (() => {
   }
   return { init, sfx, setScore, setTime, setInfo, timer, stopTimer, toast, finish, showTitle, rand, randInt, pick, shuffle, goMenu,
            get level() { return curLevel; }, get levelName() { return LEVEL_NAME[curLevel]; },
-           /* ハード以上＝ヒントを出さない・漢字と専門用語を使ってよい */
-           get expert() { return curLevel === "hard" || curLevel === "super"; }, get stage() { return stage; }, el: $ };
+           /* ハード以上＝ヒントを出さない・専門用語を使ってよい */
+           get expert() { return curLevel === "hard" || curLevel === "super"; },
+           /* ノーマル以上＝ゲームの中身を漢字かなまじりで書く（イージーはひらがな中心） */
+           get kanji() { return kanji(); },
+           r: ruby, get stage() { return stage; }, el: $ };
 })();
 
 </script>
@@ -295,27 +306,46 @@ const CIRC = ["①","②","③","④","⑤"];
 /* x* は hard / super 用（漢字・専門用語） */
 const DATA = [
   {crop:"strawberry", ask:"びょうきに つよい いちごの なえを さがして！", traits:[{n:"びょうきに つよい", i:"🛡️"}],
+    kask:"病気に強いイチゴの苗を探して！", kt:["病気に強い"],
     xask:"耐病性のイチゴの苗を探せ。", xt:["耐病性"]},
   {crop:"strawberry", ask:"あまい いちごの なえを さがして！", traits:[{n:"あまい", i:"🍬"}],
+    kask:"甘いイチゴの苗を探して！", kt:["甘い"],
     xask:"高糖度のイチゴの苗を探せ。", xt:["高糖度"]},
   {crop:"rice", ask:"あつさに つよい いねの なえを さがして！", traits:[{n:"あつさに つよい", i:"☀️"}],
+    kask:"暑さに強いイネの苗を探して！", kt:["暑さに強い"],
     xask:"高温耐性のイネの苗を探せ。", xt:["高温耐性"]},
   {crop:"pear", ask:"おおきい みが なる なしの なえを さがして！", traits:[{n:"おおきい み", i:"🍐"}],
     hard:{n:"ながもち する", i:"🕒"}, askHard:"おおきくて ながもち する なしの なえを さがして！",
+    kask:"大きい実がなるナシの苗を探して！", kt:["大きい実"], khard:"長持ちする", kaskHard:"大きくて長持ちするナシの苗を探して！",
     xask:"大果のナシの苗を探せ。", xt:["大果"], xhard:"日持ち性", xaskHard:"大果で日持ち性のあるナシの苗を探せ。"},
   {crop:"hydrangea", ask:"あおい はなが さく あじさいの なえを さがして！", traits:[{n:"あおい はな", i:"💠"}],
     hard:{n:"びょうきに つよい", i:"🛡️"}, askHard:"あおい はなで びょうきに つよい あじさいの なえを さがして！",
+    kask:"青い花が咲くアジサイの苗を探して！", kt:["青い花"], khard:"病気に強い", kaskHard:"青い花で病気に強いアジサイの苗を探して！",
     xask:"青色花のアジサイの苗を探せ。", xt:["青色花"], xhard:"耐病性", xaskHard:"青色花で耐病性のアジサイの苗を探せ。"}
 ];
 const NQ = {easy:3, normal:3, hard:4, super:4};
 const CFG = {easy:{m:3,L:8,n:3,mem:0}, normal:{m:4,L:12,n:3,mem:5}, hard:{m:6,L:18,n:4,mem:4}, super:{m:6,L:20,n:5,mem:4}};
 const X = () => LAB.expert;
-const tx = (a, b) => X() ? b : a;
+const K = () => LAB.kanji;
+const tx = (a, b) => K() ? b : a;                      /* イージー＝ひらがな、ノーマル以上＝漢字 */
+const t3 = (e, n, x) => X() ? x : K() ? n : e;         /* イージー／ノーマル／ハード以上 */
+/* 漢字にふりがな：文字列の「タグの外」だけを対象に、辞書の語を <ruby> にする（二重がけしない） */
+const TECH = [["遺伝子","いでんし"],["形質","けいしつ"],["配列","はいれつ"],["塩基","えんき"],["耐病性","たいびょうせい"],["高糖度","こうとうど"],["高温耐性","こうおんたいせい"],["大果","たいか"],["日持ち性","ひもちせい"],["青色花","せいしょくか"],["選抜","せんばつ"],["判定","はんてい"],["不一致","ふいっち"],["速度","そくど"],["記憶","きおく"],["選択","せんたく"]];
+const COMMON = [["目印","めじるし"],["苗","なえ"],["病気","びょうき"],["甘","あま"],["暑","あつ"],["咲","さ"],["実","み"],["選","えら"],["探","さが"],["覚","おぼ"],["並","なら"],["持","も"],["不正解","ふせいかい"],["正解","せいかい"],["加点","かてん"],["結果","けっか"],["問目","もんめ"],["問","もん"],["速","はや"],["特徴","とくちょう"],["受","う"],["継","つ"],["育","そだ"],["品種","ひんしゅ"],["増","ふ"],["調","しら"],["違","ちが"],["両方","りょうほう"],["片方","かたほう"],["必要","ひつよう"],["完璧","かんぺき"],["挑戦","ちょうせん"],["探偵","たんてい"],["名人","めいじん"],["博士","はかせ"],["健闘","けんとう"],["見事","みごと"],["達人","たつじん"],["身","み"],["基本","きほん"],["設計図","せっけいず"],["生き物","いきもの"],["種類","しゅるい"],["方法","ほうほう"],["部分","ぶぶん"],["実際","じっさい"],["残念","ざんねん"],["隠","かく"],["示","しめ"],["残","のこ"],["最高","さいこう"],["秒","びょう"],["悪","わる"],["使","つか"],["決","き"]];
+function mkRuby(list){
+  const sorted = list.slice().sort((a, b) => b[0].length - a[0].length), map = new Map(sorted);
+  const re = new RegExp(sorted.map(a => a[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+  return html => html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => tag ? tag : text.replace(re, w => `<ruby>${w}<rt>${map.get(w)}</rt></ruby>`));
+}
+const rbTech = mkRuby(TECH), rbAll = mkRuby(TECH.concat(COMMON));
+const Fk = h => X() ? rbTech(h) : K() ? rbAll(h) : h;   /* いまの レベルに合わせて */
+const Fall = h => rbAll(h);                             /* 最初・最後の画面：全レベル共通 */
 const COMP = {A:"T", T:"A", G:"C", C:"G"};
 const comp = s => [...s].map(ch => COMP[ch]).join("");
 function whyText(){
-  if (!X()) return "めじるしの すぐ となりに いでんしが ある。だから めじるしが あれば、その とくちょうを もっているよ！";
-  return "DNAマーカーは、目的の遺伝子のすぐ近くにある目印の配列。マーカーの有無で、育てる前に形質の有無を判定できる（マーカー選抜）。" +
+  if (!K()) return "めじるしの ちかくに いでんしが あるよ（ちかいので いっしょに うけつがれやすい）。だから めじるしを もっていれば、その とくちょうを もっているよ！";
+  if (!X()) return "目印の近くに遺伝子があるよ（近いのでいっしょに受け継がれやすい）。だから目印を持っていれば、その特徴を持っているよ！";
+  return "DNAマーカーは、目的の遺伝子の近くにある目印の配列（近いので、いっしょに受け継がれやすい）。マーカーを持っているかどうかで、育てる前に形質を持つか判定できる（マーカー選抜）。" +
     (G.level === "super" ? "PCRのプライマーは、対になる配列にくっつく。" : "");
 }
 let G = null;
@@ -426,10 +456,14 @@ function traitsOf(qi, two){
     const t = d.traits.map((o, i) => ({i: o.i, n: d.xt[i]}));
     return two ? t.concat([{i: d.hard.i, n: d.xhard}]) : t;
   }
+  if (K()){
+    const t = d.traits.map((o, i) => ({i: o.i, n: d.kt[i]}));
+    return two ? t.concat([{i: d.hard.i, n: d.khard}]) : t;
+  }
   return two ? d.traits.concat([d.hard]) : d.traits;
 }
 function markerHTML(){
-  const q = G.q, tr = G.traits, nm = G.level === "super" ? "示された配列" : tx("めじるし", "DNAマーカー");
+  const q = G.q, tr = G.traits, nm = G.level === "super" ? "示された配列" : t3("めじるし", "目印", "DNAマーカー");
   return q.shown.map((m, i) => `<div class="mkg"><div class="mklabel">${nm}${q.two ? CIRC[i] : ""}${q.two ? "（" + tr[i].i + " " + tr[i].n + "）" : ""}</div>
     <div class="mk">${[...m].map(ch => G.show ? `<span class="nt ${ch}">${ch}</span>` : `<span class="nt q">？</span>`).join("")}</div></div>`).join("");
 }
@@ -450,41 +484,47 @@ function bandHTML(p, reveal){
   return cells.map(c => `<span class="nt ${c.ch}${c.cls}">${c.ch}</span>`).join("");
 }
 function statusText(p){
+  const have = p.has.filter(Boolean).length;
   if (X()){
     const w = G.level === "super" ? "対になる配列" : "マーカー";
-    if (p.correct) return {t: `⭕ ${w}あり`, c: "ok"};
-    const have = p.has.filter(Boolean).length;
-    if (G.q.two && have === 1) return {t: `${w}が片方のみ。両方が必要`, c: "no"};
+    if (p.correct) return {t: `⭕ ${w}を持つ`, c: "ok"};
+    if (G.q.two && have === 1) return {t: `${w}を片方しか持たない。両方が必要`, c: "no"};
     if (p.nears.length) return {t: `1塩基違い。${w}と不一致のため、この形質は持たない`, c: "no"};
-    return {t: `${w}なし。この形質は持たない`, c: "no"};
+    return {t: `${w}を持たない。この形質は持たない`, c: "no"};
   }
-  if (p.correct) return {t: "⭕ めじるしが ある！", c: "ok"};
-  const have = p.has.filter(Boolean).length;
-  if (G.q.two && have === 1) return {t: "めじるしが 1つ しか ない。ふたつ ひつよう！", c: "no"};
-  if (p.nears.length) return {t: "1もじ ちがう！ めじるしが ないので、この とくちょうは もっていない", c: "no"};
-  return {t: "めじるしが ないので、この とくちょうは もっていない", c: "no"};
+  if (K()){
+    if (p.correct) return {t: "⭕ 目印を持っている！", c: "ok"};
+    if (G.q.two && have === 1) return {t: "目印を1つしか持っていない。2つ必要！", c: "no"};
+    if (p.nears.length) return {t: "1文字違う！ 目印を持っていないので、この特徴は持っていない", c: "no"};
+    return {t: "目印を持っていないので、この特徴は持っていない", c: "no"};
+  }
+  if (p.correct) return {t: "⭕ めじるしを もっている！", c: "ok"};
+  if (G.q.two && have === 1) return {t: "めじるしを 1つしか もっていない。ふたつ ひつよう！", c: "no"};
+  if (p.nears.length) return {t: "1もじ ちがう！ めじるしを もっていないので、この とくちょうは もっていない", c: "no"};
+  return {t: "めじるしを もっていないので、この とくちょうは もっていない", c: "no"};
 }
 function draw(){
   const q = G.q, d = DATA[G.qi], P = G.phase, reveal = P === "reveal", cfg = CFG[G.level];
   let g = document.getElementById("game");
   if (!g){ g = document.createElement("div"); g.id = "game"; LAB.stage.insertBefore(g, LAB.stage.firstChild); }
   sizeBand(g, cfg.L);
-  const ask = X() ? (q.two ? d.xaskHard : d.xask) : (q.two ? d.askHard : d.ask);
+  const ask = X() ? (q.two ? d.xaskHard : d.xask) : K() ? (q.two ? d.kaskHard : d.kask) : (q.two ? d.askHard : d.ask);
   const sup = G.level === "super";
   let mid = "";
-  if (P === "mem") mid = `<div class="hint"><span>${sup ? "⏱ 示された配列を記憶せよ" : tx("⏱ めじるしを よく みて おぼえよう！", "⏱ DNAマーカーを記憶せよ")}</span><div class="tb"><div id="tbar"></div></div></div>`;
+  if (P === "mem") mid = `<div class="hint"><span>${sup ? "⏱ 示された配列を記憶せよ" : t3("⏱ めじるしを よく みて おぼえよう！", "⏱ 目印をよく見て覚えよう！", "⏱ DNAマーカーを記憶せよ")}</span><div class="tb"><div id="tbar"></div></div></div>`;
   else if (P === "choose") mid = `<div class="hint"><span>${sup ? (q.two ? "2つの配列それぞれと対になる並びを、両方もつ苗をタッチ" : "示された配列と対になる並びをもつ苗をタッチ")
     : X() ? (q.two ? "2つのマーカーを両方もつ苗をタッチ" : "マーカーと同じ配列をもつ苗をタッチ")
-    : (q.two ? "ふたつの めじるしが りょうほう ある なえを タッチ！" : "めじるしと おなじ ならびが ある なえを タッチ！")}</span><div class="tb"><div id="tbar"></div></div><span class="small">${tx("はやいほど ボーナス", "速いほど加点")}</span></div>`;
+    : K() ? (q.two ? "2つの目印を両方持っている苗をタッチ！" : "目印と同じ並びを持っている苗をタッチ！")
+    : (q.two ? "ふたつの めじるしを りょうほう もっている なえを タッチ！" : "めじるしと おなじ ならびを もっている なえを タッチ！")}</span><div class="tb"><div id="tbar"></div></div><span class="small">${t3("はやいほど ボーナス", "速いほどボーナス", "速いほど加点")}</span></div>`;
   let body;
   if (P === "mem") body = `<div class="wait">${X() ? `${CFG[G.level].mem}秒で${sup ? "配列" : "マーカー"}が隠れる。<br>${sup ? "隠れたら、対になる並びをもつ苗を探せ。" : "隠れたら、同じ配列をもつ苗を探せ。"}`
-    : `${G.level === "normal" ? "5" : "4"}びょうで めじるしが かくれるよ。<br>かくれたら、おなじ ならびの なえを さがそう！`}</div>`;
+    : `${CFG[G.level].mem}秒で目印が隠れるよ。<br>隠れたら、同じ並びの苗を探そう！`}</div>`;
   else body = `<div class="plants">${q.plants.map((p, i) => {
     let cls = "plant", extra = "";
     if (reveal){
       cls += " done " + (p.correct ? "good" : (i === G.pickedIdx ? "bad" : "dim"));
       const s = statusText(p);
-      extra = `<div class="st ${s.c}">${i === G.pickedIdx && !p.correct ? tx("✖ えらんだ なえ：", "✖ 選択した苗：") : ""}${s.t}</div>` +
+      extra = `<div class="st ${s.c}">${i === G.pickedIdx && !p.correct ? t3("✖ えらんだ なえ：", "✖ 選んだ苗：", "✖ 選択した苗：") : ""}${s.t}</div>` +
         (p.correct ? `<div class="glabel">▲ ${G.traits.map(t => t.i + " " + t.n).join("　＋　")} ${tx("の いでんし", "の遺伝子")}</div>` : "");
     }
     return `<div class="${cls}" role="button" tabindex="0" data-i="${i}"><div class="lc">${seedSVG(i)}<div class="pn">${CIRC[i]}</div></div><div class="rc"><div class="band">${bandHTML(p, reveal)}</div>${extra}</div></div>`;
@@ -493,15 +533,16 @@ function draw(){
   if (reveal){
     const last = G.qi >= NQ[G.level] - 1;
     const res = X() ? (G.lastOk ? `⭕ 正解！ ＋${G.lastPts}点（速度ボーナス ＋${G.lastBonus}）` : `✖ 不正解。正解は ${CIRC[q.correctIdx]} の苗`)
+      : K() ? (G.lastOk ? `⭕ 正解！ ＋${G.lastPts}点（速さボーナス ＋${G.lastBonus}）` : `✖ 残念！ 正しい苗は ${CIRC[q.correctIdx]} だよ`)
       : (G.lastOk ? `⭕ せいかい！ ＋${G.lastPts}てん（はやさボーナス ＋${G.lastBonus}）` : `✖ ざんねん！ ただしい なえは ${CIRC[q.correctIdx]} だよ`);
     fb = `<div class="fb"><div class="txt"><div class="res">${res}</div>
       <div class="why">${whyText()}</div>${sup ? pairsHTML() : ""}</div><button class="btn orange" id="bNext">${tx(last ? "けっかを みる ▶" : "つぎへ ▶", last ? "結果を見る ▶" : "次へ ▶")}</button></div>`;
   }
-  const ctl = P === "mem" ? `<button class="btn" id="bOk">${tx("おぼえた！", "記憶した")}</button>`
-    : (P === "choose" && G.level === "normal" ? `<button class="btn orange" id="bLook">👀 もういちど みる（−20）</button>` : "");
-  g.innerHTML = `<section class="req card"><div class="crop">${cropSVG(d.crop)}</div>
+  const ctl = P === "mem" ? `<button class="btn" id="bOk">${t3("おぼえた！", "覚えた！", "記憶した")}</button>`
+    : (P === "choose" && G.level === "normal" ? `<button class="btn orange" id="bLook">👀 もう一度見る（−20）</button>` : "");
+  g.innerHTML = Fk(`<section class="req card"><div class="crop">${cropSVG(d.crop)}</div>
     <div class="ask"><div class="q">${ask}</div><div class="traits">${G.traits.map(t => `<span class="trait">${t.i} ${t.n}</span>`).join("")}</div></div>
-    <div class="mkwrap" id="mkwrap">${markerHTML()}</div><div class="ctl">${ctl}</div>${sup ? `<div class="small" style="flex:1 1 100%;font-weight:900;color:#00695c">DNAは A と T、G と C が対になる。示された配列と<b>対になる並び</b>を探せ。</div>` : ""}</section>${mid}${body}${fb}`;
+    <div class="mkwrap" id="mkwrap">${markerHTML()}</div><div class="ctl">${ctl}</div>${sup ? `<div class="small" style="flex:1 1 100%;font-weight:900;color:#00695c">DNAは A と T、G と C が対になる。示された配列と<b>対になる並び</b>を探せ。</div>` : ""}</section>${mid}${body}${fb}`);
   const run = G.run;
   g.querySelectorAll(".plant").forEach(el => el.addEventListener("click", () => { if (run === G.run) pick(+el.dataset.i); }));
   const bOk = g.querySelector("#bOk"); if (bOk) bOk.addEventListener("click", () => { LAB.sfx("tap"); if (run === G.run) endMem(); });
@@ -538,12 +579,12 @@ function endMem(){
 function relook(){
   if (G.phase !== "choose" || G.show) return;
   G.show = true; G.looks++; G.score = Math.max(0, G.score - 20); LAB.setScore(G.score); LAB.sfx("tap");
-  document.getElementById("mkwrap").innerHTML = markerHTML();
+  document.getElementById("mkwrap").innerHTML = Fk(markerHTML());
   const b = document.getElementById("bLook"); if (b) b.disabled = true;
   const run = G.run; clearTimeout(G.lookT);
   G.lookT = setTimeout(() => {
     if (run !== G.run || G.phase !== "choose") return;
-    G.show = false; const w = document.getElementById("mkwrap"); if (w) w.innerHTML = markerHTML();
+    G.show = false; const w = document.getElementById("mkwrap"); if (w) w.innerHTML = Fk(markerHTML());
     const b2 = document.getElementById("bLook"); if (b2) b2.disabled = false;
   }, 2000);
 }
@@ -570,20 +611,22 @@ function finishGame(){
   const sc = Math.max(0, Math.round(G.score)), pct = sc / 1000;
   const stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
   const msg = X() ? ["再挑戦を！", "健闘！ マーカー選抜の基本は身についた", "見事！ マーカー選抜の達人", "DNA探偵博士！ 完璧"][stars]
-    : ["また ちょうせん してね！", "よく がんばったね！", "すごい！ めじるし めいじんだ！", "DNAたんてい はかせ！ かんぺき！"][stars];
-  LAB.finish({score: sc, stars, message: msg, detail: X() ? `${NQ[G.level]}問中 <b>${G.right}</b>問 正解`
-    : `${NQ[G.level]}もん中 <b>${G.right}</b>もん せいかい${G.looks ? `（もういちど みた：${G.looks}かい）` : ""}`});
+    : ["また挑戦してね！", "よくがんばったね！", "すごい！ 目印名人だ！", "DNA探偵博士！ かんぺき！"][stars];
+  LAB.finish({score: sc, stars, message: Fall(msg), detail: Fall(`${NQ[G.level]}問中 <b>${G.right}</b>問 正解${G.looks ? `（もう一度見た：${G.looks}回）` : ""}`)});
 }
 
 LAB.init({
   id:"dna", title:"DNAたんてい", lab:"生物工学研究室", icon:"🧬", color:"#00897b",
-  how:["めじるしで みつけろ！　「めじるし」は、A・T・G・C の ならび だよ。",
-       "めじるしを おぼえて、おなじ ならびが ある なえを 1つ タッチ！",
-       "はやく えらぶほど ボーナスてん。ぜんぶで 3〜4もん！"],
-  tips:["DNAは、いきものの せっけいず。A・T・G・C の 4しゅるいの もじが ながく ならんで いるよ。",
-        "ほしい とくちょうの いでんしの ちかくに ある『めじるし』を、DNAマーカーと いうよ。",
-        "めじるしを しらべれば、そだてる まえの ちいさな なえでも、とくちょうが わかる。だから ひんしゅづくりが はやく なるんだ。",
-        "じっさいには、PCR（ピーシーアール）と いう ほうほうで めじるしの ぶぶんを ふやして、あるか どうかを しらべるよ。"],
+  how:[
+    "目印で見つけろ！　「目印」は、A・T・G・C の並びだよ。",
+    "目印を覚えて、同じ並びを持つ苗を 1つ タッチ！",
+    "早く選ぶほどボーナス点。全部で 3〜4問！",
+    "スーパーハードは、示された配列と<ruby>対<rt>つい</rt></ruby>になる並び（A↔T・G↔C）を持つ苗を探す。"].map(Fall),
+  tips:[
+    "DNAは、生き物の設計図。A・T・G・C の4種類の文字が長く並んでいるよ。",
+    "ほしい特徴の遺伝子の近くにある『目印』を、DNAマーカーというよ。近くにあるので、いっしょに受け継がれやすいんだ。",
+    "目印を調べれば、育てる前の小さな苗でも、特徴が分かる。だから品種づくりが早くなるんだ。",
+    "実際には、PCR（ピーシーアール）という方法で目印の部分を増やして、その遺伝子や目印を持っているかどうかを調べるよ。"].map(Fall),
   booth:"DNAを とりだす じっけんも やってみよう！",
   onStart(level){
     const run = (G ? G.run : 0) + 1;

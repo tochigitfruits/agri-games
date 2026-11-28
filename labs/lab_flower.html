@@ -181,6 +181,7 @@ rt{font-size:max(8px,.5em);font-weight:700;letter-spacing:0;line-height:1}
 /* ふりがなが あるとき（ハード以上）は 行の 高さを ふやす */
 .ex .gt,.ex .btn,.ex .chip,.ex .sh,.ex .msg,.ex .gnote,.ex .dzh,.ex .dzl,.ex .nmh,.ex .cm,.ex .c1,.ex .mbtn span,.ex .rcard li,.ex .rh,.ex .qc,.ex .cname,.ex .ct,.ex .gk,.ex .dznote{line-height:1.95}
 .ex .btn{padding-top:.35em;padding-bottom:.2em}
+.overlay .how li{line-height:2}
 .ex .overlay .big,.ex .overlay .big .small,.ex .overlay .big+div,.ex .overlay .tips,.ex .overlay .tips p,.ex .overlay .booth{line-height:2.1}
 /* ---- 大きな 画面（よこ向き・高さ 801px 以上）は 1 画面に ぴったり ---- */
 @media (orientation:landscape) and (min-height:801px){
@@ -216,12 +217,14 @@ rt{font-size:max(8px,.5em);font-weight:700;letter-spacing:0;line-height:1}
 <script src="labs_common.js"></script>
 <script>
 "use strict";
-/* ============ ことば（ハード以上は 漢字＋ふりがな）============ */
+/* ============ ことば（ノーマル以上は 漢字＋ふりがな。けっか画面は 全レベル）============ */
+let FK = false;                          // けっか画面を 作る間だけ true：全レベルで 漢字＋ふりがな
+const KJ = () => LAB.kanji || FK;
 // {漢字|よみ} と書くと、ハード以上では <ruby> になる。tx(やさしい文, 漢字の文)：HTML 用／tp(…)：ふりがなの 無い 文字だけ（トースト・ラベル用）
 const rubify = s => s.replace(/\{([^|}]+)\|([^}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>");
 const plain = s => s.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
-const tx = (e, x) => LAB.expert ? rubify(x) : e;
-const tp = (e, x) => LAB.expert ? plain(x) : e;
+const tx = (e, x) => KJ() ? rubify(x) : e;
+const tp = (e, x) => KJ() ? plain(x) : e;
 /* ============ あじさいの え ============ */
 const KEYS = ["color", "shape", "type", "form"];
 const COLS_REAL = ["white", "pink", "blue", "purple"];
@@ -233,9 +236,9 @@ const JPXM = { color: { white: "白", pink: "ピンク", blue: "青", purple: "{
   shape: { round: "{丸弁|まるべん}", pointed: "{剣弁|けんべん}", fringe: "フリンジ" }, type: { single: "{一重|ひとえ}", double: "{八重|やえ}" }, form: { temari: "手まり{咲|ざ}き", gakuzaki: "{額咲|がくざ}き" } };
 const KEYJP = { color: "いろ", shape: "がくの かたち", type: "さきかた", form: "はなの かたち" };
 const KEYJPXM = { color: "色", shape: "がく{片|へん}の{形|かたち}", type: "{咲|さ}き{方|かた}", form: "{花|はな}の{形|かたち}" };
-const jp = (k, v) => LAB.expert ? rubify(JPXM[k][v]) : JP[k][v];
-const jpp = (k, v) => LAB.expert ? plain(JPXM[k][v]) : JP[k][v];
-const keyjp = k => LAB.expert ? rubify(KEYJPXM[k]) : KEYJP[k];
+const jp = (k, v) => KJ() ? rubify(JPXM[k][v]) : JP[k][v];
+const jpp = (k, v) => KJ() ? plain(JPXM[k][v]) : JP[k][v];
+const keyjp = k => KJ() ? rubify(KEYJPXM[k]) : KEYJP[k];
 // 優性の順（ゲーム上の設定。スーパーハードで使う）：左ほど強い
 const DOM = { color: ["blue", "purple", "pink", "white"], shape: ["round", "pointed", "fringe"], type: ["single", "double"], form: ["temari", "gakuzaki"] };
 const domOf = (k, a, b) => DOM[k].indexOf(a) <= DOM[k].indexOf(b) ? a : b;
@@ -442,7 +445,7 @@ function makeSeeds(A, B) {
   }
   return LAB.shuffle(out);
 }
-const qLabel = k => LAB.expert ? rubify(QJPX[k]) : QJP[k];
+const qLabel = k => KJ() ? rubify(QJPX[k]) : QJP[k];
 function qHTML(t, inl) {
   return `<div class="qs${inl ? " inl" : ""}">` + QK.map(k => `<span class="qc"><b>${qLabel(k)}</b><i class="st">${"★".repeat(t.q[k])}<s>${"☆".repeat(5 - t.q[k])}</s></i></span>`).join("") + "</div>";
 }
@@ -478,7 +481,7 @@ function scrollFm(el) {
 function showDesign() {
   clearGame(); LAB.setInfo(tp("① はなを きめる", "① 理想の花を決める"));
   const el = LAB.el(`<div class="dz" id="dz"><div class="dzp" id="dzp"></div><div class="dzc"><div class="dzh">${tx("① ねらう あじさいを きめよう！", "① {理想|りそう}の 花を{決|き}めよう")}</div>
-    ${LAB.expert ? "" : `<div class="dznote">※ ゲームでは すきな いろを えらべるよ。ほんものの あじさいは、しろ・ピンク・あお・むらさきが おおいよ</div>`}
+    ${LAB.expert ? "" : `<div class="dznote">${tx("※ ゲームでは すきな いろを えらべるよ。ほんものの あじさいは、しろ・ピンク・あお・むらさきが おおいよ", "※ ゲームでは{好|す}きな色を{選|えら}べるよ。{本物|ほんもの}のアジサイは、白・ピンク・青・{紫|むらさき}が{多|おお}いよ")}</div>`}
     <div id="dzg" class="dzg"></div>
     <div class="dzb"><button class="btn blue" id="bRnd">🎲 ${tx("おまかせ", "ランダム")}</button><button class="btn orange" id="bOk">${tx("これに きめた！", "これに{決定|けってい}")}</button></div></div></div>`);
   LAB.stage.insertBefore(el, LAB.stage.firstChild);
@@ -559,10 +562,11 @@ function showRule(first) {
         : "{理想|りそう}に近い{特徴|とくちょう}をもち、{品質|ひんしつ}の高い{苗|なえ}を選ぼう。"].map(rubify);
     head = rubify(head);
   } else {
-    head = "ひんしつの みかた";
-    items = ["ひんしつは 3つ。どれも ★5 が いちばん いいよ！", def,
-      "そうしょくかの かずが すくないと、はなふさに すきまが みえるよ。そろいは、そうしょくかの おおきさや いろが そろって いるほど ★が ふえるよ。",
-      S.mode === "free" ? "すきな はなが できるまで かけあわせて えらぼう。さいごに えらんだ 1つに なまえを つけるよ。てんすうは ひんしつで きまるよ。" : "りそうの はなに ちかい ✔ が おおくて、ひんしつの たかい なえを えらぼう！"];
+    head = tx("ひんしつの みかた", "{品質|ひんしつ}の{見方|みかた}");
+    items = [tx("ひんしつは 3つ。どれも ★5 が いちばん いいよ！", "{品質|ひんしつ}は 3つ。どれも ★5 が一番いいよ！"), def,
+      tx("そうしょくかの かずが すくないと、はなふさに すきまが みえるよ。そろいは、そうしょくかの おおきさや いろが そろって いるほど ★が ふえるよ。", "{装飾花|そうしょくか}の数が少ないと、{花房|はなぶさ}にすき間が{見|み}えるよ。そろいは、{装飾花|そうしょくか}の大きさや色がそろっているほど ★が{増|ふ}えるよ。"),
+      S.mode === "free" ? tx("すきな はなが できるまで かけあわせて えらぼう。さいごに えらんだ 1つに なまえを つけるよ。てんすうは ひんしつで きまるよ。", "{好|す}きな 花ができるまで{交配|こうはい}して{選|えら}ぼう。最後に選んだ 1つに{名前|なまえ}を付けるよ。点数は{品質|ひんしつ}で決まるよ。")
+        : tx("りそうの はなに ちかい ✔ が おおくて、ひんしつの たかい なえを えらぼう！", "{理想|りそう}の 花に{近|ちか}い ✔ が多くて、{品質|ひんしつ}の高い{苗|なえ}を選ぼう！")];
   }
   const el = LAB.el(`<div class="done rule"><div class="rcard"><div class="rh">${S.hidden ? rubify(head) : head}</div>
     <ol>${items.map(i => `<li>${i}</li>`).join("")}</ol>
@@ -663,7 +667,7 @@ function doKeep() {
 }
 /* ---- 3. なまえを つける ---- */
 function makeNames(t) {
-  if (LAB.expert) {
+  if (KJ()) {
     const C = { white: ["白", "しろ"], pink: ["桃", "もも"], blue: ["青", "あお"], purple: ["紫", "むらさき"], red: ["紅", "べに"], orange: ["橙", "だいだい"], yellow: ["黄", "き"], green: ["翠", "みどり"], sky: ["空", "そら"], rainbow: ["虹", "にじ"] }[t.color];
     const c = `{${C[0]}|${C[1]}}`;
     const sh = { round: "{朝霧姫|あさぎりひめ}", pointed: "{星影姫|ほしかげひめ}", fringe: "{彩雲姫|さいうんひめ}" }[t.shape];
@@ -699,6 +703,8 @@ function showNaming(t) {
   });
 }
 function showCert(t, name, m) {
+  FK = true; LAB.stage.classList.add("ex");      // けっか画面は 全レベル 漢字＋ふりがな
+  LAB.setInfo("④ 品種名を付ける");
   const free = S.mode === "free";
   const el = LAB.el(`<div class="done pop"><div class="certb"><div class="c1">${tx("あたらしい ひんしゅ", "{新品種|しんひんしゅ}")}</div><div class="dp">${drawAjisai(t, null)}</div>
     <div class="cname"></div><div class="chips">${chipsHTML(t)}</div>${qHTML(t, true)}<div class="cm">${free ? tx("すきな はなが できたよ！", "{好|す}きな 花が できた！") : tx(`りそうと おなじ とくちょう：${m}/4`, `{理想|りそう}と同じ{特徴|とくちょう}：${m}/4`)}</div>
@@ -733,7 +739,7 @@ const TIPS_X = ["{新|あたら}しい{品種|ひんしゅ}は、{親|おや}を
   "ひとつの{品種|ひんしゅ}が できるまで、10{年|ねん}くらい かかる ことも あるよ。",
   "この ゲームの{受|う}けつぎ{方|かた}は、わかりやすく かんたんに してあるよ。"];
 function finishGame(r) {
-  r.tips = LAB.shuffle(LAB.expert ? TIPS_X.map(rubify) : TIPS_E).slice(0, 2);
+  r.tips = LAB.shuffle(TIPS_X.map(rubify)).slice(0, 2);
   LAB.finish(r);
   // 「もういちど」は 同じレベル・同じモードで はじめる
   const a = LAB.stage.querySelector("#again");
@@ -754,13 +760,13 @@ function showModeSelect() {
   el.querySelectorAll(".mbtn").forEach(b => b.addEventListener("click", () => { LAB.sfx("start"); beginMode(b.dataset.m); }));
 }
 function beginMode(m) {
-  curMode = m; clearGame();
+  curMode = m; clearGame(); FK = false; LAB.stage.classList.toggle("ex", LAB.kanji);
   VALS.color = (m === "aim" && LAB.expert) ? COLS_REAL.slice() : COLS_FREE.slice();
   goal = { color: "blue", shape: "round", type: "single", form: "temari" };
   if (m === "free") startBreeding(); else showDesign();
 }
 function onStart(level) {
-  runId++; curLevel = level; clearGame(); LAB.setScore(0); LAB.stage.classList.toggle("ex", LAB.expert);
+  runId++; curLevel = level; clearGame(); LAB.setScore(0); FK = false; LAB.stage.classList.toggle("ex", LAB.kanji);
   const ms = MODES[level];
   if (ms.length === 1) beginMode(ms[0]); else showModeSelect();
 }
