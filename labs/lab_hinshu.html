@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>とちぎ生まれの 品種 しんけいすいじゃく</title><link rel="stylesheet" href="labs_common.css"><style>
+#hs{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 8px 4px;gap:6px}
+#hs-grid{flex:1 1 0;min-height:0;display:grid;gap:clamp(5px,1.1vmin,12px)}
+#hs-bar{flex:0 0 clamp(50px,8.5vh,68px);position:relative;display:flex;align-items:center}
+#hs-chip{display:flex;gap:6px;flex-wrap:wrap;font-weight:900;font-size:clamp(11px,2.1vh,18px);color:#5d4037;line-height:1.5}
+#hs-chip span{background:#fff;border:2px solid #c5e1a5;border-radius:99px;padding:0 .7em;white-space:nowrap}
+#hs-chip span.miss{border-color:#ef9a9a;color:#c62828}
+#labtoast{top:auto!important;bottom:6px!important;left:auto!important;right:8px!important;transform:none!important;white-space:normal!important;
+  max-width:calc(100% - 150px);text-align:center;font-size:clamp(11px,2.1vh,19px)!important;border-radius:14px!important;padding:.1em .8em!important;line-height:1.75}
+.hc{position:relative;perspective:900px;min-width:0;min-height:0;cursor:pointer;outline:0}
+.hc .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .38s}
+.hc.up .in{transform:rotateY(180deg)}
+.hc .f{position:absolute;inset:0;border-radius:clamp(8px,1.6vmin,16px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;
+  padding:4%;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.22);text-align:center}
+.hc .bk{background:repeating-linear-gradient(45deg,#43a047 0 12px,#388e3c 12px 24px);border:3px solid #1b5e20;color:#fff;font-weight:900;font-size:clamp(20px,6vmin,56px)}
+.hc .fr{transform:rotateY(180deg);background:#fffde7;border:3px solid #f9a825;color:#3e2723}
+.hc.t-c .fr,.hc.t-f .fr{background:#f1f8e9;border-color:#7cb342}
+.hc.done .fr{background:#c8e6c9;border-color:#2e7d32;box-shadow:0 0 0 3px #66bb6a}
+.hc.ng .fr{background:#ffcdd2;border-color:#d32f2f}
+.hc.done{cursor:default}
+.fit{max-width:100%;font-weight:900;line-height:1.35}
+.fit .em{font-size:2.1em;line-height:1.15;display:block}
+.fit .em svg{width:1.15em;height:1.15em;display:inline-block;vertical-align:middle}
+.fit .nm{display:block;white-space:nowrap}
+.fit .cr{display:block;font-size:.66em;color:#2e7d32;margin-top:.15em;white-space:nowrap}
+.fit .tx{display:block}
+.fit ruby{ruby-position:over}
+.fit rt{font-size:.5em}
+.shk{animation:labshake .25s}
+.hsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:.3em .8em;text-align:left;font-size:calc(var(--u)*1.7);line-height:1.9;max-width:min(94%,64em);font-weight:700}
+.hsl div{background:#fff;border:2px solid #c5e1a5;border-radius:10px;padding:0 .6em}
+.hsl b{color:#2e7d32}.hsl i{font-style:normal;color:#8d6e63;font-size:.85em}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+/* ============ とちぎ生まれの 品種 しんけいすいじゃく ============ */
+const R = LAB.r;
+const CROPS = {
+  ichigo: { h: "いちご", k: "いちご", e: "🍓" },
+  nashi: { h: "なし", k: "なし", e: "🍐" },
+  kome: { h: "おこめ", k: "お" + R("米", "こめ"), e: "🍚" },
+  mugi: { h: "にじょうおおむぎ", k: R("二条", "にじょう") + R("大麦", "おおむぎ"), e: "🌾" },
+  nira: { h: "にら", k: "にら", e: "🌿" },
+  ajisai: { h: "あじさい", k: "あじさい", e: "💠" }
+};
+const NAME_K = { "とちぎの星": "とちぎの" + R("星", "ほし"), "きらきら星": "きらきら" + R("星", "ほし") };
+const VAR = [
+  { id: "tochiotome", n: "とちおとめ", c: "ichigo", h: "ながく とちぎを だいひょうして きた いちご", k: R("長", "なが") + "く " + R("栃木", "とちぎ") + "を " + R("代表", "だいひょう") + "して きた いちご" },
+  { id: "skyberry", n: "スカイベリー", c: "ichigo", h: "とても おおきな み（おおつぶ）の いちご", k: "とても " + R("大", "おお") + "きな " + R("実", "み") + "（" + R("大粒", "おおつぶ") + "）の いちご" },
+  { id: "tochiaika", n: "とちあいか", c: "ichigo", h: "とちおとめより はやく とれて、たくさん とれる いちご", k: "とちおとめより " + R("早", "はや") + "く とれて、たくさん とれる いちご" },
+  { id: "milky", n: "ミルキーベリー", c: "ichigo", white: true, h: "みが しろい いちご", k: R("実", "み") + "が " + R("白", "しろ") + "い いちご" },
+  { id: "natsuotome", n: "なつおとめ", c: "ichigo", h: "なつから あきに とれる いちご", k: R("夏", "なつ") + "から " + R("秋", "あき") + "に とれる いちご" },
+  { id: "nikkori", n: "にっこり", c: "nashi", h: "おおきな みの あきの なし", k: R("大", "おお") + "きな " + R("実", "み") + "の " + R("秋", "あき") + "の なし" },
+  { id: "tochinohoshi", n: "とちぎの星", c: "kome", h: "あつさに つよい おこめ", k: R("暑", "あつ") + "さに " + R("強", "つよ") + "い お" + R("米", "こめ") },
+  { id: "sachiho", n: "ニューサチホゴールデン", c: "mugi", h: "ビールの げんりょうに なる おおむぎ", k: "ビールの " + R("原料", "げんりょう") + "に なる " + R("大麦", "おおむぎ") },
+  { id: "yumemidori", n: "ゆめみどり", c: "nira", h: "とちぎうまれの にら", k: R("栃木", "とちぎ") + R("生", "う") + "まれの にら" },
+  { id: "kirakira", n: "きらきら星", c: "ajisai", h: "がくざき（ガクアジサイがた）の あじさい", k: "がく" + R("咲", "さ") + "き（ガクアジサイ" + R("型", "がた") + "）の あじさい" },
+  { id: "parasol", n: "パラソルロマン", c: "ajisai", h: "そうしょくかが とても おおい あじさい", k: R("装飾花", "そうしょくか") + "が とても " + R("多", "おお") + "い あじさい" }
+];
+const BY = Object.fromEntries(VAR.map(v => [v.id, v]));
+const LV = {
+  easy:   { pairs: 4,  time: 60, peek: 3, cols: 4, rows: 2 },
+  normal: { pairs: 6,  time: 70, peek: 4, cols: 4, rows: 3 },
+  hard:   { pairs: 8,  time: 80, peek: 5, cols: 4, rows: 4 },
+  super:  { pairs: 10, time: 80, peek: 6, cols: 5, rows: 4 }
+};
+const TIPS_FIX = [
+  R("品種", "ひんしゅ") + "は、" + R("交配", "こうはい") + "と" + R("選抜", "せんばつ") + "を くり" + R("返", "かえ") + "して " + R("何年", "なんねん") + "も かけて つくられる",
+  R("栃木県", "とちぎけん") + "の " + R("研究", "けんきゅう") + "センターでは、いちご・お" + R("米", "こめ") + "・" + R("麦", "むぎ") + "・なし・" + R("花", "はな") + " などの " + R("新", "あたら") + "しい " + R("品種", "ひんしゅ") + "を つくって いる"
+];
+
+const sample = (arr, n) => LAB.shuffle(arr).slice(0, n);
+function pickVarieties(level) {
+  const st = VAR.filter(v => v.c === "ichigo"), other = VAR.filter(v => v.c !== "ichigo");
+  if (level === "easy" || level === "normal") {
+    const crops = LAB.shuffle(Object.keys(CROPS)).slice(0, LV[level].pairs);
+    return crops.map(c => LAB.pick(VAR.filter(v => v.c === c)));
+  }
+  if (level === "hard") {
+    const ns = LAB.randInt(3, 5), a = sample(st, ns), b = sample(other, 8 - ns);
+    return a.concat(b);
+  }
+  const aj = VAR.filter(v => v.c === "ajisai"), rest = VAR.filter(v => v.c !== "ichigo" && v.c !== "ajisai");
+  return st.concat(aj, sample(rest, 3));
+}
+const nameK = v => NAME_K[v.n] || v.n;
+function milkySVG() {
+  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M50 104C38 100 8 70 8 44C8 28 22 22 36 26C44 28 56 28 64 26C78 22 92 28 92 44C92 70 62 100 50 104Z" fill="#fff8f0" stroke="#d7a99a" stroke-width="4"/>` +
+    `<path d="M50 28L50 8" stroke="#558b2f" stroke-width="6" stroke-linecap="round"/>` +
+    [-160, -120, -60, -20, 25, 150].map(a => `<path transform="translate(50 28) rotate(${a})" d="M0 0C6 -7 16 -7 25 0C16 7 6 7 0 0Z" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>`).join("") +
+    [[34, 52], [52, 48], [66, 56], [42, 70], [58, 74], [50, 90]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="2" ry="3" fill="#f2d49b"/>`).join("") + `</svg>`;
+}
+const art = v => v.white ? milkySVG() : CROPS[v.c].e;
+
+/* ---------- ゲーム ---------- */
+let G = null, onResize = null;
+const kj = () => LAB.kanji;
+const T = (e, k) => kj() ? k : e;
+
+function cardHTML(c) {
+  const v = BY[c.vid];
+  if (c.kind === "same") return `<div class="fit"><span class="em">${art(v)}</span><span class="nm">${kj() ? nameK(v) : v.n}</span><span class="cr">${T(CROPS[v.c].h, CROPS[v.c].k)}</span></div>`;
+  if (c.kind === "name") return `<div class="fit"><span class="nm">${nameK(v)}</span></div>`;
+  if (c.kind === "crop") return `<div class="fit"><span class="em">${CROPS[v.c].e}</span><span class="cr" style="font-size:.9em">${CROPS[v.c].k}</span></div>`;
+  return `<div class="fit"><span class="tx">${v.k}</span></div>`;
+}
+function fitCard(c) {
+  const f = c.el.querySelector(".fr"), fit = f.querySelector(".fit"), w = f.clientWidth, h = f.clientHeight;
+  if (!w) return;
+  const m = Math.min(w, h), tx = c.kind === "feat";
+  let fs = Math.max(8, Math.min(m * (tx ? .15 : c.kind === "name" ? .14 : .17), tx ? 26 : 40));
+  if (c.kind === "name") fs = Math.max(8, Math.min(w * .16, h * .22, 34));
+  const availW = w * .9, availH = h * .9;
+  for (let i = 0; i < 60; i++) {
+    fit.style.fontSize = fs + "px";
+    if (fit.scrollWidth <= fit.clientWidth + 1 && fit.offsetHeight <= availH + 1) break;
+    if (fs <= 7) break;
+    fs *= .93;
+  }
+  c.fs = fs;
+}
+function layout() {
+  if (!G) return;
+  const st = LAB.stage.getBoundingClientRect(), portrait = st.height > st.width;
+  const cfg = LV[G.level], cols = portrait ? cfg.rows : cfg.cols, rows = portrait ? cfg.cols : cfg.rows;
+  G.grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; G.grid.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  G.cards.forEach(fitCard);
+  ["feat", "same", "crop"].forEach(k => { const L = G.cards.filter(c => c.kind === k); if (!L.length) return; const m = Math.min(...L.map(c => c.fs)); L.forEach(c => { c.el.querySelector(".fit").style.fontSize = m + "px"; }); });
+}
+function updateChip() {
+  const left = G.N - G.matched;
+  G.chip.innerHTML = `<span class="miss">${T("ミス " + G.miss + " かい", "ミス " + G.miss + " " + R("回", "かい"))}</span><span>${T("のこり " + left + " くみ", "残り " + left + " " + R("組", "くみ"))}</span>`;
+}
+const perPair = () => 700 / G.N;
+function calc(cleared) {
+  let s = G.matched * perPair();
+  if (cleared) {
+    s += 200 * Math.max(0, 1 - G.miss / (G.N * 1.5));
+    s += 100 * Math.max(0, G.left) / LV[G.level].time;
+  }
+  return Math.max(0, Math.min(1000, Math.round(s)));
+}
+function build(level) {
+  const cfg = LV[level], vs = pickVarieties(level), cards = [];
+  vs.forEach(v => {
+    const kinds = level === "easy" ? ["same", "same"] : level === "normal" ? ["name", "crop"] : ["name", "feat"];
+    kinds.forEach(k => cards.push({ vid: v.id, kind: k }));
+  });
+  return { vs, cards: LAB.shuffle(cards) };
+}
+function start(level) {
+  if (onResize) { window.removeEventListener("resize", onResize); onResize = null; }
+  LAB.stopTimer();
+  LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
+  const cfg = LV[level], b = build(level);
+  const root = LAB.el(`<div id="hs"><div id="hs-grid"></div><div id="hs-bar"><div id="hs-chip"></div></div></div>`);
+  LAB.stage.append(root);
+  const g = G = { level, cfg, root, grid: root.querySelector("#hs-grid"), chip: root.querySelector("#hs-chip"), vs: b.vs, cards: b.cards, N: cfg.pairs,
+    matched: 0, miss: 0, first: null, busy: true, over: false, left: cfg.time, done: [] };
+  g.cards.forEach((c, i) => {
+    c.i = i; c.up = false; c.done = false;
+    c.el = LAB.el(`<div class="hc t-${c.kind === "same" ? "n" : c.kind[0]}" role="button" tabindex="-1"><div class="in"><div class="f bk">？</div><div class="f fr">${cardHTML(c)}</div></div></div>`);
+    c.el.addEventListener("click", () => flip(c));
+    g.grid.append(c.el);
+  });
+  onResize = () => layout(); window.addEventListener("resize", onResize);
+  window.__HS = g;
+  layout(); updateChip(); LAB.setScore(0);
+  // さいしょに すこしだけ ぜんぶ 見せる
+  g.cards.forEach(c => setUp(c, true));
+  let n = cfg.peek;
+  LAB.setInfo(T("おぼえてね！ " + n, "おぼえてね！ " + n));
+  LAB.toast(T("ぜんぶの カードを おぼえよう！", "全部のカードを" + R("覚", "おぼ") + "えよう！"), true, 1600);
+  const tick = setInterval(() => {
+    if (G !== g) { clearInterval(tick); return; }
+    n--;
+    if (n > 0) { LAB.setInfo(T("おぼえてね！ " + n, "おぼえてね！ " + n)); return; }
+    clearInterval(tick);
+    g.cards.forEach(c => setUp(c, false));
+    setTimeout(() => {
+      if (G !== g) return;
+      g.busy = false;
+      LAB.toast(T("スタート！", "スタート！"), true, 700);
+      LAB.timer(cfg.time, left => { g.left = left; }, () => timeUp(g));
+    }, 450);
+  }, 1000);
+}
+function setUp(c, up) { c.up = up; c.el.classList.toggle("up", up); }
+function flip(c) {
+  const g = G; if (!g || g.busy || g.over || c.up || c.done) return;
+  LAB.sfx("tap"); setUp(c, true);
+  if (!g.first) { g.first = c; return; }
+  const a = g.first, b = c; g.first = null; g.busy = true;
+  if (a.vid === b.vid) {
+    LAB.sfx("ok");
+    setTimeout(() => {
+      if (G !== g) return;
+      a.done = b.done = true; a.el.classList.add("done"); b.el.classList.add("done");
+      g.matched++; g.done.push(a.vid); LAB.setScore(calc(false)); updateChip();
+      const v = BY[a.vid];
+      LAB.toast(`${kj() ? nameK(v) : v.n}：${kj() ? v.k : v.h}`, true, 2400);
+      if (g.matched >= g.N) { g.over = true; LAB.stopTimer(); setTimeout(() => endGame(g, true), 1500); }
+      else g.busy = false;
+    }, 350);
+  } else {
+    g.miss++; updateChip(); LAB.sfx("ng");
+    a.el.classList.add("ng"); b.el.classList.add("ng");
+    setTimeout(() => {
+      if (G !== g) return;
+      a.el.classList.remove("ng"); b.el.classList.remove("ng"); setUp(a, false); setUp(b, false);
+      setTimeout(() => { if (G === g && !g.over) g.busy = false; }, 250);
+    }, 850);
+  }
+}
+function timeUp(g) {
+  if (G !== g || g.over) return;
+  g.over = true; g.busy = true;
+  LAB.toast(T("じかんぎれ！", R("時間切", "じかんぎ") + "れ！"), false, 1300);
+  setTimeout(() => endGame(g, false), 1200);
+}
+function endGame(g, cleared) {
+  if (G !== g) return;
+  const score = calc(cleared), r = score / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
+  const msg = cleared ? ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "よく がんばったね！", "すごい！ " + R("記憶力", "きおくりょく") + " ばつぐん", R("品種", "ひんしゅ") + "はかせ！ かんぺき"][stars]
+    : R("時間切", "じかんぎ") + "れ！ " + ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "ここまで よく がんばった！", "おしい！ あと すこし", "おしい！ あと すこし"][stars];
+  const list = g.vs.filter(v => g.done.includes(v.id)).map(v => `<div><b>${nameK(v)}</b> <i>（${CROPS[v.c].k}）</i> ${v.k}</div>`).join("");
+  const detail = `${R("品種", "ひんしゅ")}を そろえた ${R("数", "かず")}：${g.matched} / ${g.N} ${R("組", "くみ")}　ミス：${g.miss} ${R("回", "かい")}` +
+    (list ? `<div class="hsl" style="margin:.4em auto 0">${list}</div>` : "");
+  LAB.finish({ score, stars, message: msg, detail, tips: TIPS_FIX });
+  window.__HSlast = { score, matched: g.matched, miss: g.miss };
+  G = null;
+}
+
+LAB.init({
+  id: "hinshu", title: "とちぎ生まれの 品種 しんけいすいじゃく", lab: "", icon: "🃏", color: "#2e7d32",
+  how: [
+    "カードを 2" + R("枚", "まい") + " めくって、ペアを " + R("見", "み") + "つけよう",
+    "ペアが そろうと、その " + R("品種", "ひんしゅ") + "の " + R("説明", "せつめい") + "が " + R("出", "で") + "るよ",
+    "ちがうカードは もとに もどる。ミスが " + R("少", "すく") + "ないほど " + R("高得点", "こうとくてん"),
+    "はじめに " + R("少", "すこ") + "しだけ " + R("全部", "ぜんぶ") + "の カードが " + R("見", "み") + "られるよ。" + R("制限時間", "せいげんじかん") + "に " + R("注意", "ちゅうい"),
+    "イージー：" + R("同", "おな") + "じカード／ノーマル：" + R("品種名", "ひんしゅめい") + "と" + R("作物", "さくもつ") + "／ハード" + R("以上", "いじょう") + "：" + R("品種名", "ひんしゅめい") + "と" + R("特徴", "とくちょう")
+  ],
+  tips: TIPS_FIX,
+  onStart: start
+});
+</script></body></html>

@@ -48,7 +48,8 @@ const GAMES = [
   { id:"dna", lk:"dna",     file:"lab_dna.html",     ic:"🧬", c:"#00897b", lab:"生物工学研究室",   nm:"DNAたんてい",                   ds:"<ruby>目印<rt>めじるし</rt></ruby>で <ruby>苗<rt>なえ</rt></ruby>の <ruby>特徴<rt>とくちょう</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけろ！" },
   { id:"dojo", lk:"dojo",    file:"lab_dojo.html",    ic:"🔬", c:"#795548", lab:"土壌環境研究室",   nm:"つちの おいしゃさん",           ds:"<ruby>土<rt>つち</rt></ruby>を <ruby>診断<rt>しんだん</rt></ruby>して ちょうどよく" },
   { id:"kubiaka", lk:"kubiaka", file:"lab_kubiaka.html", ic:"🌸", c:"#6d4c41", lab:"病理昆虫研究室",   nm:"クビアカ パトロール",           ds:"サクラを <ruby>枯<rt>か</rt></ruby>らす <ruby>虫<rt>むし</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけよう" },
-  { id:"kankyo", lk:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"<ruby>虫<rt>むし</rt></ruby>を <ruby>数<rt>かぞ</rt></ruby>えて <ruby>予報<rt>よほう</rt></ruby>。ラベルも <ruby>検査<rt>けんさ</rt></ruby>" }
+  { id:"kankyo", lk:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"<ruby>虫<rt>むし</rt></ruby>を <ruby>数<rt>かぞ</rt></ruby>えて <ruby>予報<rt>よほう</rt></ruby>。ラベルも <ruby>検査<rt>けんさ</rt></ruby>" },
+  { id:"hinshu", lk:"hinshu",  file:"lab_hinshu.html",  ic:"🃏", c:"#2e7d32", lab:"",                 nm:"とちぎ生まれの 品種 しんけいすいじゃく", ds:"<ruby>栃木<rt>とちぎ</rt></ruby>で <ruby>生<rt>う</rt></ruby>まれた <ruby>品種<rt>ひんしゅ</rt></ruby>の ペアを <ruby>探<rt>さが</rt></ruby>そう" }
 ];
 const grid = document.getElementById("grid");
 // ?lab=fruit のように指定すると、その研究室のゲームだけを大きく出す（ブースごとの端末用）
@@ -59,14 +60,14 @@ const only = (q.get("only") || "").split(",").filter(Boolean);   // 古い指定
 const list = GAMES.filter(g => (lab ? g.lk === lab : true) && (only.length ? only.includes(g.id) : true));
 if (lab && list.length) {
   document.body.classList.add("one");
-  document.querySelector("header.top h1").textContent = "🌱 " + list[0].lab + "の ゲーム 🌱";
-  document.title = list[0].lab + "の ゲーム";
+  document.querySelector("header.top h1").textContent = "🌱 " + (list[0].lab ? list[0].lab + "の ゲーム" : list[0].nm) + " 🌱";
+  document.title = list[0].lab ? list[0].lab + "の ゲーム" : list[0].nm;
 }
 for (const g of list) {
   let best = 0; try { best = Number(localStorage.getItem("labs_best_" + g.id) || 0); } catch (e) {}
   const a = document.createElement("a");
   a.className = "game"; a.href = g.file + "?from=" + (lab ? "lab-" + lab : "menu"); a.style.setProperty("--c", g.c);
-  a.innerHTML = `<div class="ic">${g.ic}</div><div><span class="lab">${g.lab}</span>
+  a.innerHTML = `<div class="ic">${g.ic}</div><div>${g.lab ? `<span class="lab">${g.lab}</span>` : ""}
     <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best"><ruby>最高<rt>さいこう</rt></ruby> ${best} <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`;
   grid.append(a);
 }
