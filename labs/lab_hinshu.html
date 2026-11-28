@@ -108,6 +108,7 @@ const VAR = [
   { id: "tochiaika", n: "とちあいか", c: "ichigo", h: "とちおとめより はやく とれて、たくさん とれる いちご", k: "とちおとめより " + R("早", "はや") + "く とれて、たくさん とれる いちご" },
   { id: "milky", n: "ミルキーベリー", c: "ichigo", white: true, h: "みが しろい いちご", k: R("実", "み") + "が " + R("白", "しろ") + "い いちご" },
   { id: "natsuotome", n: "なつおとめ", c: "ichigo", h: "なつから あきに とれる いちご", k: R("夏", "なつ") + "から " + R("秋", "あき") + "に とれる いちご" },
+  { id: "tochihime", n: "とちひめ", c: "ichigo", h: "さきが ほそく、みが やわらかい いちご", k: R("先", "さき") + "が " + R("細", "ほそ") + "く、" + R("実", "み") + "が やわらかい いちご" },
   { id: "nikkori", n: "にっこり", c: "nashi", h: "おおきな みの あきの なし", k: R("大", "おお") + "きな " + R("実", "み") + "の " + R("秋", "あき") + "の なし" },
   { id: "tochinohoshi", n: "とちぎの星", c: "kome", h: "あつさに つよい おこめ", k: R("暑", "あつ") + "さに " + R("強", "つよ") + "い お" + R("米", "こめ") },
   { id: "sachiho", n: "ニューサチホゴールデン", c: "mugi", h: "ビールの げんりょうに なる おおむぎ", k: "ビールの " + R("原料", "げんりょう") + "に なる " + R("大麦", "おおむぎ") },
@@ -160,9 +161,38 @@ function pickVarieties(level) {
     return a.concat(b);
   }
   const aj = VAR.filter(v => v.c === "ajisai"), rest = VAR.filter(v => v.c !== "ichigo" && v.c !== "ajisai");
-  return st.concat(aj, sample(rest, 3));
+  return sample(st, 5).concat(aj, sample(rest, 3));
 }
 const nameK = v => NAME_K[v.n] || v.n;
+/* いちごの 品種ごとの 絵（大きさ・色・形を 変える）。写真と 研究所の 説明を もとに：
+   スカイベリー＝いちばん 大きく 色は やや うすめ／とちあいか＝次に 大きく 色が こく、ヘタの ところが 少し くぼむ／
+   とちおとめ＝いちばん 標準的な 形と 色／とちひめ＝先に むかって 細く、色が 少し こい／なつおとめ＝色が ほんの 少し くすみ、形は まるみ */
+const BERRY = {
+  skyberry:   { sc: 1.00, col: "#ef4b45", dk: "#c62828", hw: 40, len: 82, tip: .42, dent: 2 },
+  tochiaika:  { sc: .92,  col: "#c8102e", dk: "#8e0b1f", hw: 40, len: 74, tip: .40, dent: 9 },
+  tochiotome: { sc: .84,  col: "#e02233", dk: "#a8141f", hw: 34, len: 76, tip: .40, dent: 2 },
+  tochihime:  { sc: .80,  col: "#c81b2a", dk: "#8a0f1a", hw: 30, len: 82, tip: .22, dent: 2 },
+  natsuotome: { sc: .86,  col: "#d43a3c", dk: "#a02a2c", hw: 35, len: 70, tip: .60, dent: 3 }
+};
+function berryVarSVG(id) {
+  const b = BERRY[id], cx = 50, y0 = 22, y1 = y0 + b.len, hw = b.hw, L = b.len;
+  const body = `M${cx} ${y0 + b.dent}C${cx - hw * .45} ${y0 - 5} ${cx - hw} ${y0 - 2} ${cx - hw} ${y0 + L * .28}` +
+    `C${cx - hw} ${y0 + L * .62} ${cx - hw * b.tip} ${y1 - 3} ${cx} ${y1}` +
+    `C${cx + hw * b.tip} ${y1 - 3} ${cx + hw} ${y0 + L * .62} ${cx + hw} ${y0 + L * .28}` +
+    `C${cx + hw} ${y0 - 2} ${cx + hw * .45} ${y0 - 5} ${cx} ${y0 + b.dent}Z`;
+  let seeds = "";
+  for (let r = 0; r < 7; r++) {
+    const t = .1 + r * .125, y = y0 + 4 + t * (L - 8), w = hw * (t < .3 ? 1 : 1 - Math.pow((t - .3) / .7, 1.3) * (1 - b.tip * .9)) * .78;
+    const n = Math.max(1, Math.round(w / 8));
+    for (let k = 0; k <= n; k++) { const x = cx - w + (2 * w) * (n ? k / n : .5) + (r % 2 ? 3 : 0); if (Math.abs(x - cx) < w) seeds += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.4" ry="2.1" fill="#ffe082"/>`; }
+  }
+  const cal = [-165, -130, -95, -60, -20, 15].map(a => `<path transform="translate(${cx} ${y0 + b.dent - 1}) rotate(${a})" d="M0 0C5 -6 14 -6 22 0C14 6 5 6 0 0Z" fill="#43a047" stroke="#1b5e20" stroke-width="1.3"/>`).join("");
+  const s = b.sc, tx = 50 - 50 * s, ty = 108 - (y1 + 2) * s;
+  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg_${id}" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="${b.col}"/><stop offset="1" stop-color="${b.dk}"/></radialGradient></defs>` +
+    `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s})"><path d="${body}" fill="url(#bg_${id})" stroke="${b.dk}" stroke-width="2.5"/>${seeds}` +
+    `<ellipse cx="${cx - hw * .45}" cy="${y0 + L * .3}" rx="${hw * .14}" ry="${L * .12}" fill="#fff" opacity=".28" transform="rotate(18 ${cx - hw * .45} ${y0 + L * .3})"/>` +
+    `<path d="M${cx} ${y0 + b.dent}L${cx + 1} ${y0 - 10}" stroke="#558b2f" stroke-width="5" stroke-linecap="round"/>${cal}</g></svg>`;
+}
 function milkySVG() {
   return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M50 104C38 100 8 70 8 44C8 28 22 22 36 26C44 28 56 28 64 26C78 22 92 28 92 44C92 70 62 100 50 104Z" fill="#fff8f0" stroke="#d7a99a" stroke-width="4"/>` +
     `<path d="M50 28L50 8" stroke="#558b2f" stroke-width="6" stroke-linecap="round"/>` +
@@ -199,7 +229,7 @@ function ajisaiGakuSVG() {
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${ajLeaves}<ellipse cx="50" cy="46" rx="27" ry="14" fill="#c5cae9" opacity=".8"/>${d}${f}</svg>`;
 }
 const cropArt = c => c === "nashi" ? LAB.nashi() : c === "nira" ? niraSVG() : c === "ajisai" ? ajisaiSVG() : CROPS[c].e;
-const art = v => v.white ? milkySVG() : v.id === "kirakira" ? ajisaiGakuSVG() : cropArt(v.c);
+const art = v => v.white ? milkySVG() : BERRY[v.id] ? berryVarSVG(v.id) : v.id === "kirakira" ? ajisaiGakuSVG() : cropArt(v.c);
 const icon = v => `<span class="ic">${art(v)}</span>`;
 
 /* ---------- ゲーム ---------- */
