@@ -48,6 +48,19 @@
 .panel.ex .zoom{height:clamp(130px,26vmin,260px)}
 .overlay>div:not([class]),.overlay .small{line-height:1.9}
 .msg{line-height:1.8}.panel .btn,.panel .q{line-height:1.6}
+/* 小さい画面（スマホ）：パネルが画面からはみ出さないように幅を画面に合わせ、字も読める大きさにする */
+.panel{max-width:calc(100% - 12px)}
+@media (max-width:700px){
+  .panel,.panel.ex{width:calc(100% - 12px);grid-template-columns:36% 1fr;padding:6px;gap:6px}
+  .panel .btn{font-size:max(calc(var(--u)*2),13px);min-height:46px;padding:.25em .4em}
+  .panel.ex .btn{font-size:max(calc(var(--u)*1.8),12.5px);line-height:1.45}
+  .panel .q,.panel.ex .q{font-size:max(calc(var(--u)*2.1),12.5px)}
+  .panel .zoom{height:clamp(84px,18vmin,160px)}
+  .panel.ex .zoom{height:clamp(84px,18vmin,160px)}
+  .msg{font-size:max(calc(var(--u)*3),13px)}
+  .hud{font-size:max(calc(var(--u)*2.3),12px)}
+  .mark{font-size:max(calc(var(--u)*2.4),11px);min-width:max(calc(var(--u)*5),22px);height:max(calc(var(--u)*5),22px)}
+}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script>

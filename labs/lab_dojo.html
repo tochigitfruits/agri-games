@@ -68,6 +68,7 @@
 #dojo.kj .mt{line-height:1.8}
 #dojo.kj .lbl{line-height:1.7}
 #dojo.kj .rxbtn{line-height:1.55}
+#dojo.kj .rxbtn .ic{margin-bottom:.35em}
 #dojo.kj .ch{line-height:1.8}
 #dojo.kj .fb{line-height:1.8}
 @media (orientation:portrait){
@@ -213,7 +214,38 @@ function plant(x,y,s){
     `<g transform="rotate(${a}) scale(${w},${l})"><use href="#lf" class="${k%2?"lf1":"lf2"}"/><use href="#lf" class="tip" clip-path="url(#tipc)"/><path class="stem" d="M0,0V-22"/><path class="vein" d="M0,-12V-86"/></g>`).join("");
   return `<g transform="translate(${x},${y})"><g class="pl" style="--ps:${s}">${lv}<ellipse cx="0" cy="1" rx="8" ry="3.5" fill="#d9534f"/></g></g>`;
 }
-function fieldSVG(label){
+/* 作物ごとの絵（スーパーハードで作物が変わるので、絵も作物に合わせる）。葉の色は .lf1/.lf2 で、診断に合わせて変わる */
+function plantPotato(x,y,s){
+  let g = "";
+  [-48,-24,0,24,48].forEach((a,k) => {
+    g += `<g transform="rotate(${a})"><path class="stem" d="M0,0V-64"/>` +
+      [[0,-68,10,15,0],[-11,-48,8,12,-30],[11,-48,8,12,30],[-10,-28,7,10,-30],[10,-28,7,10,30]]
+        .map(([cx,cy,rx,ry,r]) => `<ellipse class="${k%2?"lf1":"lf2"}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})"/>`).join("") + `</g>`;
+  });
+  const fl = [0,72,144,216,288].map(a => `<ellipse cx="0" cy="-6" rx="3.6" ry="5.2" transform="rotate(${a})" fill="#fff" stroke="#b39ddb" stroke-width=".8"/>`).join("");
+  return `<g transform="translate(${x},${y})"><g class="pl" style="--ps:${s}">${g}<g transform="translate(0,-92)">${fl}<circle r="2.6" fill="#ffca28"/></g><ellipse cx="0" cy="1" rx="12" ry="4" fill="#4a352b"/></g></g>`;
+}
+function plantBlueberry(x,y,s){
+  const br = [[-30,-60],[28,-72],[-14,-88],[14,-92],[0,-70]];
+  let g = `<path d="M0,0 C-3,-22 3,-44 0,-66" stroke="#7b5a3c" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+    br.map(([bx,by]) => `<path d="M0,${by*.5} L${bx},${by}" stroke="#7b5a3c" stroke-width="3.6" fill="none" stroke-linecap="round"/>`).join("");
+  const leaves = [[-30,-60,-40],[28,-72,40],[-14,-88,-15],[14,-92,15],[0,-70,0],[-16,-38,-60],[16,-44,60],[-22,-74,-25],[22,-84,25]];
+  g += leaves.map(([lx,ly,r],k) => `<ellipse class="${k%2?"lf1":"lf2"}" cx="${lx}" cy="${ly-8}" rx="9" ry="14" transform="rotate(${r} ${lx} ${ly})"/>`).join("");
+  g += [[-24,-46],[20,-56],[-4,-58],[8,-80],[-18,-78]].map(([bx,by]) => `<circle cx="${bx}" cy="${by}" r="6" fill="#3f51b5" stroke="#1a237e" stroke-width="1.2"/><circle cx="${bx-1.6}" cy="${by-1.6}" r="1.8" fill="#9fa8da"/>`).join("");
+  return `<g transform="translate(${x},${y})"><g class="pl" style="--ps:${s}">${g}<ellipse cx="0" cy="1" rx="12" ry="4" fill="#4a352b"/></g></g>`;
+}
+function plantTomato(x,y,s){
+  let g = `<path d="M16,0 V-104" stroke="#c8a56a" stroke-width="3.5"/><path class="stem" d="M0,0 C2,-30 -2,-60 2,-92" style="stroke-width:5"/>`;
+  [[-26,-20,-28],[26,-36,28],[-24,-54,-28],[24,-70,28],[-14,-88,-20]].forEach(([lx,ly,r],k) => {
+    g += `<ellipse class="${k%2?"lf1":"lf2"}" cx="${lx}" cy="${ly}" rx="17" ry="8" transform="rotate(${r} ${lx} ${ly})"/>`;
+  });
+  g += [[-12,-12],[13,-30],[-12,-46]].map(([tx,ty]) => `<circle cx="${tx}" cy="${ty}" r="8.5" fill="#e53935" stroke="#8e1b1b" stroke-width="1.2"/><path d="M${tx-4},${ty-7} l4,3 l4,-3" stroke="#2e7d32" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join("");
+  g += `<g transform="translate(6,-98)">` + [0,72,144,216,288].map(a => `<ellipse cx="0" cy="-4" rx="2.6" ry="4.6" transform="rotate(${a})" fill="#ffd54f"/>`).join("") + `<circle r="2" fill="#f57f17"/></g>`;
+  return `<g transform="translate(${x},${y})"><g class="pl" style="--ps:${s}">${g}<ellipse cx="0" cy="1" rx="12" ry="4" fill="#4a352b"/></g></g>`;
+}
+function plantOf(crop){ return !crop ? plant : crop === "じゃがいも" ? plantPotato : crop === "ブルーベリー" ? plantBlueberry : crop.startsWith("野菜") ? plantTomato : plant; }
+function fieldSVG(label, crop){
+  const PL = plantOf(crop);
   const rows = [[172,.42,[60,140,220,300,365]], [232,.62,[70,170,270,350]], [292,.85,[80,200,320]]];
   const crumbs = [[40,160],[110,166],[190,158],[260,168],[330,160],[380,166],[30,222],[130,228],[225,222],[310,230],[375,224],[45,282],[150,288],[260,284],[350,290],[100,270],[290,268]]
     .map(([x,y]) => `<circle class="crumb" cx="${x}" cy="${y}" r="2.6"/>`).join("");
@@ -236,7 +268,7 @@ function fieldSVG(label){
   <path class="crack" d="M30,212 l14,8 l-6,10 l16,6 M140,206 l10,12 l-8,8 M240,208 l12,10 l8,-5 l5,12 M335,206 l-9,12 l10,8"/>
   <path class="crack" d="M25,268 l16,10 l-6,12 M120,262 l12,12 l-10,10 l14,6 M215,264 l-10,14 l12,8 M305,262 l12,10 l-5,12 l12,6"/>
   <ellipse class="stone" cx="90" cy="172" rx="6" ry="3.5"/><ellipse class="stone" cx="270" cy="226" rx="7" ry="4"/><ellipse class="stone" cx="40" cy="282" rx="8" ry="4.5"/><ellipse class="stone" cx="345" cy="288" rx="7" ry="4"/>
-  ${rows.map(([y,s,xs]) => xs.map(x => plant(x,y,s)).join("")).join("")}
+  ${rows.map(([y,s,xs]) => xs.map(x => PL(x,y,s)).join("")).join("")}
   </svg>`;
 }
 
@@ -279,7 +311,7 @@ function render(){
   if (lv === "normal") hint = "<ruby>処方<rt>しょほう</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぼう。メーターを見て、足りないものだけを足そう。";
   const root = LAB.el(`<div id="dojo"${kj ? ' class="kj"' : ""}>
     <div class="top">
-      <section class="card pane"><div class="ch">🌿 ${kj ? `${G.qi+1}番の畑` : `${G.qi+1}ばんの はたけ`} <small>${cropName}</small></div><div class="svgwrap">${fieldSVG(cropName)}</div></section>
+      <section class="card pane"><div class="ch">🌿 ${kj ? `${G.qi+1}番の畑` : `${G.qi+1}ばんの はたけ`} <small>${cropName}</small></div><div class="svgwrap">${fieldSVG(cropName, q.crop ? q.crop.name : null)}</div></section>
       <section class="card pane meters"><div class="ch">📋 ${ex ? "診断結果" : kj ? "<ruby>診断<rt>しんだん</rt></ruby><ruby>結果<rt>けっか</rt></ruby>" : "しんだん けっか"}</div>${keys.map(k => meterHTML(k, q, lv)).join("")}</section>
     </div>
     <section class="rx"><div class="rxb">

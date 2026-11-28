@@ -47,6 +47,7 @@
 .plabel table.dz{font-size:.85em} .plabel table.dz th,.plabel table.dz td{white-space:nowrap}
 .btn.rec{background:#fff;color:#263238;border:3px solid #455a64;text-align:left;font-size:calc(var(--u)*2);font-weight:700;line-height:1.4;padding:.45em .7em}
 .btn.rec b{color:#0d47a1;font-size:1.2em}
+.nw{white-space:nowrap}
 table.ana{border-collapse:collapse;width:100%;background:#fff;font-size:calc(var(--u)*2.4);font-weight:700}
 table.ana th,table.ana td{border:3px solid #78909c;padding:.2em .4em;text-align:center}
 table.ana th{background:#eceff1}
@@ -76,7 +77,29 @@ table.ana th{background:#eceff1}
   .side .note{font-size:calc(var(--u)*2.2)}
   .plabel .ph{font-size:calc(var(--u)*3.2)} .plabel .pr{font-size:calc(var(--u)*2.4)} .plabel .sec{font-size:calc(var(--u)*2.5)}
 }
+@media (orientation:portrait){ .side.wide{flex-basis:auto}
+  /* 防除日誌チェック：ラベルも記録も全部見せたいので、縦に長いときは画面全体をスクロールさせる */
+  #game.diary{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #game.diary .body{flex:0 0 auto;min-height:auto}
+  #game.diary .art{flex:0 0 auto}
+  #game.diary .plabel{flex:1 1 auto;min-width:0;overflow:visible}
+}
+/* スマホ（幅が狭い縦画面）：字が小さくなりすぎないように下限をつける */
+@media (orientation:portrait) and (max-width:520px){
+  .qhead{font-size:max(calc(var(--u)*2.9),14px)}
+  .qhead .sub{font-size:max(.72em,11px)}
+  .msg{font-size:max(calc(var(--u)*2.6),13px)}
+  .side .note{font-size:max(calc(var(--u)*2.2),12px)}
+  .side .btn{font-size:max(calc(var(--u)*2.9),15px)}
+  .side.rows .grp .btn{font-size:max(calc(var(--u)*2.1),12px)}
+  .side.rows .gl{font-size:max(calc(var(--u)*2.4),13px)}
+  .btn.rec{font-size:max(calc(var(--u)*2),12px)}
+  .plabel .ph{font-size:max(calc(var(--u)*3.2),15px)} .plabel .pr{font-size:max(calc(var(--u)*2.4),12px)} .plabel .sec{font-size:max(calc(var(--u)*2.5),12px)}
+  table.ana{font-size:max(calc(var(--u)*2.4),12px)}
+  .overlay .how{font-size:max(calc(var(--u)*1.95),12px)}
+}
 /* ふりがな（ノーマル以上）が上の行と重ならないように */
+#game.kj .qhead{padding-top:calc(var(--u)*1.4)}
 #game.kj .msg{line-height:1.95}
 #game.kj .qhead{line-height:1.75}
 #game.kj .side .note{line-height:1.9}
@@ -240,10 +263,10 @@ function yoCount() {
     marks += `<g class="mk" id="mk${i}" style="display:none" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="${Math.round(Math.max(36, 36 * s))}"/><path class="x" d="M-14,-14 L14,14 M14,-14 L-14,14"/></g>`;
   });
   const unit = tx("ひき", "頭", hk());
-  const head = NM() ? `${sampleSVG()}<div>数える虫：<b>カメムシ</b><span class="sub">🪤 黄色い${RB("粘着板", "ねんちゃくばん")}の${RB("罠", "わな")}についたカメムシだけタッチ！</span></div>`
-    : !ex ? `${sampleSVG()}<div>かぞえる むし：<b>カメムシ</b><span class="sub">🪤 きいろい ねんちゃくばんの わなに ついた カメムシだけ タッチ！</span></div>`
-    : multi ? `<div>🪤 計数する虫：<b>カメムシ</b> と <b style="color:#1565c0">コガネムシ</b>（別々に数える）<span class="sub">「選択中の虫」を切りかえながら、タッチした虫を計数する</span></div>`
-    : `<div>🪤 計数する虫：<b>カメムシ</b><span class="sub">黄色粘着板トラップにかかった対象種をタッチして計数する</span></div>`;
+  const head = NM() ? `${sampleSVG()}<div>数える虫：<b>カメムシ</b><span class="sub">🟨 黄色い${RB("粘着板", "ねんちゃくばん")}の${RB("罠", "わな")}についたカメムシだけタッチ！</span></div>`
+    : !ex ? `${sampleSVG()}<div>かぞえる むし：<b>カメムシ</b><span class="sub">🟨 きいろい ねんちゃくばんの わなに ついた カメムシだけ タッチ！</span></div>`
+    : multi ? `<div>🟨 計数する虫：<b>カメムシ</b> と <b style="color:#1565c0">コガネムシ</b>（別々に数える）<span class="sub">「選択中の虫」を切りかえながら、タッチした虫を計数する</span></div>`
+    : `<div>🟨 計数する虫：<b>カメムシ</b><span class="sub">黄色粘着板トラップにかかった対象種をタッチして計数する</span></div>`;
   const side = multi
     ? `<div class="note">選択中の虫<br>（タッチした虫を数える先）</div>
        <button class="btn selb sel" data-s="0" style="background:#d32f2f">🔴 カメムシ　<b id="c0">0</b> 頭</button>
@@ -483,13 +506,14 @@ function meterSVG(q, hl) {
     <text x="175" y="166" text-anchor="middle" font-size="34" font-weight="900" fill="#0d47a1">${LAB.kanji ? "結果" : "けっか"} ${q.R.toFixed(1)}％</text></svg>`;
 }
 function pLabelHTML(q, hl) {
+  const mu = q.prod[2] === "殺虫剤";
   const ex = LAB.expert, g = hl ? "glow" : "";
   const reg = !q.hasReg ? "" : ex ? `<div class="sec"><b>登録番号</b><div class="no">農林水産省登録 第${q.no}号</div></div>`
     : NM() ? `<div class="sec ${g}"><b>${RB("登録番号", "とうろくばんごう")}</b><div class="no">${RB("農林水産省", "のうりんすいさんしょう")} ${RB("登録", "とうろく")}<br>${RB("第", "だい")} ${q.no} ${RB("号", "ごう")}</div></div>`
     : `<div class="sec ${g}"><b>とうろく ばんごう</b><div class="no">のうりんすいさんしょう とうろく<br>だい ${q.no} ごう</div><div class="sm">（農林水産省登録 第${q.no}号）</div></div>`;
   const use = !q.hasUse ? "" : `<div class="sec ${g}"><b>${tx("つかえる さくもつ・つかいかた", "適用作物・使用方法", `${RB("使", "つか")}える${RB("作物", "さくもつ")}・${RB("使", "つか")}い${RB("方", "かた")}`)}</b><table><tr><th>${tx("さくもつ", "作物", RB("作物", "さくもつ"))}</th><th>${tx("うすめかた", "希釈倍数", RB("薄", "うす") + "め" + RB("方", "かた"))}</th><th>${tx("つかえる かいすう", "使用回数", RB("使", "つか") + "える" + RB("回数", "かいすう"))}</th></tr>${q.crops.map(c => `<tr><td>${cn(c[0])}</td><td>${fmtDil(c[1])}</td><td>${fmtTimes(c[2])}</td></tr>`).join("")}</table></div>`;
   return `<div class="plabel"><div class="ph">${q.prod[0]}<small>${ex ? q.prod[2] + "（見本）" : NM() ? RB(q.prod[2], q.prod[1]) + "（" + RB("見本", "みほん") + "）" : q.prod[1] + "（みほん）"}</small></div>
-    <div class="pr">${tx("こうか：むしや びょうきを ふせぐ ための くすり です。<br>ちゅうい：ラベルを よく よんで つかいましょう。", "効果：害虫や病気を防ぐための薬剤。<br>注意：ラベルをよく読んで使用すること。", `${RB("効果", "こうか")}：虫や${RB("病気", "びょうき")}を${RB("防", "ふせ")}ぐための${RB("薬", "くすり")}です。<br>${RB("注意", "ちゅうい")}：ラベルをよく${RB("読", "よ")}んで${RB("使", "つか")}いましょう。`)}</div>${reg}${use}</div>`;
+    <div class="pr">${tx(`こうか：${mu ? "むし" : "びょうき"}を ふせぐ ための くすり です。<br>ちゅうい：ラベルを よく よんで つかいましょう。`, `効果：${mu ? "害虫" : "病気"}を防ぐための薬剤。<br>注意：ラベルをよく読んで使用すること。`, `${RB("効果", "こうか")}：${mu ? "虫" : RB("病気", "びょうき")}を${RB("防", "ふせ")}ぐための${RB("薬", "くすり")}です。<br>${RB("注意", "ちゅうい")}：ラベルをよく${RB("読", "よ")}んで${RB("使", "つか")}いましょう。`)}</div>${reg}${use}</div>`;
 }
 function diaryLabelHTML(q) {
   return `<div class="plabel"><div class="ph">${q.prod[0]}<small>${q.prod[2]}（見本）</small></div><div class="pr">使用基準（ラベル記載）</div>
@@ -503,10 +527,11 @@ function diaryWhy(r) {
   return `${r.n}回目の使用。ラベルは${r.L.max}回以内で、使用回数が超過している。`;
 }
 function kDiary(me, q) {
-  const recs = q.rows.map((r, i) => `<button class="btn rec" data-i="${i}"><b>${NUM[i]}</b> ${r.crop}／${r.dil}倍／使用 ${r.use} → 収穫 ${r.harv}／${r.n}回目</button>`).join("");
+  const recs = q.rows.map((r, i) => `<button class="btn rec" data-i="${i}"><b>${NUM[i]}</b> ${r.crop}／${r.dil}倍／<span class="nw">使用 ${r.use} → 収穫 ${r.harv}</span>／${r.n}回目</button>`).join("");
   mount(`<div class="qhead card"><div>📒 ラベルの使用基準と使用記録を照合し、<b>基準に合わない記録</b>を1つ選べ<span class="sub">すべて適合していれば「違反なし」</span></div></div>
     <div class="body"><div class="art card" style="padding:calc(var(--u)*.6)">${diaryLabelHTML(q)}</div>
     <div class="side wide" id="side"><div class="note">農家の使用記録（防除日誌）</div>${recs}<button class="btn ok" data-i="-1">⭕ 違反なし</button></div></div>`);
+  document.getElementById("game").classList.add("diary");
   document.querySelectorAll("#side .btn").forEach(b => b.addEventListener("click", () => {
     if (me !== S || S.lock) return; S.lock = true;
     const pick = +b.dataset.i, good = pick === q.badIdx;
