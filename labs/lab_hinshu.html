@@ -32,6 +32,50 @@
 .hsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:.3em .8em;text-align:left;font-size:calc(var(--u)*1.7);line-height:1.9;max-width:min(94%,64em);font-weight:700}
 .hsl div{background:#fff;border:2px solid #c5e1a5;border-radius:10px;padding:0 .6em}
 .hsl b{color:#2e7d32}.hsl i{font-style:normal;color:#8d6e63;font-size:.85em}
+.ic svg{width:1em;height:1em;vertical-align:-.15em;display:inline-block}
+.fit .nm.wr{white-space:normal;word-break:break-all;line-height:1.2}
+.fit .em.s{font-size:1.9em}
+.hc.blk .fr{background:#000!important;border-color:#000!important}
+.hc.blk .fr *{visibility:hidden}
+.hc.frz .bk::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1em;color:#0277bd;
+  background:repeating-linear-gradient(60deg,rgba(225,245,254,.95) 0 9px,rgba(144,202,249,.95) 9px 18px);border-radius:inherit}
+.hc.frz{cursor:not-allowed}
+.hc.dead .bk{background:repeating-linear-gradient(45deg,#8d6e63 0 12px,#6d4c41 12px 24px);border-color:#3e2723;filter:saturate(.6) brightness(.85)}
+.hc.dead .bk::after{content:"🥀";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9em;background:rgba(93,64,55,.55);border-radius:inherit}
+.hc.dead .in{transform:rotate(-5deg) scale(.93)}
+.hc.dead{cursor:not-allowed}
+#hs-alert{flex:0 0 clamp(28px,5vh,44px);display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:900;line-height:1.3;
+  font-size:clamp(13px,2.5vh,22px);visibility:hidden;background:#fff3e0;border:3px solid #ef6c00;color:#bf360c;white-space:nowrap;overflow:hidden}
+#hs-alert.on{visibility:visible}
+#hs-alert ruby{margin:0 .2em}
+#hs-alert.t-typhoon{background:#e1f5fe;border-color:#0277bd;color:#01579b}
+#hs-alert.t-frost{background:#e3f2fd;border-color:#42a5f5;color:#0d47a1}
+#hs-alert.t-thunder{background:#fff9c4;border-color:#f9a825;color:#5d4037}
+#hs-alert.t-drought{background:#ffe0b2;border-color:#e65100;color:#bf360c}
+#hs-prep{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;z-index:25}
+.pc{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:3px solid #ab47bc;border-radius:12px;padding:2px;
+  font-weight:900;line-height:1.3;font-size:clamp(9px,min(2vh,2.8vw),17px);min-height:clamp(54px,10vh,84px);cursor:pointer;overflow:hidden;white-space:nowrap;min-width:0;color:#4a148c;
+  box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.pc .pe{font-size:1.7em;line-height:1.1}
+.pc .ps{font-size:.82em;color:#8e24aa}
+.pc.on{background:#ede7f6;border-color:#4a148c;box-shadow:0 0 0 3px #ce93d8}
+.pc.used{opacity:.45;cursor:default;box-shadow:none}
+#hs-dim{position:absolute;inset:0;background:rgba(0,0,12,.6);z-index:20;opacity:0;pointer-events:none;transition:opacity .4s}
+#hs.dark #hs-dim{opacity:1}
+#hs-big{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:.15em;background:rgba(0,0,0,.5);
+  color:#fff;text-align:center;pointer-events:none;font-weight:900}
+#hs-big.show{display:flex;animation:labpop .3s ease-out}
+#hs-big .be{font-size:clamp(48px,16vmin,130px);line-height:1.1}
+#hs-big .bn{font-size:clamp(22px,7vmin,60px);line-height:1.5}
+#hs-big .bl{font-size:clamp(13px,3.4vmin,30px);background:rgba(0,0,0,.5);border-radius:12px;padding:.1em .6em;line-height:1.9;max-width:92%}
+.hsx .dl{display:flex;flex-direction:column;gap:.45em;width:min(96%,56em);font-size:clamp(11px,min(2vw,2.3vh),20px)}
+.hsx .dr{display:grid;grid-template-columns:1fr auto 1fr;gap:.4em;align-items:center}
+.hsx .dr>div{background:#fff;border:3px solid #ef9a9a;border-radius:12px;padding:.25em .5em;text-align:left;line-height:1.6;font-weight:700}
+.hsx .dr>div.dp{border-color:#ab47bc}
+.hsx .dr b{font-size:1.15em}
+.hsx .dr .ar{font-size:1.5em;border:0;background:none;padding:0;color:#8e24aa}
+.hsx .big{font-size:clamp(16px,min(3.4vw,4vh),34px)}
+.hsx .sm{font-size:clamp(11px,min(2vw,2.3vh),19px);font-weight:700}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script>
@@ -41,7 +85,7 @@
 const R = LAB.r;
 const CROPS = {
   ichigo: { h: "いちご", k: "いちご", e: "🍓" },
-  nashi: { h: "なし", k: "なし", e: "🍐" },
+  nashi: { h: "なし", k: "なし", e: "" },   /* 絵は LAB.nashi()（🍐 は洋梨なので使わない） */
   kome: { h: "おこめ", k: "お" + R("米", "こめ"), e: "🍚" },
   mugi: { h: "にじょうおおむぎ", k: R("二条", "にじょう") + R("大麦", "おおむぎ"), e: "🌾" },
   nira: { h: "にら", k: "にら", e: "🌿" },
@@ -63,15 +107,30 @@ const VAR = [
 ];
 const BY = Object.fromEntries(VAR.map(v => [v.id, v]));
 const LV = {
-  easy:   { pairs: 4,  time: 60, peek: 3, cols: 4, rows: 2 },
-  normal: { pairs: 6,  time: 70, peek: 4, cols: 4, rows: 3 },
-  hard:   { pairs: 8,  time: 80, peek: 5, cols: 4, rows: 4 },
-  super:  { pairs: 10, time: 80, peek: 6, cols: 5, rows: 4 }
+  easy:   { pairs: 4,  time: 60,  cols: 4, rows: 2 },
+  normal: { pairs: 6,  time: 70,  cols: 4, rows: 3 },
+  hard:   { pairs: 8,  time: 80,  cols: 4, rows: 4 },
+  super:  { pairs: 10, time: 110, cols: 5, rows: 4 }
 };
+/* ---- スーパーハードの災害と事前対策 ---- */
+const DIS = {
+  typhoon: { e: "🌀", k: R("台風", "たいふう"), p: "台風", line: "そろって いない カードの " + R("場所", "ばしょ") + "が シャッフルされる！" },
+  frost:   { e: "❄", k: R("晩霜", "おそじも"), p: "晩霜", line: "カードが 3 " + R("枚", "まい") + " " + R("凍", "こお") + "って めくれない！" },
+  thunder: { e: "⚡", s: R("雷", "かみなり"), k: R("雷", "かみなり") + "（" + R("停電", "ていでん") + "）", p: "雷", line: R("停電", "ていでん") + "で 2 " + R("枚目", "まいめ") + "の カードが " + R("見", "み") + "えない！" },
+  drought: { e: "☀", k: R("干", "かん") + "ばつ", p: "干ばつ", line: "カードが 1 " + R("枚", "まい") + "ずつ " + R("枯", "か") + "れて いく！" }
+};
+const PREP = {
+  typhoon: { e: "🔩", k: R("補強", "ほきょう"), desc: R("施設", "しせつ") + "を " + R("補強", "ほきょう") + "して " + R("台風", "たいふう") + "に そなえる" },
+  frost:   { e: "🔥", k: R("燃焼", "ねんしょう"), desc: R("園地", "えんち") + "で " + R("燃焼資材", "ねんしょうしざい") + "を " + R("燃", "も") + "やして " + R("霜", "しも") + "を " + R("防", "ふせ") + "ぐ" },
+  thunder: { e: "🔋", k: "UPS", desc: R("無停電電源装置", "むていでんでんげんそうち") + "で " + R("停電", "ていでん") + "を " + R("防", "ふせ") + "ぐ" },
+  drought: { e: "💧", k: "かん" + R("水", "すい"), desc: R("水", "みず") + "を まいて " + R("干", "かん") + "ばつを " + R("防", "ふせ") + "ぐ" }
+};
+const DIS_KEYS = Object.keys(DIS);
 const TIPS_FIX = [
   R("品種", "ひんしゅ") + "は、" + R("交配", "こうはい") + "と" + R("選抜", "せんばつ") + "を くり" + R("返", "かえ") + "して " + R("何年", "なんねん") + "も かけて つくられる",
   R("栃木県", "とちぎけん") + "の " + R("研究", "けんきゅう") + "センターでは、いちご・お" + R("米", "こめ") + "・" + R("麦", "むぎ") + "・なし・" + R("花", "はな") + " などの " + R("新", "あたら") + "しい " + R("品種", "ひんしゅ") + "を つくって いる"
 ];
+const TIP_SUPER = R("農家", "のうか") + "は " + R("台風", "たいふう") + "・" + R("霜", "しも") + "・" + R("干", "かん") + "ばつ などに そなえて、" + R("前", "まえ") + "もって " + R("対策", "たいさく") + "を して いる";
 
 const sample = (arr, n) => LAB.shuffle(arr).slice(0, n);
 function pickVarieties(level) {
@@ -94,18 +153,23 @@ function milkySVG() {
     [-160, -120, -60, -20, 25, 150].map(a => `<path transform="translate(50 28) rotate(${a})" d="M0 0C6 -7 16 -7 25 0C16 7 6 7 0 0Z" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>`).join("") +
     [[34, 52], [52, 48], [66, 56], [42, 70], [58, 74], [50, 90]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="2" ry="3" fill="#f2d49b"/>`).join("") + `</svg>`;
 }
-const art = v => v.white ? milkySVG() : CROPS[v.c].e;
+const cropArt = c => c === "nashi" ? LAB.nashi() : CROPS[c].e;
+const art = v => v.white ? milkySVG() : cropArt(v.c);
+const icon = v => `<span class="ic">${art(v)}</span>`;
 
 /* ---------- ゲーム ---------- */
 let G = null, onResize = null;
 const kj = () => LAB.kanji;
 const T = (e, k) => kj() ? k : e;
+const withArt = () => G && (G.level === "hard" || G.level === "super");
 
 function cardHTML(c) {
   const v = BY[c.vid];
   if (c.kind === "same") return `<div class="fit"><span class="em">${art(v)}</span><span class="nm">${kj() ? nameK(v) : v.n}</span><span class="cr">${T(CROPS[v.c].h, CROPS[v.c].k)}</span></div>`;
-  if (c.kind === "name") return `<div class="fit"><span class="nm">${nameK(v)}</span></div>`;
-  if (c.kind === "crop") return `<div class="fit"><span class="em">${CROPS[v.c].e}</span><span class="cr" style="font-size:.9em">${CROPS[v.c].k}</span></div>`;
+  if (c.kind === "name") return withArt()
+    ? `<div class="fit"><span class="em s">${art(v)}</span><span class="nm wr">${nameK(v)}</span></div>`
+    : `<div class="fit"><span class="nm">${nameK(v)}</span></div>`;
+  if (c.kind === "crop") return `<div class="fit"><span class="em">${cropArt(v.c)}</span><span class="cr" style="font-size:.9em">${CROPS[v.c].k}</span></div>`;
   return `<div class="fit"><span class="tx">${v.k}</span></div>`;
 }
 function fitCard(c) {
@@ -113,12 +177,12 @@ function fitCard(c) {
   if (!w) return;
   const m = Math.min(w, h), tx = c.kind === "feat";
   let fs = Math.max(8, Math.min(m * (tx ? .15 : c.kind === "name" ? .14 : .17), tx ? 26 : 40));
-  if (c.kind === "name") fs = Math.max(8, Math.min(w * .16, h * .22, 34));
-  const availW = w * .9, availH = h * .9;
-  for (let i = 0; i < 60; i++) {
+  if (c.kind === "name") fs = withArt() ? Math.max(8, Math.min(w * .15, h * .15, 30)) : Math.max(8, Math.min(w * .16, h * .22, 34));
+  const availH = h * .9;
+  for (let i = 0; i < 70; i++) {
     fit.style.fontSize = fs + "px";
     if (fit.scrollWidth <= fit.clientWidth + 1 && fit.offsetHeight <= availH + 1) break;
-    if (fs <= 7) break;
+    if (fs <= 6) break;
     fs *= .93;
   }
   c.fs = fs;
@@ -131,21 +195,24 @@ function layout() {
   G.cards.forEach(fitCard);
   ["feat", "same", "crop"].forEach(k => { const L = G.cards.filter(c => c.kind === k); if (!L.length) return; const m = Math.min(...L.map(c => c.fs)); L.forEach(c => { c.el.querySelector(".fit").style.fontSize = m + "px"; }); });
 }
+const deadPairs = g => g.vs.filter(v => !g.done.includes(v.id) && g.cards.some(c => c.vid === v.id && c.dead)).length;
+const resolved = g => g.matched + deadPairs(g);
 function updateChip() {
-  const left = G.N - G.matched;
-  G.chip.innerHTML = `<span class="miss">${T("ミス " + G.miss + " かい", "ミス " + G.miss + " " + R("回", "かい"))}</span><span>${T("のこり " + left + " くみ", "残り " + left + " " + R("組", "くみ"))}</span>`;
+  const dp = deadPairs(G), left = G.N - G.matched - dp;
+  G.chip.innerHTML = `<span class="miss">${T("ミス " + G.miss + " かい", "ミス " + G.miss + " " + R("回", "かい"))}</span><span>${T("のこり " + left + " くみ", "残り " + left + " " + R("組", "くみ"))}</span>` +
+    (dp ? `<span class="miss">${R("枯", "か")}れ ${dp} ${R("組", "くみ")}</span>` : "");
 }
 const perPair = () => 700 / G.N;
 function calc(cleared) {
   let s = G.matched * perPair();
   if (cleared) {
     s += 200 * Math.max(0, 1 - G.miss / (G.N * 1.5));
-    s += 100 * Math.max(0, G.left) / LV[G.level].time;
+    s += 100 * Math.max(0, G.left) / LV[G.level].time * (G.peeked ? .5 : 1);
   }
   return Math.max(0, Math.min(1000, Math.round(s)));
 }
 function build(level) {
-  const cfg = LV[level], vs = pickVarieties(level), cards = [];
+  const vs = pickVarieties(level), cards = [];
   vs.forEach(v => {
     const kinds = level === "easy" ? ["same", "same"] : level === "normal" ? ["name", "crop"] : ["name", "feat"];
     kinds.forEach(k => cards.push({ vid: v.id, kind: k }));
@@ -156,23 +223,67 @@ function start(level) {
   if (onResize) { window.removeEventListener("resize", onResize); onResize = null; }
   LAB.stopTimer();
   LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
-  const cfg = LV[level], b = build(level);
-  const root = LAB.el(`<div id="hs"><div id="hs-grid"></div><div id="hs-bar"><div id="hs-chip"></div></div></div>`);
+  const cfg = LV[level], b = build(level), sup = level === "super";
+  const root = LAB.el(`<div id="hs">${sup ? '<div id="hs-alert"></div>' : ""}<div id="hs-grid"></div>${sup ? '<div id="hs-prep"></div>' : ""}<div id="hs-bar"><div id="hs-chip"></div></div>${sup ? '<div id="hs-dim"></div>' : ""}<div id="hs-big"></div></div>`);
   LAB.stage.append(root);
   const g = G = { level, cfg, root, grid: root.querySelector("#hs-grid"), chip: root.querySelector("#hs-chip"), vs: b.vs, cards: b.cards, N: cfg.pairs,
-    matched: 0, miss: 0, first: null, busy: true, over: false, left: cfg.time, done: [] };
+    matched: 0, miss: 0, first: null, busy: true, over: false, started: false, peeked: false, left: cfg.time, done: [],
+    alert: root.querySelector("#hs-alert"), prepRow: root.querySelector("#hs-prep"), big: root.querySelector("#hs-big"),
+    turn: 0, calm: 0, dis: null, forceNext: null, log: {}, blockedN: 0, order: null,
+    prep: { typhoon: { used: false, left: 0 }, frost: { used: false, left: 0 }, thunder: { used: false, left: 0 }, drought: { used: false, left: 0 } } };
   g.cards.forEach((c, i) => {
-    c.i = i; c.up = false; c.done = false;
+    c.i = i; c.up = false; c.done = false; c.dead = false; c.frozen = false;
     c.el = LAB.el(`<div class="hc t-${c.kind === "same" ? "n" : c.kind[0]}" role="button" tabindex="-1"><div class="in"><div class="f bk">？</div><div class="f fr">${cardHTML(c)}</div></div></div>`);
     c.el.addEventListener("click", () => flip(c));
     g.grid.append(c.el);
   });
+  g.order = g.cards.slice();
+  g.spawn = type => spawn(g, type);   // テスト用
+  if (sup) {
+    Object.keys(PREP).forEach(t => {
+      const p = PREP[t], d = DIS[t];
+      const bt = LAB.el(`<button class="pc" data-p="${t}"><span class="pe">${p.e}</span><span class="pn">${p.k}</span><span class="pt">${d.s || d.k}</span><span class="ps"></span></button>`);
+      bt.addEventListener("click", () => usePrep(g, t));
+      g.prepRow.append(bt);
+    });
+    updatePreps(g); updateAlert(g);
+  }
   onResize = () => layout(); window.addEventListener("resize", onResize);
   window.__HS = g;
   layout(); updateChip(); LAB.setScore(0);
-  // さいしょに すこしだけ ぜんぶ 見せる
+  if (sup) showExplain(g);
+  else if (level === "hard") begin(g, false);
+  else showAsk(g);
+}
+/* ---- 開始前 ---- */
+function showAsk(g) {
+  const ov = LAB.el(`<div class="overlay"><div class="icon">👀</div><div class="big">${T("さいしょに カードの おきばしょを みる？", R("最初", "さいしょ") + "に カードの " + R("置", "お") + "き" + R("場所", "ばしょ") + "を " + R("見", "み") + "る？")}</div>
+    <div class="small">${T("みると じかんボーナスが はんぶんに なるよ", R("見", "み") + "ると " + R("時間", "じかん") + "ボーナスが " + R("半分", "はんぶん") + "に なるよ")}</div>
+    <div class="row"><button class="btn orange" data-a="peek">${T("みる（3びょう）", R("見", "み") + "る（3" + R("秒", "びょう") + "）")}</button><button class="btn sub" data-a="no">${T("みないで はじめる", R("見", "み") + "ないで はじめる")}</button></div></div>`);
+  ov.querySelectorAll("button").forEach(bt => bt.addEventListener("click", () => { LAB.sfx("tap"); ov.remove(); begin(g, bt.dataset.a === "peek"); }));
+  LAB.stage.append(ov);
+}
+function showExplain(g) {
+  const rows = DIS_KEYS.map(t => `<div class="dr"><div><b>${DIS[t].e} ${DIS[t].k}</b><br>${DIS[t].line}</div><div class="ar">→</div><div class="dp"><b>${PREP[t].e} ${PREP[t].k}</b><br>${PREP[t].desc}</div></div>`).join("");
+  const ov = LAB.el(`<div class="overlay hsx"><div class="big">⚠ ${R("災害", "さいがい")}が ${R("起", "お")}きる！ ${R("事前対策", "じぜんたいさく")}で ${R("守", "まも")}ろう</div>
+    <div class="sm">${R("災害", "さいがい")}は 2 ターン ${R("続", "つづ")}く。${R("対策", "たいさく")}カードは ${R("各", "かく")} 1 ${R("回", "かい")}だけ、${R("使", "つか")}うと 3 ターン ${R("守", "まも")}る</div>
+    <div class="dl">${rows}</div><button class="btn orange" id="hsok">わかった</button></div>`);
+  ov.querySelector("#hsok").addEventListener("click", () => { LAB.sfx("tap"); ov.remove(); begin(g, false); });
+  LAB.stage.append(ov);
+}
+function begin(g, peek) {
+  if (G !== g) return;
+  g.peeked = peek;
+  const go = () => {
+    if (G !== g) return;
+    g.started = true; g.busy = false;
+    LAB.toast("スタート！", true, 700);
+    LAB.timer(g.cfg.time, left => { g.left = left; }, () => timeUp(g));
+    if (g.level === "super") beginTurn(g);
+  };
+  if (!peek) { go(); return; }
   g.cards.forEach(c => setUp(c, true));
-  let n = cfg.peek;
+  let n = 3;
   LAB.setInfo(T("おぼえてね！ " + n, "おぼえてね！ " + n));
   LAB.toast(T("ぜんぶの カードを おぼえよう！", "全部のカードを" + R("覚", "おぼ") + "えよう！"), true, 1600);
   const tick = setInterval(() => {
@@ -181,30 +292,32 @@ function start(level) {
     if (n > 0) { LAB.setInfo(T("おぼえてね！ " + n, "おぼえてね！ " + n)); return; }
     clearInterval(tick);
     g.cards.forEach(c => setUp(c, false));
-    setTimeout(() => {
-      if (G !== g) return;
-      g.busy = false;
-      LAB.toast(T("スタート！", "スタート！"), true, 700);
-      LAB.timer(cfg.time, left => { g.left = left; }, () => timeUp(g));
-    }, 450);
+    setTimeout(go, 450);
   }, 1000);
 }
 function setUp(c, up) { c.up = up; c.el.classList.toggle("up", up); }
 function flip(c) {
-  const g = G; if (!g || g.busy || g.over || c.up || c.done) return;
-  LAB.sfx("tap"); setUp(c, true);
-  if (!g.first) { g.first = c; return; }
+  const g = G; if (!g || g.busy || g.over || !g.started || c.up || c.done || c.dead) return;
+  if (c.frozen) {
+    LAB.sfx("ng"); c.el.classList.remove("shk"); void c.el.offsetWidth; c.el.classList.add("shk");
+    LAB.toast("❄ " + R("凍", "こお") + "って いて めくれない！", false, 900); return;
+  }
+  LAB.sfx("tap");
+  const second = !!g.first;
+  setUp(c, true);
+  if (second && g.dis && !g.dis.blocked && g.dis.type === "thunder") c.el.classList.add("blk");
+  if (!second) { g.first = c; return; }
   const a = g.first, b = c; g.first = null; g.busy = true;
   if (a.vid === b.vid) {
     LAB.sfx("ok");
     setTimeout(() => {
       if (G !== g) return;
-      a.done = b.done = true; a.el.classList.add("done"); b.el.classList.add("done");
+      a.done = b.done = true; a.el.classList.add("done"); b.el.classList.add("done"); b.el.classList.remove("blk");
       g.matched++; g.done.push(a.vid); LAB.setScore(calc(false)); updateChip();
       const v = BY[a.vid];
-      LAB.toast(`${kj() ? nameK(v) : v.n}：${kj() ? v.k : v.h}`, true, 2400);
-      if (g.matched >= g.N) { g.over = true; LAB.stopTimer(); setTimeout(() => endGame(g, true), 1500); }
-      else g.busy = false;
+      LAB.toast(`${icon(v)} ${kj() ? nameK(v) : v.n}：${kj() ? v.k : v.h}`, true, 2400);
+      if (resolved(g) >= g.N) { g.over = true; LAB.stopTimer(); setTimeout(() => endGame(g, true), 1500); }
+      else endTurn(g);
     }, 350);
   } else {
     g.miss++; updateChip(); LAB.sfx("ng");
@@ -212,9 +325,120 @@ function flip(c) {
     setTimeout(() => {
       if (G !== g) return;
       a.el.classList.remove("ng"); b.el.classList.remove("ng"); setUp(a, false); setUp(b, false);
-      setTimeout(() => { if (G === g && !g.over) g.busy = false; }, 250);
+      setTimeout(() => b.el.classList.remove("blk"), 450);
+      setTimeout(() => { if (G === g && !g.over) endTurn(g); }, 250);
     }, 850);
   }
+}
+/* ---- ターンと災害（スーパーハード） ---- */
+function release(g, ms) { setTimeout(() => { if (G === g && !g.over) g.busy = false; }, ms); }
+function endTurn(g) {
+  if (G !== g || g.over) return;
+  if (g.level !== "super") { g.busy = false; return; }
+  Object.values(g.prep).forEach(p => { if (p.left > 0) p.left--; });
+  if (g.dis) { g.dis.left--; if (g.dis.left <= 0) endDisaster(g); }
+  updatePreps(g); updateAlert(g);
+  beginTurn(g);
+}
+function beginTurn(g) {
+  if (G !== g || g.over) return;
+  g.turn++;
+  if (!g.dis) {
+    let type = g.forceNext; g.forceNext = null;
+    if (!type && g.calm >= 3 && Math.random() < 0.4) type = LAB.pick(DIS_KEYS);
+    if (type) { spawn(g, type); return; }
+    g.calm++; g.busy = false; return;
+  }
+  g.busy = true;
+  applyEffect(g, false);
+}
+function showBig(g, e, n, l, ms) {
+  g.big.innerHTML = `<div class="be">${e}</div><div class="bn">${n}</div><div class="bl">${l}</div>`;
+  g.big.classList.remove("show"); void g.big.offsetWidth; g.big.classList.add("show");
+  clearTimeout(g.bigT); g.bigT = setTimeout(() => g.big.classList.remove("show"), ms || 1200);
+}
+function spawn(g, type) {
+  if (g.dis) endDisaster(g);
+  const d = DIS[type], blocked = g.prep[type].left > 0;
+  g.dis = { type, left: 2, blocked }; g.log[type] = (g.log[type] || 0) + 1;
+  g.busy = true; updateAlert(g);
+  if (blocked) {
+    g.blockedN++; LAB.sfx("ok");
+    showBig(g, "🛡", `${PREP[type].k}で ${d.k}を ふせいだ！`, "なにも " + R("起", "お") + "きなかった");
+  } else {
+    LAB.sfx("ng"); showBig(g, d.e, d.k, d.line);
+  }
+  setTimeout(() => { if (G !== g || g.over) return; applyEffect(g, true); }, 1250);
+}
+function applyEffect(g, first) {
+  const dis = g.dis; if (!dis) { g.busy = false; return; }
+  if (dis.blocked) { release(g, 250); return; }
+  const t = dis.type;
+  if (t === "typhoon") { shuffleCards(g); release(g, 750); }
+  else if (t === "frost") { if (first) freezeCards(g); release(g, 400); }
+  else if (t === "thunder") { if (first) g.root.classList.add("dark"); release(g, 450); }
+  else if (t === "drought") {
+    wither(g);
+    if (resolved(g) >= g.N) { g.over = true; LAB.stopTimer(); setTimeout(() => endGame(g, true), 1700); return; }
+    release(g, 600);
+  }
+}
+function endDisaster(g) {
+  g.cards.forEach(c => { if (c.frozen) { c.frozen = false; c.el.classList.remove("frz"); } });
+  g.root.classList.remove("dark");
+  g.dis = null; g.calm = 0; updateAlert(g);
+}
+function freezeCards(g) {
+  const el = g.cards.filter(c => !c.done && !c.dead && !c.up);
+  const n = Math.min(3, Math.max(0, el.length - 2));
+  LAB.shuffle(el).slice(0, n).forEach(c => { c.frozen = true; c.el.classList.add("frz"); });
+}
+function wither(g) {
+  const el = g.cards.filter(c => !c.done && !c.dead && !c.up && !g.cards.some(x => x !== c && x.vid === c.vid && x.dead));
+  if (!el.length) return;
+  const c = LAB.pick(el); c.dead = true; c.el.classList.add("dead"); LAB.sfx("ng");
+  updateChip();
+  LAB.toast(`🥀 ${R("枯", "か")}れた！`, false, 1100);
+}
+function shuffleCards(g) {
+  const el = g.order.filter(c => !c.done && !c.dead && !c.up);
+  if (el.length < 2) return;
+  const idx = el.map(c => g.order.indexOf(c));
+  let perm = el;
+  for (let t = 0; t < 12; t++) { perm = LAB.shuffle(el); if (perm.some((c, i) => c !== el[i])) break; }
+  const first = new Map(g.order.map(c => [c, c.el.getBoundingClientRect()]));
+  const next = g.order.slice(); idx.forEach((p, i) => { next[p] = perm[i]; });
+  g.order = next; next.forEach(c => g.grid.append(c.el));
+  perm.forEach(c => {
+    const a = first.get(c), b = c.el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) return;
+    c.el.style.transition = "none"; c.el.style.transform = `translate(${dx}px,${dy}px)`; c.el.style.zIndex = 5;
+  });
+  void g.grid.offsetWidth;
+  perm.forEach(c => { c.el.style.transition = "transform .6s ease-in-out"; c.el.style.transform = ""; });
+  setTimeout(() => g.order.forEach(c => { c.el.style.transition = ""; c.el.style.zIndex = ""; }), 700);
+  LAB.sfx("tap");
+}
+function usePrep(g, t) {
+  if (G !== g || g.over || !g.started) return;
+  const p = g.prep[t]; if (p.used) return;
+  p.used = true; p.left = 3; LAB.sfx("ok");
+  LAB.toast(`${PREP[t].e} ${PREP[t].k}！ 3 ターン ${DIS[t].k}から ${R("守", "まも")}る`, true, 1400);
+  updatePreps(g);
+}
+function updatePreps(g) {
+  if (!g.prepRow) return;
+  g.prepRow.querySelectorAll(".pc").forEach(bt => {
+    const p = g.prep[bt.dataset.p];
+    bt.classList.toggle("on", p.left > 0); bt.classList.toggle("used", p.used && p.left <= 0);
+    bt.querySelector(".ps").innerHTML = p.left > 0 ? `あと ${p.left} ターン` : p.used ? R("使用", "しよう") + "ずみ" : "1 " + R("回", "かい") + "だけ";
+  });
+}
+function updateAlert(g) {
+  const a = g.alert; if (!a) return;
+  if (!g.dis) { a.className = ""; a.innerHTML = "&nbsp;"; return; }
+  a.className = "on t-" + g.dis.type;
+  a.innerHTML = `⚠ ${DIS[g.dis.type].k} あと ${g.dis.left} ターン${g.dis.blocked ? " 🛡" : ""}`;
 }
 function timeUp(g) {
   if (G !== g || g.over) return;
@@ -227,11 +451,17 @@ function endGame(g, cleared) {
   const score = calc(cleared), r = score / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
   const msg = cleared ? ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "よく がんばったね！", "すごい！ " + R("記憶力", "きおくりょく") + " ばつぐん", R("品種", "ひんしゅ") + "はかせ！ かんぺき"][stars]
     : R("時間切", "じかんぎ") + "れ！ " + ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "ここまで よく がんばった！", "おしい！ あと すこし", "おしい！ あと すこし"][stars];
-  const list = g.vs.filter(v => g.done.includes(v.id)).map(v => `<div><b>${nameK(v)}</b> <i>（${CROPS[v.c].k}）</i> ${v.k}</div>`).join("");
-  const detail = `${R("品種", "ひんしゅ")}を そろえた ${R("数", "かず")}：${g.matched} / ${g.N} ${R("組", "くみ")}　ミス：${g.miss} ${R("回", "かい")}` +
-    (list ? `<div class="hsl" style="margin:.4em auto 0">${list}</div>` : "");
-  LAB.finish({ score, stars, message: msg, detail, tips: TIPS_FIX });
-  window.__HSlast = { score, matched: g.matched, miss: g.miss };
+  const list = g.vs.filter(v => g.done.includes(v.id)).map(v => `<div>${icon(v)} <b>${nameK(v)}</b> <i>（${CROPS[v.c].k}）</i> ${v.k}</div>`).join("");
+  let detail = `${R("品種", "ひんしゅ")}を そろえた ${R("数", "かず")}：${g.matched} / ${g.N} ${R("組", "くみ")}　ミス：${g.miss} ${R("回", "かい")}`;
+  if (g.peeked) detail += `<br>${R("置", "お")}き${R("場所", "ばしょ")}を ${R("見", "み")}た（${R("時間", "じかん")}ボーナス ${R("半分", "はんぶん")}）`;
+  if (g.level === "super") {
+    const happened = DIS_KEYS.filter(t => g.log[t]).map(t => `${DIS[t].e}${DIS[t].k} ${g.log[t]} ${R("回", "かい")}`).join("　") || "なし";
+    const dead = g.vs.filter(v => !g.done.includes(v.id) && g.cards.some(c => c.vid === v.id && c.dead)).map(nameK).join("、") || "なし";
+    detail += `<br>${R("起", "お")}きた${R("災害", "さいがい")}：${happened}<br>${R("防", "ふせ")}いだ${R("回数", "かいすう")}：${g.blockedN} ${R("回", "かい")}　${R("枯", "か")}れた${R("品種", "ひんしゅ")}：${dead}`;
+  }
+  if (list) detail += `<div class="hsl" style="margin:.4em auto 0">${list}</div>`;
+  LAB.finish({ score, stars, message: msg, detail, tips: g.level === "super" ? TIPS_FIX.concat([TIP_SUPER]) : TIPS_FIX });
+  window.__HSlast = { score, matched: g.matched, miss: g.miss, blocked: g.blockedN, log: g.log, peeked: g.peeked };
   G = null;
 }
 
@@ -241,10 +471,12 @@ LAB.init({
     "カードを 2" + R("枚", "まい") + " めくって、ペアを " + R("見", "み") + "つけよう",
     "ペアが そろうと、その " + R("品種", "ひんしゅ") + "の " + R("説明", "せつめい") + "が " + R("出", "で") + "るよ",
     "ちがうカードは もとに もどる。ミスが " + R("少", "すく") + "ないほど " + R("高得点", "こうとくてん"),
-    "はじめに " + R("少", "すこ") + "しだけ " + R("全部", "ぜんぶ") + "の カードが " + R("見", "み") + "られるよ。" + R("制限時間", "せいげんじかん") + "に " + R("注意", "ちゅうい"),
-    "イージー：" + R("同", "おな") + "じカード／ノーマル：" + R("品種名", "ひんしゅめい") + "と" + R("作物", "さくもつ") + "／ハード" + R("以上", "いじょう") + "：" + R("品種名", "ひんしゅめい") + "と" + R("特徴", "とくちょう")
+    "イージー・ノーマルは はじめに カードの " + R("置", "お") + "き" + R("場所", "ばしょ") + "を " + R("見", "み") + "られる（" + R("見", "み") + "ると " + R("時間", "じかん") + "ボーナスが " + R("半分", "はんぶん") + "）。" + R("制限時間", "せいげんじかん") + "に " + R("注意", "ちゅうい"),
+    "イージー：" + R("同", "おな") + "じカード／ノーマル：" + R("品種名", "ひんしゅめい") + "と" + R("作物", "さくもつ") + "／ハード" + R("以上", "いじょう") + "：" + R("品種名", "ひんしゅめい") + "と" + R("特徴", "とくちょう"),
+    "スーパーハードは " + R("災害", "さいがい") + "が " + R("起", "お") + "きる！ " + R("事前対策", "じぜんたいさく") + "カードで " + R("守", "まも") + "ろう"
   ],
   tips: TIPS_FIX,
   onStart: start
 });
+
 </script></body></html>
