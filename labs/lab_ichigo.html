@@ -18,6 +18,7 @@
 .pack .phd i{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .pack .phd small{font-weight:700;opacity:.8;font-size:.8em}
 .pack.done{opacity:.6;transform:translateY(-4px) scale(.97)}
+.shipbtn{position:absolute;left:50%;bottom:0;transform:translate(-50%,55%);z-index:30;background:#e65100;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:var(--cf2,18px);padding:.25em 1.1em;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation}
 .pack.done.kj::after{content:"箱へ ✓"}
 .pack.done::after{content:"はこへ ✓";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-weight:900;font-size:var(--cf2,20px);
   color:#2e7d32;background:rgba(255,255,255,.88);border:3px solid #2e7d32;border-radius:10px;padding:.1em .5em;white-space:nowrap;z-index:30;pointer-events:none}
@@ -214,7 +215,7 @@ function slotAt(x, y, skip) {
 function inBasket(x, y) { const B = relRect(G.basketEl); return x >= B.x - 8 && x <= B.x + B.w + 8 && y >= B.y - 8 && y <= B.y + B.h + 8; }
 function inTable(x, y) { const T = G.T; return x >= T.x && x <= T.x + T.w && y >= T.y && y <= T.y + T.h; }
 function refreshPack(p) {
-  const rev = !G.cfg.hide || p.done || G.final;
+  const rev = !G.cfg.hide || p.done || p.revealed || G.final;
   p.slots.forEach(s => {
     const b = s.berry, v = b ? verdict(b, p) : null;
     s.el.className = "slot" + (b && rev ? (v ? " ng" : " ok") : "");
@@ -222,7 +223,7 @@ function refreshPack(p) {
   });
 }
 function detach(b) {
-  if (b.loc && b.loc.slot) { const p = b.loc.pack; clearTimeout(p.pend); p.pend = 0; b.loc.slot.berry = null; refreshPack(p); }
+  if (b.loc && b.loc.slot) { const p = b.loc.pack; clearTimeout(p.pend); p.pend = 0; hideShip(p); b.loc.slot.berry = null; refreshPack(p); }
   b.el.classList.remove("ok", "ng");
   b.loc = "free";
   G.berries.forEach(q => { if (q.loc === "basket") settle(q, true); });
@@ -249,18 +250,32 @@ function toSlot(b, sl) {
   const v = verdict(b, p);
   if (!G.cfg.hide) { if (v) { LAB.toast(v, false, 1100); LAB.sfx("ng"); } else LAB.sfx("ok"); } else LAB.sfx("tap");
   if (p.slots.every(s => s.berry)) {
+    const errs = p.slots.filter(s => verdict(s.berry, p)).length;
+    if (errs) {   // まちがいが ある：すぐ 出荷しない。直すか「出荷」を おす
+      p.revealed = true; refreshPack(p); showShip(p);
+      LAB.toast(S("まちがいが " + errs + " こ。なおすか、そのまま しゅっか", "間違いが " + errs + " 個。直すか、そのまま出荷"), false, 2200); LAB.sfx("ng");
+      return;
+    }
     if (G.cfg.orient && !isAligned(p)) {   // むきが ばらばら：なおす じかんを すこし あげる
       refreshPack(p); LAB.toast(S("先の むきを そろえよう（タップで くるっ）", "先の向きを揃えよう（タップでくるっ）"), true, 2200);
       clearTimeout(p.pend); p.pend = setTimeout(() => { p.pend = 0; if (G && !G.locked && !p.done) { finishPack(p); after(); } }, 3200);
     } else finishPack(p);
   } else refreshPack(p);
 }
+function showShip(p) {
+  if (!p.shipEl) {
+    p.shipEl = LAB.el(`<button class="shipbtn">${S("しゅっか", "出荷")}</button>`); p.el.append(p.shipEl);
+    p.shipEl.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (!G || G.locked || p.done) return; finishPack(p); after(); });
+  }
+  p.shipEl.style.display = "";
+}
+function hideShip(p) { if (p.shipEl) p.shipEl.style.display = "none"; }
 const isAligned = p => new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
 function finishPack(p) {
-  clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); if (LAB.kanji) p.el.classList.add("kj"); p.slots.forEach(s => s.berry.el.classList.add("lock"));
+  hideShip(p); clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); if (LAB.kanji) p.el.classList.add("kj"); p.slots.forEach(s => s.berry.el.classList.add("lock"));
   refreshPack(p);
   const errs = p.slots.filter(s => verdict(s.berry, p)).length, aligned = new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
-  if (G.cfg.hide && errs) { LAB.toast(S("まちがいが " + errs + " こ あったよ", "間違いが " + errs + " 個あったよ"), false, 1500); LAB.sfx("ng"); }
+  if (errs) { LAB.toast(S("まちがいが " + errs + " こ あったよ", "間違いが " + errs + " 個あったよ"), false, 1500); LAB.sfx("ng"); }
   else if (G.cfg.orient && !aligned) { LAB.toast(S("むきが ばらばら…", "向きがばらばら…"), false, 1500); LAB.sfx("ng"); }
   else if (!errs) { LAB.toast(S("パック かんせい！", "パック完成！"), true, 1200); LAB.sfx("clear"); }
 }
