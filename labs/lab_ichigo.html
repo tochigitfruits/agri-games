@@ -204,7 +204,7 @@ function drawSection(k){
 
 /* ====== ゲーム ====== */
 const S = {gen:0, level:"normal", qi:0, score:0, ok:0, q:[], locked:false, t0:0, play:null};
-const TOTAL = 6;
+const TOTAL = 4;
 const $q = (sel, root) => (root || S.play).querySelector(sel);
 
 const ALL5 = ["aika","sky","otome","milky","hime"], ALL6 = ALL5.concat("natsu");
@@ -220,7 +220,7 @@ function buildQuestions(level){
   if (level === "hard" || level === "super"){
     const sup = level === "super", ks = LAB.shuffle(sup ? ALL6 : ALL5);
     const sec = LAB.pick(["aika","natsu","hime","milky"]);
-    const types = LAB.shuffle(["sil","sil","sil","sil","sec","order"]);
+    const types = LAB.shuffle(sup ? ["sil","sil","sil","sec"] : ["sil","sil","sec","order"]);
     let i = 0;
     return types.map(t => {
       if (t === "sil"){ const k = ks[i++]; return sup ? {type:t, key:k, hints:HINTS[k], shown:1} : {type:t, key:k, feats:pickFeats(k, 2)}; }
@@ -232,9 +232,9 @@ function buildQuestions(level){
   let wh;
   if (level === "easy") wh = LAB.shuffle(["aika", LAB.pick(["sky","milky","otome"])]);
   else wh = sw.slice(0, 2);
-  const cu = LAB.shuffle(["aika", LAB.pick(["milky","otome"])]);
+  const cu = LAB.shuffle(["aika", LAB.pick(["milky","otome"])]);   // 1 問だけ使う
   const sk = LAB.shuffle(["sky","otome","aika"]).slice(0, 2);
-  const types = LAB.shuffle(["which","which","cut","cut","sweet","sweet"]);
+  const types = LAB.shuffle(["which","which","cut","sweet"]);
   const fm = LAB.shuffle([0, 1]);             // normal：2 問のうち 1 問は「特徴→品種」
   let a = 0, b = 0, c = 0;
   return types.map(t => {
@@ -273,7 +273,7 @@ function answer(ok, msg){
   if (S.locked) return; S.locked = true;
   const sec = (performance.now() - S.t0) / 1000;
   let add = 0;
-  if (ok){ add = 150 + Math.round(16 * Math.max(0, 1 - sec / 20)); S.score = Math.min(1000, S.score + add); S.ok++; }
+  if (ok){ add = 220 + Math.round(30 * Math.max(0, 1 - sec / 20)); S.score = Math.min(1000, S.score + add); S.ok++; }
   LAB.setScore(S.score); LAB.sfx(ok ? "ok" : "ng"); LAB.toast(ok ? (LAB.expert ? "正解！" : "せいかい！") : (LAB.expert ? "不正解" : "ざんねん…"), ok, 1000);
   const fb = $q(".fb"); fb.className = "fb " + (ok ? "ok" : "ng");
   fb.querySelector(".fbmsg").innerHTML = `<span class="mark">${ok ? "⭕" : "❌"}</span><span>${msg}${ok ? ` <b class="plus">+${add}てん</b>` : ""}</span>`;
@@ -515,7 +515,7 @@ function buildOrder(q){
 LAB.init({
   id:"ichigo", title:"いちご はかせ けんてい", lab:"いちご研究所", icon:"🍓", color:"#e53935",
   how:[
-    "いちごの ミニクイズ、ぜんぶで 6もん！",
+    "いちごの ミニクイズ、ぜんぶで 4もん！",
     "とちあいか＝ハートがた／スカイベリー＝おおきい／ミルキーベリー＝しろい",
     "ハード いじょうは、まっくろな シルエットから ひんしゅを あてるよ。"
   ],

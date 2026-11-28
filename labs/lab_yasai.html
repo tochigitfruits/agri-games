@@ -36,13 +36,13 @@
 "use strict";
 (function(){
 /* ============ 定数 ============ */
-const SX=200, S=80, Y0=40, APEX_Y=125, VW=400, VH=640, T_END=80;
+const SX=200, S=80, Y0=40, APEX_Y=125, VW=400, VH=640;
 const TH=20*Math.PI/180, UX=Math.sin(TH), UY=-Math.cos(TH);          // わきめの伸びる向き（茎から 20度 外がわ）
 const LEVELS={
-  easy:  {speed:5.5, emit:[3,6],   d1:15, d2:15, plants:1, hint:true,  band:true,  penalty:false, close:false, skip:[2,4]},
-  normal:{speed:9,   emit:[2,4.5], d1:9,  d2:9,  plants:1, hint:false, band:true,  penalty:true,  close:false, skip:[]},
-  hard:  {speed:12,  emit:[1.2,3], d1:6,  d2:6,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[]},
-  super: {speed:14,  emit:[1,2.5], d1:5,  d2:5,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[], yellow:true, disguise:true}
+  easy:  {T:50, speed:5.5, emit:[3,6],   d1:15, d2:15, plants:1, hint:true,  band:true,  penalty:false, close:false, skip:[2,4]},
+  normal:{T:50, speed:9,   emit:[2,4.5], d1:9,  d2:9,  plants:1, hint:false, band:true,  penalty:true,  close:false, skip:[]},
+  hard:  {T:50, speed:12,  emit:[1.2,3], d1:6,  d2:6,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[]},
+  super: {T:55, speed:14,  emit:[1,2.5], d1:5,  d2:5,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[], yellow:true, disguise:true}
 };
 const YEL_D=440;                                                        // 下葉が黄色くなる、先端からの距離
 // 満点（1000点換算の分母）の見積もり：全部のわきめ30点＋赤い実15点＋（スーパー）下葉15点
@@ -50,8 +50,8 @@ function estPotential(L){
   const sp=L.speed, avgE=(L.emit[0]+L.emit[1])/2; let suck=0, trus=2, yl=0;
   for(let k=1;k<=5;k++) if(L.skip.indexOf(k)<0) suck++;
   suck++;                                                               // 節6
-  for(let k=7;k<40;k++){ const tk=((k-6)*80-25)/sp; if(tk+avgE<=76) suck++; if((k-1)%3===2&&tk<=34) trus++; }
-  if(L.yellow) for(let k=0;k<40;k++){ const ty=Math.max(0,(YEL_D-55+(k-6)*80)/sp); if(ty<=70) yl++; }
+  for(let k=7;k<40;k++){ const tk=((k-6)*80-25)/sp; if(tk+avgE<=L.T-4) suck++; if((k-1)%3===2&&tk<=L.T-46) trus++; }
+  if(L.yellow) for(let k=0;k<40;k++){ const ty=Math.max(0,(YEL_D-55+(k-6)*80)/sp); if(ty<=L.T-10) yl++; }
   return L.plants*(30*suck+15*4*trus+15*yl);
 }
 const XS=[54,78,102,126,150];                                          // 花房の小花・実の位置（横）
@@ -185,7 +185,7 @@ function start(level){
   };
   layoutFn();
   LAB.setScore(0);
-  LAB.timer(T_END,null,()=>endGame(R));
+  LAB.timer(L.T,null,()=>endGame(R));
   let last=performance.now();
   const frame=(now)=>{
     if(R.dead) return;

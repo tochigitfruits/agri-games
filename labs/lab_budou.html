@@ -59,10 +59,15 @@ const SIM = { spring: 0.05, push: 0.45, shrink: 0.75, maxd: 0.3 };
 const TH = { split: 0.25, small: 0.10, splitFrac: 0.10, smallFrac: 0.35, gap: 0.38, gap0: 0.27, gap1: 0.60, lr: 0.30, vert: 0.30, FILL: 0.90 };
 const LV = {
   // outline＝理想の輪郭の点線 / coach＝声かけ（exact＝数まで、light＝向きだけ） / hideCount＝のこり粒数を出さない
-  easy:   { name: "きょほう",         N: 50, T: 9,  lo: 30, hi: 35, time: 90, bad: false, prev: Infinity, fin: "kyoho", outline: true, coach: "exact" },
-  normal: { name: "シャインマスカット", N: 65, T: 11, lo: 35, hi: 40, time: 75, bad: true,  prev: 3, fin: "shine", smallF: 0.6, scarR: 0.30, dark: 0.30, outline: true, coach: "light" },
-  hard:   { name: "シャインマスカット", N: 80, T: 13, lo: 35, hi: 40, time: 60, bad: true,  prev: 1, fin: "shine", smallF: 0.8, scarR: 0.20, dark: 0.12, fill: 0.85 },
-  super:  { name: "シャインマスカット", N: 95, T: 15, lo: 35, hi: 40, time: 50, bad: true,  prev: 0, fin: "shine", smallF: 0.85, scarR: 0.18, dark: 0.10, hideCount: true, fill: 0.85 }
+  easy:   { N: 40, T: 9,  time: 60, bad: false, prev: Infinity, outline: true, coach: "exact" },
+  normal: { N: 50, T: 11, time: 50, bad: true,  prev: 3, smallF: 0.6, scarR: 0.30, dark: 0.30, outline: true, coach: "light" },
+  hard:   { N: 60, T: 13, time: 45, bad: true,  prev: 1, smallF: 0.8, scarR: 0.20, dark: 0.12, fill: 0.85 },
+  super:  { N: 70, T: 15, time: 40, bad: true,  prev: 0, smallF: 0.85, scarR: 0.18, dark: 0.10, hideCount: true, fill: 0.85 }
+};
+// 品種（レベルでは変えない）：めやす粒数と成長後の色
+const VARIETY = {
+  kyoho: { key: "kyoho", name: "きょほう", nameE: "巨峰", lo: 30, hi: 35, fin: "kyoho" },
+  shine: { key: "shine", name: "シャインマスカット", nameE: "シャインマスカット", lo: 35, hi: 40, fin: "shine" }
 };
 const PAL = {
   young: { base: [124, 179, 66], hi: [205, 232, 160], edge: [72, 126, 38] },
@@ -464,7 +469,7 @@ function loop(now) {
 
 LAB.init({
   id: "budou", title: "ぶどうの てきりゅう めいじん", lab: "果樹研究室", icon: "🍇", color: "#6a1b9a",
-  how: ["つぶが ちいさい うちに、いらない つぶを タッチで とろう",
+  how: ["さいしょに ひんしゅ（きょほう・シャインマスカット）を えらぶよ", "つぶが ちいさい うちに、いらない つぶを タッチで とろう",
         "おおきく なった ときの かたちを そうぞう してね",
         "おおすぎると われる。とりすぎると スカスカ！",
         "『おおきく なったら？』で かくにん できるよ"],
@@ -476,7 +481,23 @@ LAB.init({
   onStart(level) {
     if (G) { cancelAnimationFrame(G.raf); }
     LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
-    const cfg = LV[level], rnd = rng((Math.random() * 1e9) | 0);
+    pickVariety(level);
+  }
+});
+function pickVariety(level) {
+  const E = level === "hard" || level === "super";
+  const sw = k => { const p = PAL[k]; return `radial-gradient(circle at 35% 30%, ${css(p.hi)}, ${css(p.base)} 55%, ${css(p.edge)})`; };
+  const ov = LAB.el(`<div class="overlay"><div class="icon">🍇</div><h1>${E ? "品種を選ぶ" : "ひんしゅを えらぼう"}</h1>
+    <div class="levels" style="gap:calc(var(--u)*3)">${["kyoho", "shine"].map(k => { const v = VARIETY[k]; return `<button class="btn" data-v="${k}" style="background:#fff;color:#4a148c;border:4px solid #6a1b9a;display:flex;flex-direction:column;align-items:center;gap:.3em;min-width:calc(var(--u)*26)">
+      <span style="display:block;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:${sw(k)};box-shadow:0 .1em .3em rgba(0,0,0,.35)"></span>
+      <span>${E ? v.nameE : v.name}</span><small style="font-size:.6em">${E ? "目安" : "めやす"} ${v.lo}〜${v.hi}${E ? "粒" : "つぶ"}</small></button>`; }).join("")}</div>
+    <div class="small">${E ? "品種で色と目安粒数が変わる" : "ひんしゅで いろと のこす かずが ちがうよ"}</div></div>`);
+  ov.querySelectorAll("button[data-v]").forEach(b => b.addEventListener("click", () => { LAB.sfx("start"); ov.remove(); beginGame(level, VARIETY[b.dataset.v]); }));
+  LAB.stage.append(ov);
+}
+function beginGame(level, variety) {
+  {
+    const cfg = Object.assign({ name: variety.name }, LV[level], variety), rnd = rng((Math.random() * 1e9) | 0);
     const cl = buildCluster(cfg, rnd);
     const root = LAB.el(`<div id="bd"><div id="bd-cv"><canvas></canvas><div id="bd-note"></div></div><aside id="bd-panel"></aside></div>`);
     LAB.stage.append(root);
@@ -509,5 +530,5 @@ LAB.init({
     G.timer = LAB.timer(cfg.time, null, () => { if (G && G.phase === "play") { const m = LAB.expert ? "時間切れ！" : "じかんぎれ！"; LAB.toast(m, false); startGrow(m); } });
     G.raf = requestAnimationFrame(loop);
   }
-});
+}
 </script></body></html>

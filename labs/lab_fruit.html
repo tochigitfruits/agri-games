@@ -104,10 +104,10 @@
 <script>
 "use strict";
 const CFG={
-  easy:  {trees:6,grace:9,  maxSim:2,interval:6.0,penalty:0, unit:55},
-  normal:{trees:6,grace:7,  maxSim:3,interval:4.6,penalty:20,unit:45},
-  hard:  {trees:9,grace:5.5,maxSim:4,interval:3.6,penalty:20,unit:38},
-  super: {trees:9,grace:5,  maxSim:4,interval:3.4,penalty:30,unit:38,dbl:.3}
+  easy:  {trees:6,grace:9,  maxSim:2,interval:6.0,penalty:0, unit:70},
+  normal:{trees:6,grace:7,  maxSim:3,interval:4.6,penalty:20,unit:56},
+  hard:  {trees:9,grace:5.5,maxSim:4,interval:3.6,penalty:20,unit:46},
+  super: {trees:9,grace:5,  maxSim:4,interval:3.4,penalty:30,unit:42,dbl:.3}
 };
 const TOOLS={
   fogger:{name:"フォガー（きり）",icon:"💨",c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",x:{name:"細霧冷房（フォガー）",when:"高温で果実温度が上がっている",ok:"細霧冷房で気温と果実温度を下げた！"}},
@@ -122,7 +122,7 @@ const ISS={
   ripe:{ic:"🍐",tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"収穫が遅れ、果実が過熟になった…"}
 };
 const GAUGES=`<div class="gauges"><div class="g">果実温度<div class="gb hi"><i class="nd"></i></div></div><div class="g">土壌水分<div class="gb lo"><i class="nd"></i></div></div><div class="g">葉色<div class="gb lo"><i class="nd"></i></div></div></div>`;
-const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=90;
+const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=60;
 const DOTS=[[-4,-4],[3,-5],[-1,0],[5,1],[-6,3],[1,5],[-3,7],[6,6],[-7,-1],[7,-2]]
   .map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#6e4f1c" opacity=".75"/>`).join("");
 let G=null;
@@ -373,7 +373,7 @@ function end(early){
 LAB.init({
   id:"fruit",title:"なしを あつさから まもれ！",lab:"果樹研究室",icon:"🍐",color:"#ef6c00",
   how:["きに「こまりごと」が でるよ。<b>きを タッチ</b>して、あう <b>どうぐ</b>を タッチ！",
-       "ほうっておくと、なしが いたむよ。90びょうで たくさん まもろう！",
+       "ほうっておくと、なしが いたむよ。60びょうで たくさん まもろう！",
        "どうぐ：フォガー（きり）・みずやり・ついひ（ひりょう）・しゅうかく"],
   tips:["なつが あつすぎると、なしは ひやけしたり、なかみが いたんだり するよ。",
         "こまかい きりを だす『フォガー』で、きおんと みの おんどを さげたり、みずやりや ついひで、きを げんきに たもつんだ。",
