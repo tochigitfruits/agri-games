@@ -44,20 +44,30 @@
 .hc.dead .bk::after{content:"🥀";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9em;background:rgba(93,64,55,.55);border-radius:inherit}
 .hc.dead .in{transform:rotate(-5deg) scale(.93)}
 .hc.dead{cursor:not-allowed}
-#hs-alert{flex:0 0 clamp(28px,5vh,44px);display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:900;line-height:1.3;
-  font-size:clamp(13px,2.5vh,22px);visibility:hidden;background:#fff3e0;border:3px solid #ef6c00;color:#bf360c;white-space:nowrap;overflow:hidden}
-#hs-alert.on{visibility:visible}
-#hs-alert ruby{margin:0 .2em}
+#hs-alert{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-weight:900;line-height:1.5;
+  font-size:clamp(11px,min(2.2vh,3.5vw),20px);background:#f1f8e9;border:3px solid #9ccc65;color:#33691e;white-space:nowrap;overflow:hidden;padding:0 6px;min-height:clamp(40px,7vh,60px)}
+#hs-alert div{max-width:100%;overflow:hidden}
+#hs-alert .fc{font-size:.92em}
+#hs-alert ruby{margin:0 .1em}
+#hs-alert.s-0{background:#fce4ec;border-color:#f48fb1;color:#880e4f}
+#hs-alert.s-1{background:#fffde7;border-color:#fdd835;color:#827717}
+#hs-alert.s-2{background:#fff3e0;border-color:#ffb74d;color:#bf360c}
+#hs-alert.s-3{background:#e8f4fd;border-color:#90caf9;color:#0d47a1}
 #hs-alert.t-typhoon{background:#e1f5fe;border-color:#0277bd;color:#01579b}
 #hs-alert.t-frost{background:#e3f2fd;border-color:#42a5f5;color:#0d47a1}
 #hs-alert.t-thunder{background:#fff9c4;border-color:#f9a825;color:#5d4037}
 #hs-alert.t-drought{background:#ffe0b2;border-color:#e65100;color:#bf360c}
-#hs-prep{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;z-index:25}
+#hs-alert.t-cold{background:#e0f7fa;border-color:#4fc3f7;color:#01579b}
+#hs-ice{position:absolute;inset:0;z-index:22;pointer-events:none;opacity:0;transition:opacity .6s;border-radius:8px;
+  box-shadow:inset 0 0 26px 12px rgba(235,248,255,.95),inset 0 0 80px 26px rgba(110,190,245,.55)}
+#hs.cold #hs-ice{opacity:1}
+body.hs-cold #labtime{background:#4fc3f7!important;color:#01579b!important}
+#hs-prep{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:relative;z-index:25}
 .pc{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:3px solid #ab47bc;border-radius:12px;padding:2px;
   font-weight:900;line-height:1.3;font-size:clamp(9px,min(2vh,2.8vw),17px);min-height:clamp(54px,10vh,84px);cursor:pointer;overflow:hidden;white-space:nowrap;min-width:0;color:#4a148c;
   box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .pc .pe{font-size:1.7em;line-height:1.1}
-.pc .ps{font-size:.82em;color:#8e24aa}
+.pc .ps{font-size:.82em;color:#8e24aa}.pc .pa{font-size:.82em;color:#6a1b9a;min-height:1.3em}
 .pc.on{background:#ede7f6;border-color:#4a148c;box-shadow:0 0 0 3px #ce93d8}
 .pc.used{opacity:.45;cursor:default;box-shadow:none}
 #hs-dim{position:absolute;inset:0;background:rgba(0,0,12,.6);z-index:20;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -69,7 +79,7 @@
 #hs-big .bn{font-size:clamp(22px,7vmin,60px);line-height:1.5}
 #hs-big .bl{font-size:clamp(13px,3.4vmin,30px);background:rgba(0,0,0,.5);border-radius:12px;padding:.1em .6em;line-height:1.9;max-width:92%}
 .hsx .dl{display:flex;flex-direction:column;gap:.45em;width:min(96%,56em);font-size:clamp(11px,min(2vw,2.3vh),20px)}
-.hsx .dr{display:grid;grid-template-columns:1fr auto 1fr;gap:.4em;align-items:center}
+.hsx .dr{display:grid;grid-template-columns:1fr auto minmax(5.5em,.38fr);gap:.4em;align-items:center}
 .hsx .dr>div{background:#fff;border:3px solid #ef9a9a;border-radius:12px;padding:.25em .5em;text-align:left;line-height:1.6;font-weight:700}
 .hsx .dr>div.dp{border-color:#ab47bc}
 .hsx .dr b{font-size:1.15em}
@@ -110,27 +120,33 @@ const LV = {
   easy:   { pairs: 4,  time: 60,  cols: 4, rows: 2 },
   normal: { pairs: 6,  time: 70,  cols: 4, rows: 3 },
   hard:   { pairs: 8,  time: 80,  cols: 4, rows: 4 },
-  super:  { pairs: 10, time: 110, cols: 5, rows: 4 }
+  super:  { pairs: 10, time: 120, cols: 5, rows: 4 }
 };
 /* ---- スーパーハードの災害と事前対策 ---- */
 const DIS = {
   typhoon: { e: "🌀", k: R("台風", "たいふう"), p: "台風", line: "そろって いない カードの " + R("場所", "ばしょ") + "が シャッフルされる！" },
   frost:   { e: "❄", k: R("晩霜", "おそじも"), p: "晩霜", line: "カードが 3 " + R("枚", "まい") + " " + R("凍", "こお") + "って めくれない！" },
   thunder: { e: "⚡", s: R("雷", "かみなり"), k: R("雷", "かみなり") + "（" + R("停電", "ていでん") + "）", p: "雷", line: R("停電", "ていでん") + "で 2 " + R("枚目", "まいめ") + "の カードが " + R("見", "み") + "えない！" },
-  drought: { e: "☀", k: R("干", "かん") + "ばつ", p: "干ばつ", line: "カードが 1 " + R("枚", "まい") + "ずつ " + R("枯", "か") + "れて いく！" }
+  drought: { e: "☀", k: R("干", "かん") + "ばつ", p: "干ばつ", line: "カードが 1 " + R("枚", "まい") + "ずつ " + R("枯", "か") + "れて いく！" },
+  cold:    { e: "🥶", k: R("寒波", "かんぱ"), p: "寒波", line: R("寒", "さむ") + "くて " + R("手", "て") + "が かじかむ！ " + R("時間", "じかん") + "が 2 " + R("倍", "ばい") + "の " + R("速", "はや") + "さで " + R("減", "へ") + "る" }
 };
+const CAL = { frost: "3〜5月", thunder: "6〜8月", drought: "7〜8月", typhoon: "8〜10月", cold: "12〜2月" };
+const SEASONS = [["🌸", "春"], ["☀", "夏"], ["🍁", "秋"], ["⛄", "冬"]];
+const seasonOf = m => m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
 const PREP = {
   typhoon: { e: "🔩", k: R("補強", "ほきょう"), desc: R("施設", "しせつ") + "を " + R("補強", "ほきょう") + "して " + R("台風", "たいふう") + "に そなえる" },
   frost:   { e: "🔥", k: R("燃焼", "ねんしょう"), desc: R("園地", "えんち") + "で " + R("燃焼資材", "ねんしょうしざい") + "を " + R("燃", "も") + "やして " + R("霜", "しも") + "を " + R("防", "ふせ") + "ぐ" },
   thunder: { e: "🔋", k: "UPS", desc: R("無停電電源装置", "むていでんでんげんそうち") + "で " + R("停電", "ていでん") + "を " + R("防", "ふせ") + "ぐ" },
-  drought: { e: "💧", k: "かん" + R("水", "すい"), desc: R("水", "みず") + "を まいて " + R("干", "かん") + "ばつを " + R("防", "ふせ") + "ぐ" }
+  drought: { e: "💧", k: "かん" + R("水", "すい"), desc: R("水", "みず") + "を まいて " + R("干", "かん") + "ばつを " + R("防", "ふせ") + "ぐ" },
+  cold:    { e: "♨", k: R("暖房", "だんぼう"), desc: R("暖房", "だんぼう") + "で " + R("寒波", "かんぱ") + "を " + R("防", "ふせ") + "ぐ" }
 };
-const DIS_KEYS = Object.keys(DIS);
+const SEASON_DIS = { frost: [3, 4, 5], thunder: [6, 7, 8], drought: [7, 8], typhoon: [8, 9, 10], cold: [12, 1, 2] };
+const DIS_KEYS = ["frost", "thunder", "drought", "typhoon", "cold"];   /* 季節の 順 */
 const TIPS_FIX = [
   R("品種", "ひんしゅ") + "は、" + R("交配", "こうはい") + "と" + R("選抜", "せんばつ") + "を くり" + R("返", "かえ") + "して " + R("何年", "なんねん") + "も かけて つくられる",
   R("栃木県", "とちぎけん") + "の " + R("研究", "けんきゅう") + "センターでは、いちご・お" + R("米", "こめ") + "・" + R("麦", "むぎ") + "・なし・" + R("花", "はな") + " などの " + R("新", "あたら") + "しい " + R("品種", "ひんしゅ") + "を つくって いる"
 ];
-const TIP_SUPER = R("農家", "のうか") + "は " + R("台風", "たいふう") + "・" + R("霜", "しも") + "・" + R("干", "かん") + "ばつ などに そなえて、" + R("前", "まえ") + "もって " + R("対策", "たいさく") + "を して いる";
+const TIP_SUPER = R("農家", "のうか") + "は " + R("台風", "たいふう") + "・" + R("霜", "しも") + "・" + R("干", "かん") + "ばつ・" + R("寒波", "かんぱ") + " などに そなえて、" + R("前", "まえ") + "もって " + R("対策", "たいさく") + "を して いる";
 
 const sample = (arr, n) => LAB.shuffle(arr).slice(0, n);
 function pickVarieties(level) {
@@ -240,13 +256,15 @@ function start(level) {
   LAB.stopTimer();
   LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
   const cfg = LV[level], b = build(level), sup = level === "super";
-  const root = LAB.el(`<div id="hs">${sup ? '<div id="hs-alert"></div>' : ""}<div id="hs-grid"></div>${sup ? '<div id="hs-prep"></div>' : ""}<div id="hs-bar"><div id="hs-chip"></div></div>${sup ? '<div id="hs-dim"></div>' : ""}<div id="hs-big"></div></div>`);
+  const root = LAB.el(`<div id="hs">${sup ? '<div id="hs-alert"></div>' : ""}<div id="hs-grid"></div>${sup ? '<div id="hs-prep"></div>' : ""}<div id="hs-bar"><div id="hs-chip"></div></div>${sup ? '<div id="hs-dim"></div><div id="hs-ice"></div>' : ""}<div id="hs-big"></div></div>`);
+  document.body.classList.remove("hs-cold");
   LAB.stage.append(root);
   const g = G = { level, cfg, root, grid: root.querySelector("#hs-grid"), chip: root.querySelector("#hs-chip"), vs: b.vs, cards: b.cards, N: cfg.pairs,
     matched: 0, miss: 0, first: null, busy: true, over: false, started: false, peeked: false, left: cfg.time, done: [],
     alert: root.querySelector("#hs-alert"), prepRow: root.querySelector("#hs-prep"), big: root.querySelector("#hs-big"),
-    turn: 0, calm: 0, dis: null, forceNext: null, log: {}, blockedN: 0, order: null,
-    prep: { typhoon: { used: false, left: 0 }, frost: { used: false, left: 0 }, thunder: { used: false, left: 0 }, drought: { used: false, left: 0 } } };
+    turn: 0, month: 2, fc: null, dis: null, forceNext: null, log: {}, hist: [], blockedN: 0, emergN: 0, order: null, base: cfg.time, t0: 0, coldH: 0,
+    prep: {} };
+  DIS_KEYS.forEach(t => { g.prep[t] = { n: 2, left: 0 }; });
   g.cards.forEach((c, i) => {
     c.i = i; c.up = false; c.done = false; c.dead = false; c.frozen = false;
     c.el = LAB.el(`<div class="hc t-${c.kind === "same" ? "n" : c.kind[0]}" role="button" tabindex="-1"><div class="in"><div class="f bk">？</div><div class="f fr">${cardHTML(c)}</div></div></div>`);
@@ -255,10 +273,11 @@ function start(level) {
   });
   g.order = g.cards.slice();
   g.spawn = type => spawn(g, type);   // テスト用
+  g.fcFor = fcFor; g.occurs = occurs; g.candidates = candidates;
   if (sup) {
-    Object.keys(PREP).forEach(t => {
+    DIS_KEYS.forEach(t => {
       const p = PREP[t], d = DIS[t];
-      const bt = LAB.el(`<button class="pc" data-p="${t}"><span class="pe">${p.e}</span><span class="pn">${p.k}</span><span class="pt">${d.s || d.k}</span><span class="ps"></span></button>`);
+      const bt = LAB.el(`<button class="pc" data-p="${t}"><span class="pe">${p.e}${d.e}</span><span class="pn">${p.k}</span><span class="ps"></span><span class="pa"></span></button>`);
       bt.addEventListener("click", () => usePrep(g, t));
       g.prepRow.append(bt);
     });
@@ -280,12 +299,15 @@ function showAsk(g) {
   LAB.stage.append(ov);
 }
 function showExplain(g) {
-  const rows = DIS_KEYS.map(t => `<div class="dr"><div><b>${DIS[t].e} ${DIS[t].k}</b><br>${DIS[t].line}</div><div class="ar">→</div><div class="dp"><b>${PREP[t].e} ${PREP[t].k}</b><br>${PREP[t].desc}</div></div>`).join("");
-  const ov = LAB.el(`<div class="overlay hsx"><div class="big">⚠ ${R("災害", "さいがい")}が ${R("起", "お")}きる！ ${R("事前対策", "じぜんたいさく")}で ${R("守", "まも")}ろう</div>
-    <div class="sm">${R("災害", "さいがい")}は 2 ターン ${R("続", "つづ")}く。${R("対策", "たいさく")}カードは ${R("各", "かく")} 1 ${R("回", "かい")}だけ、${R("前", "まえ")}もって ${R("使", "つか")}うと 5 ターン ${R("守", "まも")}る。${R("災害", "さいがい")}が ${R("起", "お")}きてから ${R("使", "つか")}うと、その ${R("災害", "さいがい")}を すぐ ${R("止", "と")}める</div>
-    <div class="dl">${rows}</div><button class="btn orange" id="hsok">わかった</button></div>`);
+  const rows = DIS_KEYS.map(t => `<div class="dr"><div><b>${CAL[t]} ${DIS[t].e} ${DIS[t].k}</b><br>${DIS[t].line}</div><div class="ar">→</div><div class="dp"><b>${PREP[t].e} ${PREP[t].k}</b></div></div>`).join("");
+  const ov = LAB.el(`<div class="overlay hsx"><div class="big">⚠ ${R("季節", "きせつ")}ごとに ${R("災害", "さいがい")}！ ${R("対策", "たいさく")}カードで ${R("守", "まも")}ろう</div>
+    <div class="sm">1 ターン ＝ 1 か${R("月", "げつ")}。3 ${R("月", "がつ")}から スタート。${R("来月", "らいげつ")}の ${R("予報", "よほう")}（${R("確率", "かくりつ")}）が ${R("出", "で")}る。${R("予報", "よほう")}が ${R("外", "はず")}れる ことも！<br>${R("災害", "さいがい")}は ${R("起", "お")}きたら 2 か${R("月", "げつ")} ${R("続", "つづ")}く。</div>
+    <div class="dl">${rows}</div>
+    <div class="sm">🛡 ${R("前", "まえ")}もって ${R("使", "つか")}うと 3 か${R("月", "げつ")} ${R("守", "まも")}る ／ ♨ ${R("起", "お")}きてから ${R("使", "つか")}うと ${R("今月", "こんげつ")}で おさめる<br>${R("対策", "たいさく")}カードは ${R("各", "かく")} 2 ${R("枚", "まい")}。${R("使", "つか")}い${R("切", "き")}っても ${R("災害", "さいがい")}は ${R("起", "お")}きるよ</div>
+    <button class="btn orange" id="hsok">わかった</button></div>`);
   ov.querySelector("#hsok").addEventListener("click", () => { LAB.sfx("tap"); ov.remove(); begin(g, false); });
   LAB.stage.append(ov);
+  try { const need = ov.scrollHeight, have = ov.clientHeight; if (need > have + 2) ov.style.zoom = String(Math.max(0.5, (have / need) * 0.97)); } catch (e) {}
 }
 function begin(g, peek) {
   if (G !== g) return;
@@ -294,7 +316,7 @@ function begin(g, peek) {
     if (G !== g) return;
     g.started = true; g.busy = false;
     LAB.toast("スタート！", true, 700);
-    LAB.timer(g.cfg.time, left => { g.left = left; }, () => timeUp(g));
+    clockStart(g, g.cfg.time);
     if (g.level === "super") beginTurn(g);
   };
   if (!peek) { go(); return; }
@@ -347,6 +369,27 @@ function flip(c) {
   }
 }
 /* ---- ターンと災害（スーパーハード） ---- */
+const candidates = m => DIS_KEYS.filter(t => SEASON_DIS[t].includes(m));
+const nextMonth = m => m % 12 + 1;
+function fcFor(m) { const c = candidates(m); return c.length ? { type: LAB.pick(c), p: LAB.pick([20, 40, 60, 80]) } : null; }
+const occurs = fc => !!fc && !fc.cont && Math.random() * 100 < fc.p;
+function makeForecast(g) { g.fc = g.dis && g.dis.left > 1 ? { type: g.dis.type, cont: true } : fcFor(nextMonth(g.month)); }
+/* 制限時間（寒波では 2 倍の速さで減らすため、残り時間を自分で数えて タイマーを作り直す） */
+function clockStart(g, secs) { g.base = secs; g.t0 = performance.now(); LAB.timer(secs, left => { g.left = left; }, () => timeUp(g)); }
+function exactLeft(g) { return g.base - (performance.now() - g.t0) / 1000; }
+function setCold(g, on) {
+  g.root.classList.toggle("cold", on); document.body.classList.toggle("hs-cold", on);
+  if (on && !g.coldH) { g.lastCold = performance.now(); g.coldH = setInterval(() => coldTick(g), 200); }
+  if (!on && g.coldH) { clearInterval(g.coldH); g.coldH = 0; }
+}
+function coldTick(g) {
+  const gone = G !== g || LAB.stage.querySelector(".levels");
+  if (gone || g.over) { if (g.coldH) { clearInterval(g.coldH); g.coldH = 0; } if (G === g || (gone && !G)) document.body.classList.remove("hs-cold"); if (gone && G === g) G = null; return; }
+  const now = performance.now(), dt = (now - g.lastCold) / 1000; g.lastCold = now;
+  const left = exactLeft(g) - dt;
+  if (left <= 0) { LAB.stopTimer(); g.left = 0; timeUp(g); return; }
+  clockStart(g, left);
+}
 function release(g, ms) { setTimeout(() => { if (G === g && !g.over) g.busy = false; }, ms); }
 function endTurn(g) {
   if (G !== g || g.over) return;
@@ -357,17 +400,15 @@ function endTurn(g) {
 }
 function beginTurn(g) {
   if (G !== g || g.over) return;
-  g.turn++;
-  // 事前対策：このターンの 災害の 判定に 使ってから 1 へらす（5 ＝ 次の 5 ターン 守る）
-  setTimeout(() => { if (G !== g) return; Object.values(g.prep).forEach(p => { if (p.left > 0) p.left--; }); updatePreps(g); }, 0);
+  g.turn++; g.month = nextMonth(g.month);
   if (!g.dis) {
     let type = g.forceNext; g.forceNext = null;
-    if (!type && g.calm >= 3 && Math.random() < 0.4) type = LAB.pick(DIS_KEYS);
-    if (type) { spawn(g, type); return; }
-    g.calm++; g.busy = false; return;
-  }
-  g.busy = true;
-  applyEffect(g, false);
+    if (!type && occurs(g.fc)) type = g.fc.type;
+    if (type) spawn(g, type); else g.busy = false;
+  } else { g.busy = true; applyEffect(g, false); }
+  // 事前対策：このターンの 判定に 使ってから 1 へらす（3 ＝ 次の 3 か月 守る）
+  Object.values(g.prep).forEach(p => { if (p.left > 0) p.left--; });
+  makeForecast(g); updatePreps(g); updateAlert(g);
 }
 function showBig(g, e, n, l, ms) {
   g.big.innerHTML = `<div class="be">${e}</div><div class="bn">${n}</div><div class="bl">${l}</div>`;
@@ -377,14 +418,16 @@ function showBig(g, e, n, l, ms) {
 function spawn(g, type) {
   if (g.dis) endDisaster(g);
   const d = DIS[type], blocked = g.prep[type].left > 0;
-  g.dis = { type, left: 2, blocked }; g.log[type] = (g.log[type] || 0) + 1;
-  g.busy = true; updateAlert(g);
+  g.dis = { type, left: 2, blocked, month: g.month };
+  g.busy = true;
   if (blocked) {
     g.blockedN++; LAB.sfx("ok");
-    showBig(g, "🛡", `${PREP[type].k}で ${d.k}を ふせいだ！`, "なにも " + R("起", "お") + "きなかった");
+    showBig(g, "🛡", `${PREP[type].k}で ${d.k}を ${R("防", "ふせ")}いだ！`, "なにも " + R("起", "お") + "きなかった");
   } else {
+    g.log[type] = (g.log[type] || 0) + 1; g.hist.push({ type, month: g.month });
     LAB.sfx("ng"); showBig(g, d.e, d.k, d.line);
   }
+  makeForecast(g); updateAlert(g);
   setTimeout(() => { if (G !== g || g.over) return; applyEffect(g, true); }, 1250);
 }
 function applyEffect(g, first) {
@@ -394,6 +437,7 @@ function applyEffect(g, first) {
   if (t === "typhoon") { shuffleCards(g); release(g, 750); }
   else if (t === "frost") { if (first) freezeCards(g); release(g, 400); }
   else if (t === "thunder") { if (first) g.root.classList.add("dark"); release(g, 450); }
+  else if (t === "cold") { setCold(g, true); release(g, 450); }
   else if (t === "drought") {
     wither(g);
     if (resolved(g) >= g.N) { g.over = true; LAB.stopTimer(); setTimeout(() => endGame(g, true), 1700); return; }
@@ -402,8 +446,8 @@ function applyEffect(g, first) {
 }
 function endDisaster(g) {
   g.cards.forEach(c => { if (c.frozen) { c.frozen = false; c.el.classList.remove("frz"); } });
-  g.root.classList.remove("dark");
-  g.dis = null; g.calm = 0; updateAlert(g);
+  g.root.classList.remove("dark"); setCold(g, false);
+  g.dis = null; updateAlert(g);
 }
 function freezeCards(g) {
   const el = g.cards.filter(c => !c.done && !c.dead && !c.up);
@@ -438,39 +482,46 @@ function shuffleCards(g) {
 }
 function usePrep(g, t) {
   if (G !== g || g.over || !g.started) return;
-  const p = g.prep[t]; if (p.used) return;
-  p.used = true; LAB.sfx("ok");
-  if (g.dis && g.dis.type === t && !g.dis.blocked) {   // 起きている 災害に 使う：すぐ 止める
-    p.left = 0; g.blockedN++; endDisaster(g);
-    showBig(g, PREP[t].e, `${PREP[t].k}で ${DIS[t].k}を ${R("止", "と")}めた！`, R("災害", "さいがい") + "が おさまった", 1000);
-  } else {                                              // 前もって 使う：5 ターン 守る
-    p.left = 5;
-    LAB.toast(`${PREP[t].e} ${PREP[t].k}！ 5 ターン ${DIS[t].k}から ${R("守", "まも")}る`, true, 1400);
+  const p = g.prep[t];
+  if (p.n <= 0) { LAB.toast(`${PREP[t].k}カードは もう ない`, false, 900); return; }
+  p.n--; LAB.sfx("ok");
+  if (g.dis && g.dis.type === t && !g.dis.blocked) {   // 起きている 災害に 使う（応急対策）：今月で おさまる
+    g.emergN++; g.dis.left = 1; g.dis.emerg = true; makeForecast(g);
+    showBig(g, PREP[t].e, `${R("応急対策", "おうきゅうたいさく")}：${R("今月", "こんげつ")}で おさまる`, `${PREP[t].k}で ${DIS[t].k}が おさまる（${R("今月", "こんげつ")}の ${R("効果", "こうか")}は ${R("残", "のこ")}る）`, 1400);
+  } else {                                              // 前もって 使う：3 か月 守る
+    p.left = 3;
+    LAB.toast(`${PREP[t].e} ${PREP[t].k}！ 3 か${R("月", "げつ")} ${DIS[t].k}から ${R("守", "まも")}る`, true, 1400);
   }
-  updatePreps(g);
+  updatePreps(g); updateAlert(g);
 }
 function updatePreps(g) {
   if (!g.prepRow) return;
   g.prepRow.querySelectorAll(".pc").forEach(bt => {
     const p = g.prep[bt.dataset.p];
-    bt.classList.toggle("on", p.left > 0); bt.classList.toggle("used", p.used && p.left <= 0);
-    bt.querySelector(".ps").innerHTML = p.left > 0 ? `あと ${p.left} ターン` : p.used ? R("使用", "しよう") + "ずみ" : "1 " + R("回", "かい") + "だけ";
+    bt.classList.toggle("on", p.left > 0); bt.classList.toggle("used", p.n <= 0 && p.left <= 0);
+    bt.querySelector(".ps").innerHTML = `${R("残", "のこ")}り ${p.n} ${R("枚", "まい")}`;
+    bt.querySelector(".pa").innerHTML = p.left > 0 ? `あと ${p.left} か${R("月", "げつ")}` : "&nbsp;";
   });
 }
 function updateAlert(g) {
   const a = g.alert; if (!a) return;
-  if (!g.dis) { a.className = ""; a.innerHTML = "&nbsp;"; return; }
-  a.className = "on t-" + g.dis.type;
-  a.innerHTML = `⚠ ${DIS[g.dis.type].k} あと ${g.dis.left} ターン${g.dis.blocked ? " 🛡" : ""}`;
+  const m = g.turn === 0 ? 3 : g.month, s = SEASONS[seasonOf(m)];
+  const d = g.dis;
+  const l1 = `${m}月 ${s[0]}${s[1]}` + (d ? `　${d.blocked ? "🛡" : "⚠"} ${DIS[d.type].k} ${d.blocked ? R("防", "ふせ") + "ぐ " : ""}あと ${d.left} か${R("月", "げつ")}` : "");
+  const fc = g.fc, fl = R("来月", "らいげつ") + "の" + R("予報", "よほう") + "：";
+  const l2 = g.turn === 0 ? fl + "…" : !fc ? fl + "おだやか" : fc.cont ? fl + `${DIS[fc.type].e} ${DIS[fc.type].k} が つづく` : fl + `${DIS[fc.type].e} ${DIS[fc.type].k} ${fc.p}%`;
+  a.className = `s-${seasonOf(m)}` + (d ? " t-" + d.type : "");
+  a.innerHTML = `<div>${l1}</div><div class="fc">${l2}</div>`;
 }
 function timeUp(g) {
   if (G !== g || g.over) return;
-  g.over = true; g.busy = true;
+  g.over = true; g.busy = true; if (g.root) setCold(g, false);
   LAB.toast(T("じかんぎれ！", R("時間切", "じかんぎ") + "れ！"), false, 1300);
   setTimeout(() => endGame(g, false), 1200);
 }
 function endGame(g, cleared) {
   if (G !== g) return;
+  setCold(g, false);
   const score = calc(cleared), r = score / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
   const msg = cleared ? ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "よく がんばったね！", "すごい！ " + R("記憶力", "きおくりょく") + " ばつぐん", R("品種", "ひんしゅ") + "はかせ！ かんぺき"][stars]
     : R("時間切", "じかんぎ") + "れ！ " + ["もう" + R("一度", "いちど") + " " + R("挑戦", "ちょうせん") + "しよう！", "ここまで よく がんばった！", "おしい！ あと すこし", "おしい！ あと すこし"][stars];
@@ -478,13 +529,13 @@ function endGame(g, cleared) {
   let detail = `${R("品種", "ひんしゅ")}を そろえた ${R("数", "かず")}：${g.matched} / ${g.N} ${R("組", "くみ")}　ミス：${g.miss} ${R("回", "かい")}`;
   if (g.peeked) detail += `<br>${R("置", "お")}き${R("場所", "ばしょ")}を ${R("見", "み")}た（${R("時間", "じかん")}ボーナス ${R("半分", "はんぶん")}）`;
   if (g.level === "super") {
-    const happened = DIS_KEYS.filter(t => g.log[t]).map(t => `${DIS[t].e}${DIS[t].k} ${g.log[t]} ${R("回", "かい")}`).join("　") || "なし";
+    const happened = g.hist.map(h => `${DIS[h.type].e}${DIS[h.type].k}（${h.month}月）`).join("　") || "なし";
     const dead = g.vs.filter(v => !g.done.includes(v.id) && g.cards.some(c => c.vid === v.id && c.dead)).map(nameK).join("、") || "なし";
-    detail += `<br>${R("起", "お")}きた${R("災害", "さいがい")}：${happened}<br>${R("防", "ふせ")}いだ${R("回数", "かいすう")}：${g.blockedN} ${R("回", "かい")}　${R("枯", "か")}れた${R("品種", "ひんしゅ")}：${dead}`;
+    detail += `<br>${R("起", "お")}きた${R("災害", "さいがい")}：${happened}<br>${R("前", "まえ")}もって ${R("防", "ふせ")}いだ：${g.blockedN} ${R("回", "かい")}　${R("応急対策", "おうきゅうたいさく")}：${g.emergN} ${R("回", "かい")}　${R("枯", "か")}れた${R("品種", "ひんしゅ")}：${dead}`;
   }
   if (list) detail += `<div class="hsl" style="margin:.4em auto 0">${list}</div>`;
   LAB.finish({ score, stars, message: msg, detail, tips: g.level === "super" ? TIPS_FIX.concat([TIP_SUPER]) : TIPS_FIX });
-  window.__HSlast = { score, matched: g.matched, miss: g.miss, blocked: g.blockedN, log: g.log, peeked: g.peeked };
+  window.__HSlast = { score, matched: g.matched, miss: g.miss, blocked: g.blockedN, emerg: g.emergN, hist: g.hist, log: g.log, peeked: g.peeked };
   G = null;
 }
 
@@ -496,7 +547,7 @@ LAB.init({
     "ちがうカードは もとに もどる。ミスが " + R("少", "すく") + "ないほど " + R("高得点", "こうとくてん"),
     "イージー・ノーマルは はじめに カードの " + R("置", "お") + "き" + R("場所", "ばしょ") + "を " + R("見", "み") + "られる（" + R("見", "み") + "ると " + R("時間", "じかん") + "ボーナスが " + R("半分", "はんぶん") + "）。" + R("制限時間", "せいげんじかん") + "に " + R("注意", "ちゅうい"),
     "イージー：" + R("同", "おな") + "じカード／ノーマル：" + R("品種名", "ひんしゅめい") + "と" + R("作物", "さくもつ") + "／ハード" + R("以上", "いじょう") + "：" + R("品種名", "ひんしゅめい") + "と" + R("特徴", "とくちょう"),
-    "スーパーハードは " + R("災害", "さいがい") + "が " + R("起", "お") + "きる！ " + R("事前対策", "じぜんたいさく") + "カードで " + R("守", "まも") + "ろう"
+    "スーパーハードは " + R("季節", "きせつ") + "ごとに " + R("災害", "さいがい") + "！ " + R("予報", "よほう") + "を " + R("見", "み") + "て " + R("対策", "たいさく") + "カードで " + R("守", "まも") + "ろう"
   ],
   tips: TIPS_FIX,
   onStart: start
