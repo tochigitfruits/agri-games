@@ -33,6 +33,10 @@ const LAB = (() => {
   const kanji = () => curLevel !== "easy";
   // 漢字にふりがな：LAB.r("品種", "ひんしゅ") → <ruby>品種<rt>ひんしゅ</rt></ruby>
   const ruby = (k, y) => `<ruby>${k}<rt>${y}</rt></ruby>`;
+  // 和梨（にっこり 等）の絵。🍐 は洋梨なので使わない。LAB.nashi() で <svg> の文字列（大きさは font-size で決まる 1em 角）
+  const NASHI_SVG = '<svg class="nashi-ic" viewBox="-46 -58 92 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.12em"><defs><radialGradient id="__ID__" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="42" fx="-14" fy="-16"><stop offset="0" stop-color="#f3cc6c"/><stop offset=".55" stop-color="#c58a26"/><stop offset="1" stop-color="#7a4c0c"/></radialGradient></defs><path d="M0 -34Q2 -44.8 7.2 -52" stroke="#4e2c0e" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="16.8" cy="-47.5" rx="12" ry="5.2" transform="rotate(-28.6 16.8 -47.5)" fill="#2e7d32" stroke="rgba(25,10,0,.85)" stroke-width="2"/><ellipse rx="40" ry="37.2" fill="url(#__ID__)" stroke="rgba(25,10,0,.85)" stroke-width="2.8"/><g fill="rgba(95,55,10,.6)"><circle cx="4.4" cy="0.0" r="1.2"/><circle cx="-5.6" cy="4.8" r="1.2"/><circle cx="0.8" cy="-9.1" r="1.2"/><circle cx="7.1" cy="8.6" r="1.2"/><circle cx="-13.0" cy="-2.1" r="1.2"/><circle cx="12.2" cy="-7.3" r="1.2"/><circle cx="-4.0" cy="14.2" r="1.2"/><circle cx="-7.9" cy="-14.0" r="1.2"/><circle cx="17.0" cy="5.7" r="1.2"/><circle cx="-17.6" cy="6.9" r="1.2"/><circle cx="8.3" cy="-17.0" r="1.2"/><circle cx="6.5" cy="18.6" r="1.2"/><circle cx="-19.1" cy="-10.0" r="1.2"/><circle cx="22.2" cy="-4.8" r="1.2"/><circle cx="-13.3" cy="18.2" r="1.2"/><circle cx="-3.5" cy="-22.5" r="1.2"/><circle cx="19.5" cy="14.8" r="1.2"/><circle cx="-25.9" cy="1.4" r="1.2"/><circle cx="18.6" cy="-17.8" r="1.2"/><circle cx="-0.8" cy="25.5" r="1.2"/><circle cx="-18.4" cy="-19.7" r="1.2"/><circle cx="28.6" cy="3.0" r="1.2"/><circle cx="-23.8" cy="16.1" r="1.2"/><circle cx="6.0" cy="-27.4" r="1.2"/><circle cx="15.9" cy="24.5" r="1.2"/><circle cx="-30.1" cy="-8.2" r="1.2"/><circle cx="28.7" cy="-13.1" r="1.2"/><circle cx="-11.8" cy="28.2" r="1.2"/><circle cx="-12.1" cy="-28.7" r="1.2"/><circle cx="30.3" cy="13.8" r="1.2"/></g><ellipse cx="-15.2" cy="-16.8" rx="8.8" ry="4.8" transform="rotate(-34.4 -15.2 -16.8)" fill="rgba(255,255,255,.35)"/></svg>';
+  let nashiN = 0;
+  const nashi = () => NASHI_SVG.replace(/__ID__/g, "labNashi" + (++nashiN));
 
   // ---- 音（かんたんな合成音） ----
   let actx = null;
@@ -167,5 +171,5 @@ const LAB = (() => {
            get expert() { return curLevel === "hard" || curLevel === "super"; },
            /* ノーマル以上＝ゲームの中身を漢字かなまじりで書く（イージーはひらがな中心） */
            get kanji() { return kanji(); },
-           r: ruby, get stage() { return stage; }, el: $ };
+           r: ruby, nashi, get stage() { return stage; }, el: $ };
 })();
