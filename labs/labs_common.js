@@ -146,7 +146,7 @@ const LAB = (() => {
   }
   // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
   function finish(r) {
-    stopTimer(); clearOverlays();
+    stopTimer(); clearOverlays(); if (timeEl) timeEl.style.display = "none";
     const score = Math.max(0, Math.round(r.score || 0)); setScore(score); saveBest(score);
     const stars = Math.max(0, Math.min(3, r.stars == null ? 0 : r.stars));
     const tips = (r.tips || shuffle(opt.tips || []).slice(0, 2));

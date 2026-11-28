@@ -18,7 +18,7 @@ button{font-family:inherit;color:inherit}
 @media (max-width:1150px){#labbar .ttl{font-size:calc(var(--u)*2.3)} #labbar .ttl small{display:none} #labbar .pill{font-size:calc(var(--u)*2.1)}}
 #labbar .pill{background:rgba(255,255,255,.2);border-radius:99px;padding:.25em .9em;font-weight:900;font-size:calc(var(--u)*2.4);white-space:nowrap}
 #labbar .back{background:#fff;color:var(--accent);border:0;border-radius:99px;font-weight:900;
-  font-size:calc(var(--u)*2.1);padding:.45em 1em;min-height:48px;cursor:pointer}
+  font-size:max(13px,calc(var(--u)*2.1));padding:.45em 1em;min-height:44px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
 /* ゲームの場所 */
 #stage{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
 /* ボタン・カード */
@@ -68,3 +68,8 @@ rt{font-size:.5em;font-weight:700;letter-spacing:0;opacity:.85}
 ruby{ruby-position:over}
 .overlay .how li,.overlay .tips p,.overlay .big,#labtoast{line-height:1.9}
 .lvbtn small{line-height:2.2;margin-top:.1em}
+
+/* スマホ縦：上のバーの文字が小さくなりすぎないように */
+#labbar .ttl{font-size:max(12px,calc(var(--u)*2.3))} #labbar .pill{font-size:max(12px,calc(var(--u)*2.1))}
+@media (max-width:1150px){#labbar .ttl{font-size:max(12px,calc(var(--u)*2.3))} #labbar .pill{font-size:max(12px,calc(var(--u)*2.1))}}
+@media (min-width:1151px){#labbar .ttl{font-size:calc(var(--u)*2.8)} #labbar .pill{font-size:calc(var(--u)*2.4)}}
