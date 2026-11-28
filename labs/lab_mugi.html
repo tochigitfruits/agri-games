@@ -227,10 +227,10 @@ const CROPD = [
 const SIMG = [["ばいせん", "かんそう", "むす", "せいばく", "ゆでる", "やく", "ひやす"], ["はっこう", "ねかせる", "じゅくせい"],
               ["せいふん", "こなに くだく", "せいまい", "もみすり"], ["こす", "おしつぶす", "のばす", "ちょうせい", "きる", "しぼる"]];
 const LV = {
-  easy:   { time: 60, cards: 3, decoy: 0, mini: 1, w: .30, spd: 2.4, front: false, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha", "malt"], onlyOk: true, hint: true, text: false, redo: false },
-  normal: { time: 75, cards: 5, decoy: 3, mini: 2, w: .20, spd: 1.8, front: true, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha", "malt"], onlyOk: false, hint: false, text: false, redo: false },
-  hard:   { time: 90, cards: 6, decoy: 4, mini: 9, w: .13, spd: 1.4, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "beer"], onlyOk: false, hint: false, text: false, redo: false },
-  super:  { time: 90, cards: 7, decoy: 5, mini: 9, w: .08, spd: .95, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "beer"], onlyOk: false, hint: false, text: true, redo: true }
+  easy:   { time: 60, cards: 3, decoy: 0, mini: 1, w: .30, spd: 2.4, front: false, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha"], hint: true, text: false, redo: false },
+  normal: { time: 75, cards: 5, decoy: 3, mini: 2, w: .20, spd: 1.8, front: true, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha", "malt"], hint: false, text: false, redo: false },
+  hard:   { time: 90, cards: 6, decoy: 4, mini: 9, w: .13, spd: 1.4, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "malt", "beer"], hint: false, text: false, redo: false },
+  super:  { time: 90, cards: 7, decoy: 5, mini: 9, w: .08, spd: .95, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "malt", "beer"], hint: false, text: true, redo: true }
 };
 
 /* ---------- 絵：工場の中の「かわっていく むぎ」 ---------- */
@@ -433,7 +433,7 @@ const alive = g => G === g && !g.dead;
 const rawScore = () => G.selPts + G.pts.reduce((a, p) => a + (p || 0), 0) + G.miniPts;
 const calcTotal = cleared => clamp(Math.round(rawScore() + (cleared ? 100 * clamp(G.left, 0, G.cfg.time) / G.cfg.time : 0)), 0, 1000);
 const updScore = () => LAB.setScore(rawScore());
-function killLoops() { cancelAnimationFrame(raf); raf = 0; if (G) { clearTimeout(G.hintT); } }
+function killLoops() { cancelAnimationFrame(raf); raf = 0; if (G) { clearTimeout(G.hintT); clearTimeout(G.autoT); } }
 
 function whyNot(prod, grain) {
   const g = GR[grain];
@@ -459,46 +459,105 @@ function start(level) {
     <div id="mg-mid"></div><div id="mg-cards"></div></div></div>`);
   LAB.stage.append(root);
   G = { level, cfg, root, grain: null, prod: null, seq: [], idx: 0, miss: [], pts: [], q: {}, selMiss: 0, selPts: 0, miniPts: 0, miniN: 0, minis: [], miniRes: [],
-        mini: null, busy: false, locked: false, dead: false, finished: false, penalty: 0, left: cfg.time, cards: [], cap: "", phase: "grain" };
+        mini: null, busy: false, locked: false, dead: false, finished: false, penalty: 0, left: cfg.time, cards: [], cap: "", phase: "prod", variety: null };
   window.__MG = G;
   onResize = () => { if (!alive(G)) return; if (G.phase === "play") { renderSlots(); layoutCards(); } else fitPick($1("#mg-pick .grid")); };
   window.addEventListener("resize", onResize);
   setScoreInit();
-  showGrainPick();
+  showProdPick();
   const g = G;
   LAB.timer(cfg.time, left => { if (!alive(g) || g.finished) return; g.left = left - g.penalty; if (g.penalty) LAB.setTime(g.left); if (g.left <= 0) timeUp(); }, () => { if (alive(g)) timeUp(); });
 }
 function setScoreInit() { LAB.setScore(0); }
 
-/* --- えらぶ画面 --- */
-function showGrainPick() {
-  G.phase = "grain";
-  const P = $1("#mg-pick"), gs = G.cfg.grains;
-  P.innerHTML = `<div class="ph">むぎを えらぼう<small>どの むぎで つくる？</small></div><div class="grid" style="--n:${gs.length};--pc:${gs.length === 4 ? 2 : gs.length}"></div>`;
+/* --- えらぶ画面：先に せいひん、あとで むぎ --- */
+const GNEED = { wheat: "こむぎ", pan: "パンよう こむぎ", men: "めんよう こむぎ", two: "二条大麦（ビール大麦）", six: "六条大麦" };
+const VAR = {
+  yume:  { n: "ゆめかおり", g: "pan", kind: "wheat" },
+  sato:  { n: "さとのそら", g: "men", kind: "wheat", awnless: true },
+  nsg:   { n: "ニューサチホゴールデン", g: "two", kind: "two" },
+  shun:  { n: "シュンライ", g: "six", kind: "six" },
+  tochi: { n: "とちぎの星", g: null, kind: "rice", t: "お米" }
+};
+const VAR_KEYS = ["yume", "sato", "nsg", "shun", "tochi"];
+const VAR_T = v => v.g ? GNEED[v.g] : v.t;
+function riceEar() {
+  let s = `<path d="M50 300 C50 220 52 150 62 96" stroke="#9cb35a" stroke-width="4.6" fill="none"/><path d="M50 262 C62 256 82 240 94 218 C78 238 64 246 50 252 Z" fill="#b5cc6a" stroke="#7d9440"/>`;
+  for (let i = 0; i < 16; i++) { const t = i / 15, x = 62 - t * 2 + (i % 2 ? 9 : -4) + Math.sin(i) * 3 + t * 22, y = 100 + t * 30 + i * 6; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.2" ry="8" fill="#e8dc8a" stroke="#a89a3a" stroke-width="1" transform="rotate(${(i % 2 ? 24 : -14) + t * 25} ${f1(x)} ${f1(y)})"/>`; }
+  s += `<path d="M62 96 C80 80 98 96 96 130" stroke="#9cb35a" stroke-width="3" fill="none"/>`;
+  return `<svg viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+}
+const earOf = d => d.kind === "rice" ? riceEar() : drawEar(d.kind, { awnless: d.awnless, seed: 11 });
+function correctGrain(p) {
+  const hi = G.level === "hard" || G.level === "super";
+  if (p === "udon") return hi ? "men" : "wheat";
+  if (p === "pan") return hi ? "pan" : "wheat";
+  if (p === "mugicha" || p === "oshi") return "six";
+  return "two";
+}
+function grainOptions() {
+  const c = correctGrain(G.prod);
+  if (G.level === "super") return VAR_KEYS.slice();
+  if (G.level === "hard") return ["pan", "men", "two", "six"];
+  if (G.level === "normal") return LAB.shuffle([c, LAB.pick(["wheat", "two", "six"].filter(x => x !== c))]);
+  return [c];
+}
+const EASY_LINE = { udon: "うどん には こむぎ", pan: "パン には こむぎ", mugicha: "むぎちゃ には 六条大麦", oshi: "むぎごはん には 六条大麦", malt: "ばくが には 二条大麦", beer: "ビール には 二条大麦" };
+function grainLabel() { return G.variety ? `${VAR[G.variety].n}（${VAR_T(VAR[G.variety])}）` : GR[G.grain].n; }
+function showProdPick() {
+  G.phase = "prod";
+  const P = $1("#mg-pick"), cfg = G.cfg, list = cfg.cands.slice();
+  const n = list.length, pc = n <= 3 ? n : (n === 4 ? 2 : 3);
+  P.innerHTML = `<div class="ph">つくる せいひんを えらぼう<small>どれを つくる？</small></div><div class="grid" style="--n:${n};--pc:${pc}"></div>`;
   const grid = $1(".grid", P);
-  gs.forEach(g => {
-    const d = GR[g], b = LAB.el(`<button class="pcard" data-grain="${g}"><div class="pic">${drawEar(d.kind, { awnless: d.awnless, seed: 11 })}</div><div class="nm">${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
-    b.addEventListener("click", () => { if (!alive(G) || G.phase !== "grain") return; LAB.sfx("tap"); G.grain = g; showProdPick(); });
+  list.forEach(p => {
+    const d = PR[p], b = LAB.el(`<button class="pcard${d.adult ? " ad" : ""}" data-prod="${p}"><div class="pic">${svgBox(sceneFor(d.fin, {}, null, p), "xMidYMid")}</div><div class="nm">${d.e} ${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
+    b.addEventListener("click", () => {
+      if (!alive(G) || G.phase !== "prod") return;
+      LAB.sfx("tap"); G.prod = p; showGrainPick();
+    });
     grid.append(b);
   });
   fitPick(grid);
 }
-function showProdPick() {
-  G.phase = "prod";
-  const P = $1("#mg-pick"), cfg = G.cfg;
-  let list = cfg.cands.slice(); if (cfg.onlyOk) list = list.filter(p => PR[p].ok(G.grain));
-  const n = list.length, pc = n <= 3 ? n : (n === 4 ? 2 : 3);
-  P.innerHTML = `<div class="ph">つくる せいひんを えらぼう<small>えらんだ むぎ：${GR[G.grain].n}</small></div><div class="grid" style="--n:${n};--pc:${pc}"></div>`;
+function showGrainPick() {
+  G.phase = "grain";
+  const P = $1("#mg-pick"), d = PR[G.prod], opts = grainOptions(), lv = G.level;
+  const nm = `${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}`;
+  const g0 = G;
+  if (lv === "easy") {
+    const gk = opts[0], gd = GR[gk];
+    P.innerHTML = `<div class="ph">この むぎで つくるよ！<small>つくるもの：${nm}</small></div><div class="grid" style="--n:1;--pc:1"></div>`;
+    const grid = $1(".grid", P);
+    const b = LAB.el(`<button class="pcard" data-grain="${gk}" style="max-width:min(100%,560px);width:100%;justify-self:center"><div class="pic">${drawEar(gd.kind, { awnless: gd.awnless, seed: 11 })}</div><div class="nm">${gd.n}</div><div class="sb" style="color:#2e7d32;font-size:clamp(14px,calc(var(--cw)*.085),30px)">${EASY_LINE[G.prod]}</div></button>`);
+    let went = false;
+    const go = () => { if (went || !alive(g0) || g0.phase !== "grain") return; went = true; clearTimeout(g0.autoT); LAB.sfx("ok"); g0.grain = gk; g0.variety = null; g0.selPts = 100; updScore(); startProcess(); };
+    b.addEventListener("click", go);
+    g0.autoT = setTimeout(go, 2000);
+    grid.append(b); fitPick(grid); return;
+  }
+  const n = opts.length, pc = n <= 3 ? n : (n === 4 ? 2 : 3);
+  P.innerHTML = `<div class="ph">つかう ${lv === "super" ? "品種" : "むぎ"}を えらぼう<small>つくるもの：${nm}</small></div><div class="grid" style="--n:${n};--pc:${pc}"></div>`;
   const grid = $1(".grid", P);
-  list.forEach(p => {
-    const d = PR[p], b = LAB.el(`<button class="pcard${d.adult ? " ad" : ""}" data-prod="${p}"><div class="pic">${svgBox(sceneFor(d.fin, {}, G.grain, p), "xMidYMid")}</div><div class="nm">${d.e} ${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
+  opts.forEach(k => {
+    const sup = lv === "super", gd = sup ? VAR[k] : GR[k];
+    const b = LAB.el(`<button class="pcard" data-grain="${k}"><div class="pic">${earOf(gd)}</div><div class="nm">${gd.n}</div><div class="sb">${sup ? "&nbsp;" : (gd.s || "&nbsp;")}</div></button>`);
     b.addEventListener("click", () => {
-      if (!alive(G) || G.phase !== "prod") return;
-      if (!d.ok(G.grain)) {
-        G.selMiss++; LAB.sfx("ng"); LAB.toast(whyNot(p, G.grain), false, 2400);
-        b.classList.add("tried"); return;
+      if (!alive(G) || G.phase !== "grain") return;
+      const gr = sup ? VAR[k].g : k;
+      if (!gr || !d.ok(gr)) {
+        G.selMiss++; LAB.sfx("ng"); b.classList.add("tried");
+        if (sup) { const v = VAR[k]; LAB.toast(`${v.n}は ${VAR_T(v)}の 品種。${d.n} には ${GNEED[correctGrain(G.prod)]}を つかうよ`, false, 3200); }
+        else LAB.toast(whyNot(G.prod, k), false, 2400);
+        return;
       }
-      LAB.sfx("ok"); G.prod = p; G.selPts = Math.max(0, 100 - 50 * G.selMiss); updScore(); startProcess();
+      LAB.sfx("ok"); G.phase = "grainok"; G.grain = gr; G.variety = sup ? k : null;
+      G.selPts = Math.max(0, 100 - 50 * G.selMiss); updScore();
+      if (sup) {
+        const v = VAR[k]; $1(".ph", P).innerHTML = `せいかい！<small style="font-size:.7em">${v.n}＝${VAR_T(v)}の 品種</small>`;
+        grid.querySelectorAll(".pcard").forEach(c => { if (c !== b) c.style.opacity = ".35"; });
+        const g = G; setTimeout(() => { if (alive(g) && g.phase === "grainok") startProcess(); }, 1700);
+      } else startProcess();
     });
     grid.append(b);
   });
@@ -707,7 +766,7 @@ function complete() {
   const g = G; g.finished = true; LAB.stopTimer(); cancelAnimationFrame(raf);
   const d = PR[g.prod];
   LAB.sfx("clear");
-  $1("#mg-mid").innerHTML = `<div class="done"><b>🎉 ${d.n}${d.adult ? "（おとなの のみもの）" : ""}が かんせい！</b><p>${d.tip[0]}</p><p>${d.tip[1]}</p></div>`;
+  $1("#mg-mid").innerHTML = `<div class="done"><b>🎉 ${d.n}${d.adult ? "（おとなの のみもの）" : ""}が かんせい！</b><p>${d.tip[0]}</p><p>${d.tip[1]}</p><p>つかった むぎ：${grainLabel()}</p></div>`;
   $1("#mg-cards").className = "hide";
   setPic(sceneFor(d.fin, g.q, g.grain, g.prod), true); actPop(d.e);
   setTimeout(() => { if (alive(g)) endGame(true); }, 2600);
@@ -724,7 +783,7 @@ function endGame(cleared) {
   const d = g.prod ? PR[g.prod] : null;
   let detail = "";
   if (d && cleared) detail += `<div class="fin" style="height:calc(var(--u)*13);aspect-ratio:240/150;margin:0 auto">${svgBox(sceneFor(d.fin, g.q, g.grain, g.prod)).replace("<svg ", '<svg style="width:100%;height:100%" ')}</div>`;
-  if (d) detail += `<div class="small">つくったもの：${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}${g.miniRes.length ? "<br>" + g.miniRes.map(r => `${r[0]}：${r[1]}`).join("　") : ""}</div>`;
+  if (d) detail += `<div class="small">つくったもの：${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}${g.grain ? "<br>つかった むぎ：" + grainLabel() : ""}${g.miniRes.length ? "<br>" + g.miniRes.map(r => `${r[0]}：${r[1]}`).join("　") : ""}</div>`;
   const msg = cleared ? ["もういちど ちょうせん！", "かんせい！ がんばったね", "じょうず！ いい せいひんだね", "めいじん！ かんぺきな こうじょう"][stars] : "じかんぎれ… ここまでの てんだよ";
   const tips = d ? d.tip.slice() : undefined;
   g.dead = true; window.__MG = g;
@@ -733,7 +792,7 @@ function endGame(cleared) {
 
 LAB.init({
   id: "mugi", title: "むぎの せいひん こうじょう", lab: "麦類研究室", icon: "🌾", color: "#f9a825",
-  how: ["むぎを えらぶ", "つくる せいひんを えらぶ", "つくる じゅんばんに こうていを えらぼう", "ゲージは みどりで とめよう"],
+  how: ["つくる ものを えらぶ", "つかう むぎを えらぶ", "こうていを じゅんばんに えらぶ", "バーは みどりで とめよう"],
   tips: ["とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめい", "パンは ふくらみやすい 強力粉、うどんは 中力粉が むいている", "むぎちゃは 六条大麦を いって つくる"],
   onStart: start
 });
