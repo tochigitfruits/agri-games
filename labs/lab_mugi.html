@@ -417,13 +417,13 @@ const svgBox = (inner, al) => `<svg viewBox="0 0 240 150" preserveAspectRatio="$
 /* ---------- ミニゲーム ---------- */
 const MINI = {
   boil:    { t: "ゆでる じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: v => boilScene(v) },
-  knead:   { t: "しおみずの りょうを みどりに あわせよう！", type: "slider", lo: "すくない", hi: "おおい", draw: v => kneadScene(v) },
+  knead:   { t: "しおみずの りょうを みどりで とめよう！", type: "gauge", lo: "すくない", hi: "おおい", draw: v => kneadScene(v) },
   ferment: { t: "はっこうの じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: v => fermScene(v) },
   bake:    { t: "やく じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: (v, q) => loafScene(v, "baked", q) },
   roast:   { t: "ばいせんの どあいを みどりで とめよう！", type: "gauge", lo: "あさい", hi: "ふかい", draw: v => roastScene(v) },
-  pearl:   { t: "けずりぐあいを みどりに あわせよう！", type: "slider", lo: "すこし", hi: "たくさん", draw: v => pearlScene(v) },
-  sprout:  { t: "めの ながさを みどりに あわせよう！", type: "slider", lo: "みじかい", hi: "ながい", draw: v => sproutScene(v) },
-  hopboil: { t: "ホップの りょうを みどりに あわせよう！", type: "slider", lo: "すくない", hi: "おおい", draw: v => hopScene(v) }
+  pearl:   { t: "けずりぐあいを みどりで とめよう！", type: "gauge", lo: "すこし", hi: "たくさん", draw: v => pearlScene(v) },
+  sprout:  { t: "めの ながさを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: v => sproutScene(v) },
+  hopboil: { t: "ホップの りょうを みどりで とめよう！", type: "gauge", lo: "すくない", hi: "おおい", draw: v => hopScene(v) }
 };
 const rel = (pos, c) => pos < c ? .5 * pos / c : .5 + .5 * (pos - c) / (1 - c);
 
@@ -677,6 +677,7 @@ function runMini(id) {
       m.render(); raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    gauge.addEventListener("pointerdown", e => { e.preventDefault(); if (m.running) stopMini(m); }); // バーを さわっても とまる
   } else {
     const setFrom = e => { const r = gauge.getBoundingClientRect(); m.pos = clamp((e.clientX - r.left) / r.width, 0, 1); m.render(); };
     let down = false;
