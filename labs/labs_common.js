@@ -95,7 +95,7 @@ const LAB = (() => {
     if (bar) bar.querySelector(".back").style.visibility = fromMenu ? "" : "hidden"; setScore(0); timeEl.style.display = "none";
     const b = best();
     const ov = $(`<div class="overlay">
-      <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
+      <div class="icon">${opt.icon || ""}</div>${opt.lab ? `<div class="lab">${opt.lab}</div>` : ""}<h1>${opt.title}</h1>
       <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
       <div class="levels"></div>
       ${b ? `<div class="small">これまでの <ruby>最高<rt>さいこう</rt></ruby>：<b>${b}</b> <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`);
@@ -148,7 +148,7 @@ const LAB = (() => {
     const tips = (r.tips || shuffle(opt.tips || []).slice(0, 2));
     sfx("clear");
     const ov = $(`<div class="overlay">
-      <div class="lab">${opt.lab}｜${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
+      <div class="lab">${opt.lab ? opt.lab + "｜" : ""}${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
       <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
       <div class="score pop">${score} <ruby>点<rt>てん</rt></ruby></div>
       <div class="big">${r.message || ""}</div>
