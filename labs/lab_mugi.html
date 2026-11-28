@@ -1,86 +1,96 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>むぎの みわけ めいじん</title><link rel="stylesheet" href="labs_common.css"><style>
+<title>むぎの せいひん こうじょう</title><link rel="stylesheet" href="labs_common.css"><style>
 /* 黄色い色なので、文字は こい茶色にして読みやすくする */
 #labbar{color:#3a2a08}
-#labbar .ttl{font-size:calc(var(--u)*2.3)}
 #labbar .pill{background:rgba(255,255,255,.6)}
 #labbar .back{color:#6b4700;border:2px solid #6b4700}
 .overlay .lab{color:#3a2a08}
 .overlay h1{color:#8a5a00}
 .btn.sub{color:#8a5a00;border-color:#c68400}
 .overlay .booth{color:#6b4700}
+#labtoast{white-space:normal;text-align:center;width:max-content;max-width:92%;font-size:clamp(14px,min(2.9vh,4.4vw),32px);line-height:1.25;top:9%}
 
-#mg{position:absolute;inset:0;display:flex;flex-direction:column}
-/* ---- 最初の「みわけかた」画面 ---- */
-.intro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.2);overflow:auto;background:linear-gradient(#fffbe0,#fdeeb0);
-  --ih:min(calc(var(--u)*32),31vh)}
-.intro h2{margin:0;font-size:calc(var(--u)*3.4);color:#8a5a00;text-align:center;line-height:1.25}
-.icards{display:flex;gap:calc(var(--u)*1.6);width:min(100%,calc(var(--u)*110));justify-content:center}
-.icard{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);background:#fff;
-  border:3px solid #e0b030;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*.8);text-align:center}
-.icard svg{height:var(--ih);width:calc(var(--ih)/3);display:block;overflow:visible}
-.icard .nm{font-weight:900;font-size:calc(var(--u)*2.5);line-height:1.2}
-.icard .nm small{display:block;font-size:.62em;font-weight:700;opacity:.8}
-.icard .rw{font-weight:900;font-size:calc(var(--u)*3.2);color:#c25e00;line-height:1.2}
-.icard .ds,.icard .to{text-wrap:balance}
-.icard .ds{font-weight:700;font-size:calc(var(--u)*2);line-height:1.35}
-.icard .to{font-weight:900;font-size:calc(var(--u)*2.1);background:#fff3c4;border-radius:1.2em;padding:.15em .8em;line-height:1.3}
-
-/* ---- あそぶ画面 ---- */
-.field{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 45%,#fffdf0 0%,#fdf0b8 60%,#f6dc86 100%)}
-.hud{position:absolute;left:calc(var(--u)*1.5);top:calc(var(--u)*1.2);display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;z-index:5}
-.hud span{background:#fff;border:3px solid #e0b030;border-radius:99px;padding:.1em .8em;font-weight:900;font-size:calc(var(--u)*2.2)}
-.guide{position:absolute;right:calc(var(--u)*1.5);top:calc(var(--u)*1.2);z-index:5;max-width:36%;text-align:right;font-weight:900;
-  font-size:calc(var(--u)*2);color:#8a5a00;line-height:1.4}
-.earwrap{position:relative;flex:0 0 auto;height:var(--eh,300px);width:calc(var(--eh,300px)/3);touch-action:none;cursor:grab;z-index:10;
-  transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--rot,0deg)) scale(var(--sc,1));transform-origin:50% 50%}
-.earwrap.zoom{width:calc(var(--eh,300px)*.78);aspect-ratio:80/54;height:auto}
-.earwrap.node{width:calc(var(--eh,300px)*.8);aspect-ratio:200/160;height:auto}
-.earwrap.zoom .earin,.earwrap.node .earin{background:#fffdf4;border:calc(var(--u)*.5) solid #c68400;border-radius:calc(var(--u)*1.6);overflow:hidden;box-sizing:border-box}
-.earwrap.zoom .earin svg{border-radius:calc(var(--u)*1.1)}
-.earwrap.settle{transition:transform .25s ease-out}
-.earwrap.fly{transition:transform .38s ease-in,opacity .38s;opacity:0;pointer-events:none}
-.earwrap.drag{cursor:grabbing;filter:drop-shadow(0 .6em .5em rgba(0,0,0,.28))}
-.earin{width:100%;height:100%;animation:earIn .45s cubic-bezier(.2,.9,.3,1.15)}
-.earin.shake{animation:labshake .3s 2}
-.earin svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
-@keyframes earIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
-.baskets{flex:0 0 auto;display:flex;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.3) calc(var(--u)*1.6) calc(var(--u)*1.6);
-  background:#d3a65c;border-top:calc(var(--u)*.6) solid #a1722a}
-.bk{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.6);
-  background:#fff6d6;border:4px solid #7a5416;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.9) calc(var(--u)*.8);
-  cursor:pointer;min-height:calc(var(--u)*11);font-family:inherit;color:#3a2a08;transition:transform .1s,box-shadow .1s,background .1s;
-  box-shadow:0 .3em 0 #7a5416}
-.bk .top{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.8)}
-.bk .em{font-size:calc(var(--u)*4.6);line-height:1}
-.bk .nm{font-weight:900;font-size:calc(var(--u)*2.1);line-height:1.2;text-wrap:balance}
-.bk .hint{display:flex;align-items:center;gap:calc(var(--u)*1);font-weight:900;font-size:calc(var(--u)*2.8);color:#b25e00;line-height:1.1}
-.mini{height:calc(var(--u)*10);width:calc(var(--u)*10*.4237);display:block;overflow:visible;flex:0 0 auto}
-.bk.hot{transform:scale(1.05);background:#fff;box-shadow:0 0 0 .4em rgba(245,124,0,.55),0 .3em 0 #7a5416}
-.bk.glow{animation:bkglow .45s ease-in-out infinite alternate}
-@keyframes bkglow{from{background:#fff6d6;box-shadow:0 0 0 .2em rgba(67,160,71,.5),0 .3em 0 #7a5416}
-  to{background:#d7f5d0;box-shadow:0 0 0 .7em rgba(67,160,71,.85),0 .3em 0 #7a5416}}
-.fb{position:absolute;z-index:20;right:calc(var(--u)*2);top:50%;transform:translateY(-50%);width:min(38%,calc(var(--u)*42));
-  display:flex;flex-direction:column;gap:calc(var(--u)*1);align-items:stretch;background:#fff;border-color:#e57373;text-align:left}
-.fb .fbt{font-weight:900;font-size:calc(var(--u)*2.5);line-height:1.5}
-.fb .fbt b{color:#c25e00}
-.fb .fbu{font-weight:700;font-size:calc(var(--u)*2.2);line-height:1.5;color:#5d4037}
-@media (max-aspect-ratio:1/1){.bk .top{flex-direction:column;gap:calc(var(--u)*.2)}.bk .nm{text-align:center}}
+#mg{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;touch-action:none;background:linear-gradient(#fffde7,#fdf0c2)}
+/* ---- えらぶ画面 ---- */
+#mg-pick{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#mg-pick .ph{flex:0 0 auto;text-align:center;font-weight:900;color:#6b4700;font-size:clamp(17px,min(4vh,6vw),38px);line-height:1.2}
+#mg-pick .ph small{display:block;font-size:.55em;color:#8d6e63}
+#mg-pick .grid{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+@media (orientation:portrait){#mg-pick .grid{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}
+.pcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;min-width:0;
+  background:#fff;border:4px solid #e0a73a;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.18);padding:6px;cursor:pointer;touch-action:manipulation;font-weight:900;color:#4e342e}
+.pcard:active{transform:translateY(3px)}
+.pcard .pic{flex:1 1 0;min-height:0;width:100%}
+.pcard .pic svg{width:100%;height:100%;display:block}
+.pcard .nm{font-size:clamp(14px,calc(var(--cw)*.12),32px);line-height:1.15;text-align:center}
+.pcard .sb{font-size:clamp(11px,calc(var(--cw)*.085),20px);line-height:1.15;color:#8d6e63;text-align:center;min-height:1.15em}
+.pcard.tried{opacity:.35;pointer-events:none}
+.pcard.ad .sb{color:#c62828}
+/* ---- 工場 ---- */
+#mg-play{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,42fr) minmax(0,22fr) minmax(0,36fr);gap:6px}
+@media (orientation:portrait){#mg-play{grid-template-rows:minmax(0,31fr) minmax(0,25fr) minmax(0,44fr)}}
+#mg-line{position:relative;display:flex;flex-direction:column;gap:4px;min-height:0;background:#fffaf0;border:3px solid #cdb27a;border-radius:14px;padding:4px 6px;overflow:hidden}
+#mg-slots{flex:0 0 auto;display:flex;justify-content:center;gap:3px}
+.sl{width:var(--sw);height:var(--sw);border-radius:8px;border:2px dashed #b9a06a;background:#f3e6c4;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--sw)*.5);font-weight:900;color:#b0a27a;line-height:1;transition:background .2s}
+.sl.on{border-style:solid;border-color:#2e9e44;background:#d8f0cf;color:#000}
+.sl.cur{border-color:#f57c00;background:#ffe9bf}
+.sl.bad{border-color:#d32f2f;background:#ffd3cf}
+#mg-pic{position:relative;flex:1;min-height:0;border-radius:10px;background:#fff6dc}
+#mg-pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11%;border-radius:0 0 10px 10px;
+  background:repeating-linear-gradient(90deg,#6c7075 0 20px,#595d62 20px 24px);box-shadow:inset 0 3px 0 #8b9096}
+#mg-pic.mv::after{animation:belt .5s linear}
+@keyframes belt{from{background-position:0 0}to{background-position:48px 0}}
+#mg-pic svg{position:absolute;left:0;top:0;width:100%;height:89%;display:block;overflow:visible}
+#mg-act{position:absolute;left:50%;top:30%;font-size:clamp(28px,7vh,60px);pointer-events:none;opacity:0;transform:translate(-50%,0)}
+#mg-act.go{animation:actup .9s ease-out}
+@keyframes actup{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}30%{opacity:1;transform:translate(-50%,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+#mg-mid{min-height:0;background:#fff;border:3px solid #e0c98a;border-radius:14px;padding:4px 8px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.pr{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;font-weight:900;color:#4e342e;min-width:0}
+.pr .chip{background:#fff3c4;border:2px solid #e0a73a;border-radius:99px;padding:.05em .8em;font-size:clamp(12px,min(2.4vh,3.6vw),24px)}
+.pr .cap{color:#2e7d32;font-size:clamp(12px,min(2.6vh,3.7vw),26px);line-height:1.25}
+.pr .ask{font-size:clamp(14px,min(3.2vh,4.6vw),32px);line-height:1.2}
+.done{display:flex;flex-direction:column;gap:2px;font-weight:900;color:#4e342e;line-height:1.3}
+.done b{color:#e65100;font-size:clamp(16px,min(4vh,6vw),38px)}
+.done p{margin:0;font-size:clamp(11px,min(2.3vh,3.4vw),22px);color:#5d4037}
+.mini{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.6vh,6px);min-height:0}
+.mini .mt{font-weight:900;color:#4e342e;font-size:clamp(13px,min(2.9vh,4.3vw),28px);line-height:1.2}
+.mini .mres{font-weight:900;font-size:clamp(20px,min(5vh,7vw),44px);line-height:1.1}
+.mres.ok{color:#2e7d32}.mres.lo{color:#1565c0}.mres.hi{color:#c62828}
+.gauge{position:relative;width:min(92%,680px);height:clamp(28px,5.4vh,50px);border-radius:99px;background:linear-gradient(90deg,#cfd8dc,#eceff1,#cfd8dc);border:3px solid #78909c;touch-action:none;flex:0 0 auto}
+.gauge .zone{position:absolute;top:0;bottom:0;background:#43a047;border-left:3px solid #1b5e20;border-right:3px solid #1b5e20}
+.gauge .needle{position:absolute;top:-7px;bottom:-7px;width:8px;margin-left:-4px;background:#d32f2f;border-radius:4px;box-shadow:0 0 0 2px #fff}
+.gauge .thumb{position:absolute;top:50%;width:clamp(30px,6.4vh,54px);height:clamp(30px,6.4vh,54px);margin:calc(clamp(30px,6.4vh,54px)/-2) 0 0 calc(clamp(30px,6.4vh,54px)/-2);border-radius:50%;background:#fb8c00;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mlab{display:flex;justify-content:space-between;width:min(92%,680px);font-size:clamp(10px,1.8vh,16px);font-weight:700;color:#8d6e63;line-height:1}
+.mbtn{background:#e65100;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:clamp(16px,min(3.4vh,5vw),32px);padding:.25em 1.6em;min-height:clamp(40px,6.4vh,60px);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:manipulation}
+.mbtn:active{transform:translateY(3px)}
+#mg-cards{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}
+.sc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;min-width:0;overflow:hidden;
+  background:#fff;border:4px solid #e0a73a;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:900;color:#4e342e;padding:2px;cursor:pointer;touch-action:none;transition:transform .12s}
+.sc .e{line-height:1;font-size:clamp(22px,min(calc(var(--cw)*.42),calc(var(--ch)*.36)),84px)}
+.sc .l{text-align:center;line-height:1.15;font-size:clamp(12px,min(calc(var(--cw)*.15),calc(var(--ch)*.12)),28px)}
+.sc .d{text-align:center;line-height:1.1;color:#8d6e63;font-weight:700;font-size:clamp(9px,min(calc(var(--cw)*.09),calc(var(--ch)*.07)),15px)}
+.sc.txt .l{font-size:clamp(14px,min(calc(var(--cw)*.2),calc(var(--ch)*.18)),34px)}
+@media (orientation:portrait){.sc .d{display:none}}
+.sc.hint{animation:glow .7s infinite alternate}
+@keyframes glow{from{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 0 rgba(255,193,7,.0);background:#fff}to{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 14px 6px rgba(255,193,7,.85);background:#fff8dc}}
+.sc.drag{z-index:90;transition:none;box-shadow:0 12px 14px rgba(0,0,0,.35);opacity:.96}
+.sc.off{opacity:.38;pointer-events:none}
+#mg-cards.hide{visibility:hidden}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
+/* ============ むぎの せいひん こうじょう ============ */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $1 = (s, r) => (r || document).querySelector(s);
+const f1 = n => Math.round(n * 10) / 10;
 
-/* ================= 穂の絵（SVG） =================
-   drawEar(kind, {seed, awnless, stem})  kind = "two" 二条大麦 / "six" 六条大麦 / "wheat" 小麦
-   viewBox は 100 x 300（stem:false のときは 100 x 236）。乱数は seed で固定なので ちらつかない。 */
+/* ---------- 穂の絵（SVG）：二条・六条・小麦 ---------- */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const f1=n=>Math.round(n*10)/10;
-function drawEar(kind,o){
+function earPack(kind,o){
   o=o||{}; const R=mulberry(o.seed||7); const stem=o.stem!==false; const H=stem?300:236;
   const AW="#a87410", KS="#8f5f0c";
   let a="",k="";
@@ -91,13 +101,11 @@ function drawEar(kind,o){
     `<ellipse cx="${f1(cx-rx*.35)}" cy="${f1(cy-ry*.25)}" rx="${f1(rx*.22)}" ry="${f1(ry*.45)}" fill="#fbe08a" opacity=".8"/></g>`;
   let bodyBottom=222;
   if(kind==="two"){
-    /* 二条大麦：左右に1列ずつ＝2列。ほそい。ながい のぎ。まん中に すきま */
     const n=9,y0=212,st=14.5; bodyBottom=y0+11;
     for(let i=0;i<n;i++){
       const y=y0-i*st+(R()-.5)*.8;
       for(const s of [-1,1]){
-        const cx=50+s*9.6;
-        const fan=(n-1-i)*2.5, ex=50+s*(11+fan+R()*3), ey=5+R()*9;
+        const cx=50+s*9.6, fan=(n-1-i)*2.5, ex=50+s*(11+fan+R()*3), ey=5+R()*9;
         a+=awn(cx+s*1.2,y-9.5,ex,ey,cx+s*(1+fan*.35),(y+ey)/2+8);
         k+=kern(cx,y,6.2,10.6,s*6,"#f2bf3a");
       }
@@ -105,7 +113,6 @@ function drawEar(kind,o){
     k+=kern(50,y0-n*st+10,4.6,9,0,"#f2bf3a");
     a+=awn(50,y0-n*st+1,50+R()*4,8,50,60);
   } else if(kind==="six"){
-    /* 六条大麦：6列。ぎっしり ふとい。ながい のぎが ふさふさ */
     const n=10,y0=214,st=12; bodyBottom=y0+10;
     const edge=[[21,-1,-20],[79,1,20]], side=[[30,-1,-10],[70,1,10]];
     let ke="",ks="",kc="";
@@ -120,19 +127,15 @@ function drawEar(kind,o){
       const sg=i%2?1:-1;
       a+=awn(50+sg*2,y-15,50+sg*(3+fan*.5)+(R()-.5)*3,3+R()*8,50+sg*(2+fan*.2),(y+6)/2);
     }
-    k=ke+ks+kc;
-    k+=kern(50,y0-n*st-2,9,9,0,"#f6cb4a");
+    k=ke+ks+kc; k+=kern(50,y0-n*st-2,9,9,0,"#f6cb4a");
   } else {
-    /* 小麦：丸くふっくらした つぶが たがいちがいに かさなる。のぎは みじかい（または ない） */
     const n=11,y0=208,st=12.2; bodyBottom=y0+12;
     const awnless=!!o.awnless;
     k+=`<path d="M50 ${y0+8} L50 ${y0-n*st+6}" stroke="#b98a24" stroke-width="3" fill="none"/>`;
     for(let i=n-1;i>=0;i--){
       const s=i%2?1:-1, y=y0-i*st, cx=50+s*14;
       k+=`<ellipse cx="${cx}" cy="${f1(y)}" rx="17" ry="11.6" fill="#eab444" stroke="${KS}" stroke-width="1"/>`;
-      for(const dx of [-8.4,0,8.4]){
-        k+=`<circle cx="${f1(cx+dx)}" cy="${f1(y+(dx===0?-1.2:1))}" r="5.9" fill="#f8dc8c" stroke="#b58420" stroke-width=".9"/>`;
-      }
+      for(const dx of [-8.4,0,8.4]) k+=`<circle cx="${f1(cx+dx)}" cy="${f1(y+(dx===0?-1.2:1))}" r="5.9" fill="#f8dc8c" stroke="#b58420" stroke-width=".9"/>`;
       if(!awnless) a+=awn(cx+s*10,y-10,cx+s*15+R()*2,y-23,cx+s*13,y-16,2);
     }
     const ty=y0-n*st+1;
@@ -144,248 +147,594 @@ function drawEar(kind,o){
   let st="";
   if(stem){
     st=`<path d="M50 ${bodyBottom-6} L50 300" stroke="#c99a2e" stroke-width="4.6" fill="none"/>`+
-       `<path d="M50 268 C60 264 78 252 90 232 C76 250 62 256 50 260 Z" fill="#dcc574" stroke="#a58a2a" stroke-width="1"/>`+
-       `<ellipse cx="50" cy="262" rx="3.6" ry="2.2" fill="#a9801f"/>`;
+       `<path d="M50 268 C60 264 78 252 90 232 C76 250 62 256 50 260 Z" fill="#dcc574" stroke="#a58a2a" stroke-width="1"/>`;
   }
-  return `<svg class="ear" viewBox="0 0 100 ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
-    st+`<g fill="none" stroke="${AW}" stroke-linecap="round">${a}</g>${k}</svg>`;
+  return { H, inner: st+`<g fill="none" stroke="${AW}" stroke-linecap="round">${a}</g>${k}` };
 }
+function drawEar(kind,o){ const p=earPack(kind,o); return `<svg viewBox="0 0 100 ${p.H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${p.inner}</svg>`; }
 
-/* 穂の中ほど 1/3 だけを切り取った拡大図（super） */
-function drawZoom(kind,o){
-  const cy={two:156,six:160,wheat:148}[kind];
-  return drawEar(kind,o).replace('class="ear" viewBox="0 0 100 300"','class="ear" preserveAspectRatio="xMidYMid slice" viewBox="10 '+(cy-27)+' 80 54"');
-}
-/* 穂の 1 節の模式図（super）。文字なし。実る小穂は黄金色、実らない小穂は小さく白っぽい */
-function drawNode(kind){
-  const GOLD="#f2bf3a",KS="#8f5f0c",WH="#f6f1e2",WS="#c9c0a4";
-  const kn=(cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#f8dc8c" stroke="#b58420" stroke-width="1.4"/>`;
-  let b="";
-  const stem=(x,y)=>`<path d="M100 132 Q${(100+x)/2} ${(132+y)/2+8} ${x} ${y}" stroke="#a9801f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  const fert=(x,rx,ry)=>stem(x,100-ry*0)+`<ellipse cx="${x}" cy="${100-ry}" rx="${rx}" ry="${ry}" fill="${GOLD}" stroke="${KS}" stroke-width="2"/>`+kn(x,100-ry,rx*.5,ry*.55,0);
-  const bare=(x)=>stem(x,98)+`<ellipse cx="${x}" cy="84" rx="9" ry="15" fill="${WH}" stroke="${WS}" stroke-width="1.6"/>`;
-  if(kind==="two") b=bare(46)+bare(154)+fert(100,22,40);
-  else if(kind==="six") b=fert(44,19,38)+fert(156,19,38)+fert(100,22,40);
-  else{
-    b=stem(100,100)+`<ellipse cx="100" cy="56" rx="30" ry="52" fill="${GOLD}" stroke="${KS}" stroke-width="2"/>`
-      +kn(88,30,9,11,-20)+kn(112,38,9,11,20)+kn(88,60,9,11,-20)+kn(112,68,9,11,20)+kn(100,88,9,11,0);
+/* ---------- データ ---------- */
+const GR = {
+  wheat: { n: "こむぎ", s: "", kind: "wheat" },
+  pan:   { n: "パンようこむぎ", s: "きょうりきこに なる", kind: "wheat" },
+  men:   { n: "めんようこむぎ", s: "ちゅうりきこに なる", kind: "wheat", awnless: true },
+  two:   { n: "二条大麦", s: "つぶが 2 れつ", kind: "two" },
+  six:   { n: "六条大麦", s: "つぶが 6 れつ", kind: "six" }
+};
+const PR = {
+  udon:   { n: "うどん", s: "", e: "🍜", ok: g => g === "wheat" || g === "men", fin: "boil", minis: ["boil", "knead"],
+            tip: ["うどんは 中力粉が むいているよ", "こむぎを こなに して、こねて ゆでると うどんに なるよ"] },
+  pan:    { n: "パン", s: "", e: "🍞", ok: g => g === "wheat" || g === "pan", fin: "bake", minis: ["bake", "ferment"],
+            tip: ["パンは ふくらみやすい 強力粉が むいているよ", "こねて はっこうさせて、やくと パンに なるよ"] },
+  mugicha:{ n: "むぎちゃ", s: "", e: "🍵", ok: g => g === "six", fin: "pack", minis: ["roast"],
+            tip: ["むぎちゃは 六条大麦を いって つくるよ", "いりかたで いろが かわるよ"] },
+  oshi:   { n: "むぎごはん", s: "（おしむぎ）", e: "🍚", ok: g => g === "six", fin: "dry2", minis: ["pearl"],
+            tip: ["むぎごはん（おしむぎ）は 六条大麦の 外がわの かわを けずって つくるよ", "けずって、むして、おしつぶして、かんそうさせるよ"] },
+  malt:   { n: "ばくが", s: "（モルト）", e: "🌱", ok: g => g === "two", fin: "kiln", minis: ["sprout"],
+            tip: ["ばくが（モルト）は 二条大麦に めを ださせて かんそうさせたものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] },
+  beer:   { n: "ビール", s: "おとなの のみもの", e: "🍺", ok: g => g === "two", fin: "age", minis: ["sprout", "hopboil"], adult: true,
+            tip: ["ビールは 二条大麦の ばくがから つくる おとなの のみものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] }
+};
+const BACK = {
+  udon: ["mill", "knead", "rest", "roll", "cut", "boil"],
+  pan: ["mill", "knead", "ferment", "shape", "bake"],
+  mugicha: ["roast", "pack"],
+  oshi: ["pearl", "steam", "press", "dry2"],
+  malt: ["soak", "sprout", "kiln"],
+  beer: ["soak", "sprout", "kiln", "crush", "mash", "strain", "hopboil", "cool", "ferment2", "age"]
+};
+const ST = {
+  harvest: { n: "しゅうかく", d: "コンバイン", e: "🚜", cap: "コンバインで かりとったよ" },
+  dry:     { n: "かんそう", d: "みずを へらす", e: "☀️", cap: "かんそうきで すいぶんを へらしたよ" },
+  sort:    { n: "ちょうせい", d: "ふるいで ごみを とる", e: "🧹", cap: "ふるいで ごみや 小さい つぶを とりのぞいたよ" },
+  mill:    { n: "せいふん", d: "こなに する", e: "⚙️", cap: "こなに したよ" },
+  knead:   { n: "こねる", d: "", e: "🙌", cap: "こねたよ" },
+  rest:    { n: "ねかせる", d: "", e: "💤", cap: "ねかせたよ" },
+  roll:    { n: "のばす", d: "", e: "🫓", cap: "のばしたよ" },
+  cut:     { n: "きる", d: "", e: "🔪", cap: "きったよ" },
+  boil:    { n: "ゆでる", d: "", e: "🍲", cap: "ゆでたよ" },
+  ferment: { n: "はっこう", d: "ふくらませる", e: "🫧", cap: "はっこうで ふくらませたよ" },
+  shape:   { n: "かたちを つくる", d: "", e: "🤲", cap: "かたちを つくったよ" },
+  bake:    { n: "やく", d: "", e: "🔥", cap: "やいたよ" },
+  roast:   { n: "ばいせん", d: "いる", e: "🥘", cap: "いったよ" },
+  pack:    { n: "ふくろに つめる", d: "", e: "🛍️", cap: "ふくろに つめたよ" },
+  pearl:   { n: "せいばく", d: "かわを けずる", e: "✨", cap: "外がわの かわを けずったよ" },
+  steam:   { n: "むす", d: "", e: "♨️", cap: "むしたよ" },
+  press:   { n: "おしつぶす", d: "", e: "⬇️", cap: "おしつぶしたよ" },
+  dry2:    { n: "かんそう", d: "", e: "🌬️", cap: "かんそうさせたよ" },
+  soak:    { n: "みずに つける", d: "", e: "💧", cap: "みずに つけたよ" },
+  sprout:  { n: "めを ださせる", d: "", e: "🌱", cap: "めを ださせたよ" },
+  kiln:    { n: "かんそう", d: "", e: "🌞", cap: "かんそうさせて ばくがに したよ" },
+  crush:   { n: "こなに くだく", d: "", e: "🔨", cap: "こなに くだいたよ" },
+  mash:    { n: "おゆと まぜる", d: "でんぷんを 糖に かえる", e: "🥣", cap: "おゆと まぜて でんぷんを 糖に かえたよ" },
+  strain:  { n: "こす", d: "", e: "🧪", cap: "こしたよ" },
+  hopboil: { n: "ホップを いれて にる", d: "", e: "🌿", cap: "ホップを いれて にたよ" },
+  cool:    { n: "ひやす", d: "", e: "🧊", cap: "ひやしたよ" },
+  ferment2:{ n: "はっこう", d: "こうぼ", e: "🫧", cap: "こうぼで はっこうさせたよ" },
+  age:     { n: "じゅくせい", d: "", e: "⏳", cap: "じゅくせいさせたよ" }
+};
+const KNEAD_CAP = { udon: "こむぎこと しおみずを こねたよ", pan: "こむぎこ・みず・イースト・しおを こねたよ" };
+/* 米・ほかの作物の工程（まどわし） */
+const CROPD = [
+  { id: "x_seimai", n: "せいまい", d: "米を けずる", e: "🍚", why: "せいまいは 米を けずる こうていだよ", rice: true },
+  { id: "x_momi", n: "もみすり", d: "", e: "🌰", why: "もみすりは 米の こうていだよ", rice: true },
+  { id: "x_taue", n: "たうえ", d: "", e: "👩‍🌾", why: "たうえは 米の こうていだよ", rice: true },
+  { id: "x_shibo", n: "しぼる", d: "ジュースに する", e: "🍊", why: "しぼるは ジュースに する こうていだよ", rice: true },
+  { id: "x_shibu", n: "しぶぬき", d: "", e: "🍑", why: "しぶぬきは むぎの こうていでは ないよ" },
+  { id: "x_kun", n: "くんせい", d: "", e: "💨", why: "くんせいは むぎの こうていでは ないよ" },
+  { id: "x_koori", n: "こおらせる", d: "", e: "❄️", why: "こおらせるは むぎの こうていでは ないよ" }
+];
+const SIMG = [["ばいせん", "かんそう", "むす", "せいばく", "ゆでる", "やく", "ひやす"], ["はっこう", "ねかせる", "じゅくせい"],
+              ["せいふん", "こなに くだく", "せいまい", "もみすり"], ["こす", "おしつぶす", "のばす", "ちょうせい", "きる", "しぼる"]];
+const LV = {
+  easy:   { time: 60, cards: 3, decoy: 0, mini: 1, w: .30, spd: 2.4, front: false, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha", "malt"], onlyOk: true, hint: true, text: false, redo: false },
+  normal: { time: 75, cards: 5, decoy: 3, mini: 2, w: .20, spd: 1.8, front: true, grains: ["wheat", "two", "six"], cands: ["udon", "pan", "mugicha", "malt"], onlyOk: false, hint: false, text: false, redo: false },
+  hard:   { time: 90, cards: 6, decoy: 4, mini: 9, w: .13, spd: 1.4, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "beer"], onlyOk: false, hint: false, text: false, redo: false },
+  super:  { time: 90, cards: 7, decoy: 5, mini: 9, w: .08, spd: .95, front: true, grains: ["pan", "men", "two", "six"], cands: ["udon", "pan", "mugicha", "oshi", "beer"], onlyOk: false, hint: false, text: true, redo: true }
+};
+
+/* ---------- 絵：工場の中の「かわっていく むぎ」 ---------- */
+const GY = 146;     // ゆかの高さ（viewBox 240 x 150）
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, "0")).join(""); };
+const shade = c => mix(c, "#000000", .3);
+const ramp = (st, v) => { v = clamp(v, 0, 1); for (let i = 1; i < st.length; i++) if (v <= st[i][0]) return mix(st[i - 1][1], st[i][1], (v - st[i - 1][0]) / (st[i][0] - st[i - 1][0] || 1)); return st[st.length - 1][1]; };
+const GC = "#e2b24c";
+function pile(o) {
+  o = Object.assign({ cx: 120, base: GY, col: GC, rows: 6, w: 13, sx: 9, dy: 9.4, rx: 7.6, ry: 4.6, sp: 0, sc: 1, flake: false, husk: 0 }, o);
+  const body = o.husk ? mix(o.col, "#7a4a1d", o.husk * .75) : o.col; let s = "", k = 0;
+  for (let r = 0; r < o.rows; r++) {
+    const n = o.w - 2 * r; if (n < 1) break;
+    for (let i = 0; i < n; i++) {
+      k++;
+      const x = o.cx + (i - (n - 1) / 2) * o.sx + Math.sin(k * 2.31) * 1.4, y = o.base - 6 - r * o.dy + Math.cos(k * 1.73) * 1.1, rot = ((k * 47) % 64) - 32;
+      const rx = o.rx * o.sc, ry = o.ry * o.sc;
+      if (o.flake) { s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx * 1.35)}" ry="${f1(ry * .6)}" transform="rotate(${f1(rot / 2.5)} ${f1(x)} ${f1(y)})" fill="${body}" stroke="${shade(body)}" stroke-width=".7"/>`; continue; }
+      s += `<g transform="rotate(${rot} ${f1(x)} ${f1(y)})">`;
+      if (o.sp > 0) s += `<path d="M${f1(x + rx - 1)} ${f1(y)} q${f1(o.sp * .5)} ${f1(-o.sp * .35)} ${f1(o.sp)} ${f1(-o.sp * .1)}" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${body}" stroke="${shade(body)}" stroke-width=".8"/><path d="M${f1(x - rx * .65)} ${f1(y)}H${f1(x + rx * .65)}" stroke="${shade(body)}" stroke-width=".7" opacity=".7"/></g>`;
+    }
   }
-  return `<svg class="ear" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
-    +`<rect x="8" y="132" width="184" height="12" rx="6" fill="#c99a2e" stroke="#8f6a14" stroke-width="2"/>`
-    +b+`<circle cx="100" cy="134" r="9" fill="#a9801f" stroke="#7a5416" stroke-width="2"/></svg>`;
+  return s;
 }
-
-/* ================= データ ================= */
-const KINDS={
-  two:  {name:"二条大麦",yomi:"にじょうおおむぎ",hint:"2れつ",emoji:"🍺",basket:"ビール",
-         rw:"つぶが 2れつ",ds:"ほそくて、ながい はり（のぎ）が ある",to:"🍺 ビール",
-         why:"つぶが 2れつ！ ほそくて、のぎが ながいよ。",use:"ビールの ざいりょうに なるよ。",
-         bx:"ビール",why2:"粒が 2 列。細身で、芒（のぎ）が長い。",use2:"用途：ビール。",node:"1 つの節に小穂が 3 つ、まん中の 1 つだけが実る ＝ 二条大麦。"},
-  six:  {name:"六条大麦",yomi:"ろくじょうおおむぎ",hint:"6れつ",emoji:"🍵",basket:"むぎちゃ・むぎごはん",
-         rw:"つぶが 6れつ",ds:"ぎっしり ふとい。のぎも ながい",to:"🍵 むぎちゃ・むぎごはん",
-         why:"つぶが 6れつ！ ぎっしり ふといよ。",use:"むぎちゃや むぎごはんに なるよ。",
-         bx:"麦茶・麦ごはん",why2:"粒が 6 列。太くて密で、芒も長い。",use2:"用途：麦茶・麦ごはん。",node:"1 つの節に小穂が 3 つ、3 つとも実る ＝ 六条大麦。"},
-  wheat:{name:"小麦",yomi:"こむぎ",hint:"まるい つぶ",emoji:"🍞",basket:"パン・うどん",
-         rw:"つぶが まるい",ds:"ふっくら まるい つぶ。のぎは みじかい（ない ことも）",to:"🍞 パン・うどん",
-         why:"つぶが まるくて、のぎが みじかいよ（ない ことも あるよ）。",use:"こなに して、パンや うどんに なるよ。",
-         bx:"パン・うどん",why2:"粒が丸く、互い違いに重なる。芒は短い（無い場合もある）。",use2:"用途：粉にしてパン・うどん。",node:"1 つの節に小穂が 1 つ、その中に粒が数個 ＝ 小麦。"}
-};
-const ORDER=["two","six","wheat"];
-/* レベルごとの設定。点は 1000 点満点（正解の加点 base＋れんぞく step×連続数（最大 cap）の合計。1000 で頭打ち） */
-const CFG={
-  easy:  {time:40,base:40,step:4,cap:24,pen:0, tilt:0, awnless:0,  intro:true, hint:"mini"},
-  normal:{time:40,base:34,step:3,cap:21,pen:10,tilt:1, awnless:.25,intro:true, hint:"text"},
-  hard:  {time:35,base:42,step:4,cap:28,pen:15,tilt:2, awnless:.4, intro:false,hint:""},
-  super: {time:35,base:46,step:4,cap:28,pen:20,tilt:2, awnless:.4, intro:false,hint:""}
-};
-
-/* ================= ゲーム本体 ================= */
-let gen=0,tms=[],S=null,timerObj=null;
-const later=(fn,ms)=>{const g=gen;const id=setTimeout(()=>{if(g===gen)fn();},ms);tms.push(id);return id;};
-const clearAll=()=>{tms.forEach(clearTimeout);tms=[];};
-const qs=(s)=>LAB.stage.querySelector(s);
-
-function addScore(d){S.score=Math.max(0,Math.min(1000,S.score+d));LAB.setScore(S.score);}
-
-function showIntro(){
-  const box=document.createElement("div"); box.className="intro";
-  box.innerHTML=`<h2>むぎの ほは、<span style="color:#c25e00">つぶの ならびかた</span>で みわけよう！</h2>
-    <div class="icards">${ORDER.map((k,i)=>{const K=KINDS[k];return `<div class="icard">${drawEar(k,{seed:11+i*5})}
-      <div class="nm">${K.name}<small>（${K.yomi}）</small></div><div class="rw">${K.rw}</div>
-      <div class="ds">${K.ds}</div><div class="to">${K.to}</div></div>`;}).join("")}</div>
-    <button class="btn orange" id="go">わかった！</button>`;
-  LAB.stage.append(box);
-  box.querySelector("#go").addEventListener("click",()=>{LAB.sfx("start");box.remove();startPlay();});
+function mound(col, o) {
+  o = o || {}; const cx = 120, b = GY, h = o.h || 56;
+  let s = `<path d="M${cx - 72} ${b} C${cx - 55} ${b - 6} ${cx - 30} ${b - h} ${cx} ${b - h} C${cx + 30} ${b - h} ${cx + 55} ${b - 6} ${cx + 72} ${b} Z" fill="${col}" stroke="${shade(col)}" stroke-width="1.5"/>`;
+  s += `<ellipse cx="${cx - 20}" cy="${b - h * .6}" rx="22" ry="8" fill="#fff" opacity=".45" transform="rotate(-20 ${cx - 20} ${b - h * .6})"/>`;
+  for (let i = 0; i < 28; i++) { const x = cx + Math.sin(i * 3.1) * 52 * (1 - (i % 5) * .1), y = b - 6 - Math.abs(Math.cos(i * 1.9)) * h * .55 * (1 - Math.abs(x - cx) / 80); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${1 + (i % 3) * .5}" fill="${shade(col)}" opacity=".35"/>`; }
+  if (o.husk) for (let i = 0; i < 14; i++) s += `<ellipse cx="${f1(cx + Math.sin(i * 2.7) * 50)}" cy="${f1(b - 8 - Math.abs(Math.cos(i * 2.1)) * 30)}" rx="4" ry="1.6" fill="#a9803a" transform="rotate(${(i * 37) % 90 - 45} ${f1(cx + Math.sin(i * 2.7) * 50)} ${f1(b - 8 - Math.abs(Math.cos(i * 2.1)) * 30)})"/>`;
+  return s;
 }
+function steamLines(cx, y, col) { return [-22, 0, 22].map((d, i) => `<path d="M${cx + d} ${y} q-8 -10 0 -20 t0 -20" fill="none" stroke="${col || "#fff"}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`).join(""); }
+function sunS() { return `<g stroke="#f9a825" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${f1(205 + Math.cos(a * Math.PI / 180) * 14)}" y1="${f1(24 + Math.sin(a * Math.PI / 180) * 14)}" x2="${f1(205 + Math.cos(a * Math.PI / 180) * 21)}" y2="${f1(24 + Math.sin(a * Math.PI / 180) * 21)}"/>`).join("")}</g><circle cx="205" cy="24" r="10" fill="#ffd54f" stroke="#f9a825" stroke-width="2"/>`; }
+function straw() { let s = ""; for (let i = 0; i < 9; i++) { const x = 40 + i * 20 + (i % 2) * 6; s += `<path d="M${x} ${GY - 2} l${(i % 3 - 1) * 12} -9" stroke="#c9a24a" stroke-width="2.4" stroke-linecap="round"/>`; } return s; }
+function earsScene(g) {
+  const d = GR[g]; let s = "";
+  [[22, 10, -8, 1], [92, 2, 0, 2], [162, 10, 8, 3]].forEach(([x, y, r, sd]) => {
+    const p = earPack(d.kind, { seed: sd * 5 + 3, awnless: d.awnless });
+    s += `<g transform="translate(${x} ${y}) rotate(${r} 25 70) scale(.5)">${p.inner}</g>`;
+  });
+  return s;
+}
+function doughBlob(rx, ry, col, cy) { return `<ellipse cx="120" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${col}" stroke="#bfa56a" stroke-width="2"/><ellipse cx="${f1(120 - rx * .35)}" cy="${f1(cy - ry * .4)}" rx="${f1(rx * .3)}" ry="${f1(ry * .22)}" fill="#fff" opacity=".5"/>`; }
+function kneadScene(v) {
+  const dry = clamp((.4 - v) / .4, 0, 1), wet = clamp((v - .6) / .4, 0, 1); let s = "";
+  let col = mix("#f1e3bd", "#e6d5a0", dry); if (wet) col = mix("#f4e6bf", "#fff7d8", wet);
+  if (wet) s += `<ellipse cx="120" cy="${GY - 5}" rx="${f1(70 + 34 * wet)}" ry="${f1(6 + 4 * wet)}" fill="#fff3cf" stroke="#e8d9a3"/>`;
+  const rx = 52 + 24 * wet, ry = 32 - 12 * wet - 8 * dry, cy = GY - ry - 5;
+  s += doughBlob(rx, ry, col, cy);
+  if (dry) for (let i = 0; i < 6 + dry * 16; i++) { const a = i * 2.4, x = 120 + Math.cos(a) * (rx + 4 + (i % 4) * 5), y = GY - 8 - Math.abs(Math.sin(a * 1.3)) * ry * 1.1; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${2 + (i % 3)}" fill="#eadbb0" stroke="#bfa56a" stroke-width=".8"/>`; }
+  if (wet) { for (let i = 0; i < 4; i++) s += `<path d="M${f1(120 - rx * .6 + i * rx * .4)} ${f1(cy + ry * .7)} q2 ${6 + 4 * wet} 0 ${10 + 6 * wet}" stroke="#fff3cf" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+  return s;
+}
+function restScene() { return doughBlob(48, 36, "#f6e9c6", GY - 41) + `<text x="168" y="52" font-size="22" font-weight="900" fill="#7e57c2">z z z</text>`; }
+function sheetScene(cut) {
+  let s = "";
+  if (!cut) s += `<rect x="46" y="${GY - 20}" width="148" height="15" rx="6" fill="#f4e6bf" stroke="#bfa56a" stroke-width="2"/><rect x="36" y="${GY - 48}" width="168" height="13" rx="6" fill="#c58a4a" stroke="#8d5a2b" stroke-width="2"/><rect x="26" y="${GY - 54}" width="14" height="25" rx="5" fill="#a9733a"/><rect x="200" y="${GY - 54}" width="14" height="25" rx="5" fill="#a9733a"/>`;
+  else for (let i = 0; i < 12; i++) s += `<rect x="${f1(46 + i * 12.2)}" y="${GY - 22 - (i % 2) * 2}" width="9.5" height="18" rx="3" fill="#f6e9c6" stroke="#bfa56a" stroke-width="1.5" transform="rotate(${(i % 3 - 1) * 2} ${f1(51 + i * 12.2)} ${GY - 12})"/>`;
+  return s;
+}
+function bowlBody(rimY) { return `<path d="M58 ${rimY} H182 C182 ${GY - 14} 156 ${GY} 120 ${GY} C84 ${GY} 58 ${GY - 14} 58 ${rimY}Z" fill="#fff" stroke="#8d6e63" stroke-width="3"/><path d="M62 ${rimY + 16} H178" stroke="#e53935" stroke-width="5"/>`; }
+function boilScene(v) {
+  const rim = GY - 40, wid = v < .4 ? 2.2 : v < .6 ? 3.6 : 3.6 + (v - .6) / .4 * 3.4;
+  const col = v < .4 ? "#e6e2cf" : v < .6 ? "#fbf1cf" : mix("#f3ead0", "#d4cfba", (v - .6) / .4);
+  let s = bowlBody(rim) + `<ellipse cx="120" cy="${rim}" rx="62" ry="9" fill="#d9a85a" stroke="#8d6e63" stroke-width="2"/>`;
+  const lift = v < .4 ? 10 : 22 + (v > .6 ? 8 * (v - .6) / .4 : 0);
+  for (let i = 0; i < 8; i++) { const x1 = 76 + i * 12, x2 = x1 + (i % 2 ? 22 : -20); s += `<path d="M${x1} ${rim} C${x1} ${rim - lift * 2.2} ${x2} ${rim - lift * 2.2} ${x2} ${rim}" fill="none" stroke="${col}" stroke-width="${f1(wid)}" stroke-linecap="round"/>`; }
+  for (let i = 0; i < 5; i++) s += `<circle cx="${96 + i * 12}" cy="${rim - 4 - (i % 2) * 8}" r="2.6" fill="#4caf50"/>`;
+  if (v > .75) s += `<path d="M70 ${rim - 6} q10 -6 20 0" stroke="#d4cfba" stroke-width="5" fill="none"/>`;
+  return s;
+}
+const fermSize = v => v <= .5 ? .55 + .45 * (v / .5) : 1 - .4 * ((v - .5) / .5);
+function fermScene(v) {
+  const sz = fermSize(v), col = v > .62 ? "#e8d6a6" : "#f6e9c6", flat = v > .62 ? .75 : 1;
+  const rimY = GY - 46, ry = (10 + 50 * sz) * flat, rx = 58 * (.78 + .22 * sz);
+  let s = `<ellipse cx="120" cy="${f1(rimY - ry * .55)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${col}" stroke="#bfa56a" stroke-width="2"/>`;
+  s += `<ellipse cx="${f1(120 - rx * .4)}" cy="${f1(rimY - ry * .85)}" rx="${f1(rx * .25)}" ry="${f1(ry * .15)}" fill="#fff" opacity=".5"/>`;
+  if (v > .62) for (let i = 0; i < 3; i++) s += `<path d="M${f1(90 + i * 22)} ${f1(rimY - ry * .9)} q6 8 -2 16" stroke="#bfa56a" stroke-width="2" fill="none"/>`;
+  s += `<path d="M44 ${rimY} H196 C196 ${GY - 14} 168 ${GY} 120 ${GY} C72 ${GY} 44 ${GY - 14} 44 ${rimY}Z" fill="#cfd8dc" stroke="#78909c" stroke-width="3"/>`;
+  s += `<path d="M48 ${rimY + 10} H192" stroke="#90a4ae" stroke-width="3"/>`;
+  return s;
+}
+const BAKE = [[0, "#f2e1b5"], [.25, "#e8c27a"], [.5, "#d79a3a"], [.78, "#6e3a14"], [1, "#150d07"]];
+function loafScene(v, mode, q) {
+  const fq = q && q.ferment != null ? q.ferment : .5, f = fermSize(fq), flat = fq > .62 ? .78 : 1;
+  const w = 150 * (.6 + .4 * f), h = 70 * f * flat + 8, cx = 120, b = GY;
+  const col = mode === "shape" ? "#f3e2b8" : ramp(BAKE, v), edge = mode === "shape" ? "#c9b27a" : shade(col);
+  let s = `<path d="M${f1(cx - w / 2)} ${b} C${f1(cx - w / 2 - 6)} ${f1(b - h * .75)} ${f1(cx - w * .3)} ${f1(b - h * 1.25)} ${cx} ${f1(b - h * 1.25)} C${f1(cx + w * .3)} ${f1(b - h * 1.25)} ${f1(cx + w / 2 + 6)} ${f1(b - h * .75)} ${f1(cx + w / 2)} ${b} Z" fill="${col}" stroke="${edge}" stroke-width="2.5"/>`;
+  s += `<ellipse cx="${f1(cx - w * .2)}" cy="${f1(b - h * .85)}" rx="${f1(w * .16)}" ry="${f1(h * .14)}" fill="#fff" opacity="${mode === "shape" ? .5 : .28}" transform="rotate(-15 ${f1(cx - w * .2)} ${f1(b - h * .85)})"/>`;
+  if (mode !== "shape") for (let i = 0; i < 3; i++) s += `<path d="M${f1(cx - w * .24 + i * w * .24)} ${f1(b - h * 1.05)} q${f1(w * .05)} ${f1(h * .25)} ${f1(-w * .02)} ${f1(h * .42)}" stroke="${mix(col, "#fff", .45)}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return s;
+}
+const ROAST = [[0, "#ead492"], [.5, "#a8691f"], [.78, "#4a2a10"], [1, "#120a05"]];
+const TEA = [[0, "#f3e3a0"], [.5, "#b9731f"], [.78, "#5a3210"], [1, "#1c0f06"]];
+function roastScene(v) { return pile({ col: ramp(ROAST, v) }) + (v > .85 ? steamLines(120, GY - 70, "#555") : ""); }
+function packScene(v) {
+  let s = `<path d="M62 ${GY} V${GY - 98} H138 V${GY}Z" fill="#fffdf5" stroke="#8d6e63" stroke-width="3"/><path d="M62 ${GY - 98} H138 V${GY - 90} H62Z" fill="#d7ccc8" stroke="#8d6e63" stroke-width="2"/>`;
+  for (let i = 0; i < 9; i++) s += `<path d="M${64 + i * 8.4} ${GY - 98} v-7 l4 7" fill="#d7ccc8" stroke="#8d6e63" stroke-width="1.5"/>`;
+  s += `<rect x="68" y="${GY - 80}" width="64" height="26" rx="6" fill="#f9a825"/><text x="100" y="${GY - 61}" text-anchor="middle" font-size="15" font-weight="900" fill="#4e342e">むぎちゃ</text>`;
+  s += `<g transform="translate(0 -4)">${pile({ cx: 100, base: GY - 6, col: ramp(ROAST, v), rows: 3, w: 5, sx: 11, dy: 8.5, rx: 6.4, ry: 3.8 })}</g>`;
+  s += `<path d="M156 ${GY - 44} H214 C214 ${GY - 14} 200 ${GY - 4} 185 ${GY - 4} C170 ${GY - 4} 156 ${GY - 14} 156 ${GY - 44}Z" fill="#fff" stroke="#8d6e63" stroke-width="3"/><ellipse cx="185" cy="${GY - 44}" rx="29" ry="6" fill="${ramp(TEA, v)}" stroke="#8d6e63" stroke-width="2"/><path d="M214 ${GY - 38} q14 2 0 18" fill="none" stroke="#8d6e63" stroke-width="3"/>`;
+  return s;
+}
+function pearlScene(v) {
+  const husk = v < .5 ? 1 - 2 * v : 0, sc = v > .5 ? 1 - (v - .5) * 1.1 : 1, col = mix("#d8b25a", "#f4e7c3", clamp(v * 1.6, 0, 1));
+  let s = pile({ col, husk, sc, cx: 105, w: 11, rows: 5 });
+  for (let i = 0; i < Math.round(v * 26); i++) s += `<circle cx="${f1(196 + Math.sin(i * 2.3) * 14 * (1 - i / 40))}" cy="${f1(GY - 4 - (i % 7) * 3)}" r="2.2" fill="#a9803a"/>`;
+  return s;
+}
+function steamScene() { return pile({ col: "#f6e9c8", sc: 1.05, rows: 5, w: 11 }) + steamLines(120, GY - 60); }
+function pressScene() { return pile({ col: "#f6ecd2", flake: true, rows: 7, w: 13, dy: 8, sx: 10 }); }
+function oshiBowl() { return bowlBody(GY - 36) + `<ellipse cx="120" cy="${GY - 36}" rx="62" ry="8" fill="#f1e6c8" stroke="#8d6e63" stroke-width="2"/>` + pile({ col: "#f6ecd2", flake: true, cx: 120, base: GY - 36, rows: 4, w: 9, dy: 8, sx: 10 }); }
+function soakScene() {
+  return pile({ rows: 4, w: 9, base: GY - 6, col: "#d9b24c" }) + `<rect x="40" y="${GY - 54}" width="160" height="54" rx="16" fill="#8fd0f4" opacity=".7" stroke="#3b9ad9" stroke-width="3"/><path d="M56 ${GY - 40} q10 -6 20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`;
+}
+function sproutScene(v) { return pile({ sp: v * 18 + .5, rows: 5, w: 11 }); }
+function maltScene() { return pile({ col: "#e9c46a", sp: 3, rows: 5, w: 11 }) + sunS(); }
+function crushScene() { return mound("#cdb27c", { husk: true }); }
+function pot(o) {
+  o = Object.assign({ liq: "#d8b45a", lvl: .7, foam: 0, steam: 0, bub: 0, hops: 0, ice: 0, funnel: 0 }, o); const b = GY, top = b - 96;
+  let s = `<rect x="58" y="${top}" width="124" height="${b - top}" rx="12" fill="#e3e8ec" stroke="#78909c" stroke-width="3"/>`;
+  const ly = b - 6 - (b - top - 12) * o.lvl;
+  s += `<rect x="64" y="${f1(ly)}" width="112" height="${f1(b - 6 - ly)}" rx="8" fill="${o.liq}"/>`;
+  for (let i = 0; i < o.bub; i++) s += `<circle cx="${f1(76 + (i * 37) % 90)}" cy="${f1(ly + 8 + (i * 23) % Math.max(10, b - ly - 20))}" r="${2 + i % 3}" fill="#fff" opacity=".6" stroke="#fff"/>`;
+  for (let i = 0; i < o.hops; i++) s += `<g transform="translate(${f1(74 + (i * 29) % 86)} ${f1(ly + 12 + (i * 17) % Math.max(10, b - ly - 30))})"><ellipse rx="5.5" ry="7.5" fill="#6aa84f" stroke="#3f6b2a" stroke-width="1.2"/><path d="M-3 -2 q3 3 6 0 M-3 3 q3 3 6 0" stroke="#3f6b2a" stroke-width="1" fill="none"/></g>`;
+  for (let i = 0; i < o.ice; i++) s += `<rect x="${f1(72 + i * 26)}" y="${f1(ly - 4 + (i % 2) * 5)}" width="18" height="18" rx="3" fill="#e1f5fe" stroke="#4fc3f7" stroke-width="2" opacity=".92" transform="rotate(${i * 13 - 20} ${f1(81 + i * 26)} ${f1(ly + 5)})"/>`;
+  if (o.foam) s += `<ellipse cx="120" cy="${f1(ly + 1)}" rx="56" ry="6" fill="#fffdf2"/>` + [0, 1, 2, 3, 4].map(i => `<circle cx="${80 + i * 20}" cy="${f1(ly - 2)}" r="${5 + i % 2 * 2}" fill="#fffdf2"/>`).join("");
+  if (o.funnel) s += `<path d="M78 ${top - 18} H162 L132 ${top + 8} H108Z" fill="#b0bec5" stroke="#607d8b" stroke-width="2.5"/><path d="M120 ${top + 8} v12" stroke="${o.liq}" stroke-width="4"/>`;
+  if (o.steam) s += steamLines(120, top - 2);
+  return s;
+}
+const HOPL = [[0, "#ecc860"], [.5, "#d09a2a"], [1, "#6b5a1a"]];
+function hopScene(v) { return pot({ liq: ramp(HOPL, v), hops: Math.round(v * 12), bub: 6, steam: 1, lvl: .62 }); }
+function glassScene(v) {
+  const col = ramp([[0, "#f6d46b"], [.5, "#e0a02a"], [1, "#a9701a"]], v);
+  let s = `<path d="M168 ${GY - 74} q30 0 30 24 q0 24 -30 24" fill="none" stroke="#90a4ae" stroke-width="7"/>`;
+  s += `<path d="M84 ${GY - 98} H170 V${GY - 6} Q170 ${GY} 164 ${GY} H90 Q84 ${GY} 84 ${GY - 6}Z" fill="${col}" stroke="#78909c" stroke-width="3.5"/>`;
+  s += `<rect x="94" y="${GY - 84}" width="8" height="70" rx="4" fill="#fff" opacity=".35"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle cx="${f1(104 + (i * 29) % 56)}" cy="${f1(GY - 20 - (i * 41) % 60)}" r="${1.6 + i % 3 * .6}" fill="#fff" opacity=".7"/>`;
+  s += `<path d="M80 ${GY - 98} q0 -18 16 -16 q10 -12 24 -4 q14 -10 26 2 q16 -2 16 18 Z" fill="#fffdf2" stroke="#e6dcc0" stroke-width="2"/>`;
+  return s;
+}
+/* 工程が おわった ときの絵 */
+function sceneFor(id, q, grain, prod) {
+  const v = k => q && q[k] != null ? q[k] : .5;
+  switch (id) {
+    case "start": return earsScene(grain);
+    case "harvest": return straw() + pile({ col: "#d9ab45", rows: 5, w: 11 });
+    case "dry": return pile({ col: "#ecc965", rows: 5, w: 11 }) + sunS();
+    case "sort": return pile({ col: "#f0cd6a", rows: 5, w: 11, cx: 105 }) + `<ellipse cx="190" cy="${GY - 14}" rx="26" ry="6" fill="none" stroke="#78909c" stroke-width="3"/><path d="M168 ${GY - 14} l-4 -6 M212 ${GY - 14} l4 -6" stroke="#78909c" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<circle cx="${178 + i * 9}" cy="${GY - 6 - (i % 2) * 3}" r="2.4" fill="#a9803a"/>`).join("");
+    case "mill": return mound("#fbf7ec");
+    case "knead": return kneadScene(v("knead"));
+    case "rest": return restScene();
+    case "roll": return sheetScene(false);
+    case "cut": return sheetScene(true);
+    case "boil": return boilScene(v("boil"));
+    case "ferment": return fermScene(v("ferment"));
+    case "shape": return loafScene(0, "shape", q);
+    case "bake": return loafScene(v("bake"), "baked", q);
+    case "roast": return roastScene(v("roast"));
+    case "pack": return packScene(v("roast"));
+    case "pearl": return pearlScene(v("pearl"));
+    case "steam": return steamScene();
+    case "press": return pressScene();
+    case "dry2": return oshiBowl();
+    case "soak": return soakScene();
+    case "sprout": return sproutScene(v("sprout"));
+    case "kiln": return maltScene();
+    case "crush": return crushScene();
+    case "mash": return pot({ liq: "#cfa968", lvl: .6, steam: 1, bub: 5 });
+    case "strain": return pot({ liq: "#e2b84a", lvl: .62, funnel: 1 });
+    case "hopboil": return hopScene(v("hopboil"));
+    case "cool": return pot({ liq: ramp(HOPL, v("hopboil")), lvl: .62, ice: 3 });
+    case "ferment2": return pot({ liq: ramp(HOPL, v("hopboil")), lvl: .66, bub: 14, foam: 1 });
+    case "age": return glassScene(v("hopboil"));
+  }
+  return "";
+}
+const svgBox = (inner, al) => `<svg viewBox="0 0 240 150" preserveAspectRatio="${al || "xMidYMax"} meet" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 
-function startPlay(){
-  const lv=S.level, C=CFG[lv], X=LAB.expert;
-  const root=document.createElement("div"); root.id="mg";
-  root.innerHTML=`<div class="field"><div class="hud"><span id="hCount">${X?"仕分け 0 個":"しわけた 0こ"}</span><span id="hStreak">${X?"連続 0":"れんぞく 0"}</span></div>
-      <div class="guide">${X?"穂をかごへドラッグ<br>（かごのタップも可）":"ほを ドラッグして、かごへ！<br>（かごを タッチでも OK）"}</div></div>
-    <div class="baskets">${ORDER.map(k=>{const K=KINDS[k];
-      return `<button class="bk" data-k="${k}" type="button"><div class="top"><span class="em">${K.emoji}</span><span class="nm">${X?K.bx:K.basket}</span></div>`+
-        (C.hint?`<div class="hint">${C.hint==="mini"?drawEar(k,{seed:3,stem:false}).replace('class="ear"','class="mini"'):""}<span>${K.hint}</span></div>`:"")+`</button>`;}).join("")}</div>`;
+/* ---------- ミニゲーム ---------- */
+const MINI = {
+  boil:    { t: "ゆでる じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: v => boilScene(v) },
+  knead:   { t: "しおみずの りょうを みどりに あわせよう！", type: "slider", lo: "すくない", hi: "おおい", draw: v => kneadScene(v) },
+  ferment: { t: "はっこうの じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: v => fermScene(v) },
+  bake:    { t: "やく じかんを みどりで とめよう！", type: "gauge", lo: "みじかい", hi: "ながい", draw: (v, q) => loafScene(v, "baked", q) },
+  roast:   { t: "ばいせんの どあいを みどりで とめよう！", type: "gauge", lo: "あさい", hi: "ふかい", draw: v => roastScene(v) },
+  pearl:   { t: "けずりぐあいを みどりに あわせよう！", type: "slider", lo: "すこし", hi: "たくさん", draw: v => pearlScene(v) },
+  sprout:  { t: "めの ながさを みどりに あわせよう！", type: "slider", lo: "みじかい", hi: "ながい", draw: v => sproutScene(v) },
+  hopboil: { t: "ホップの りょうを みどりに あわせよう！", type: "slider", lo: "すくない", hi: "おおい", draw: v => hopScene(v) }
+};
+const rel = (pos, c) => pos < c ? .5 * pos / c : .5 + .5 * (pos - c) / (1 - c);
+
+/* ---------- ゲーム ---------- */
+let G = null, raf = 0, onResize = null;
+const alive = g => G === g && !g.dead;
+const rawScore = () => G.selPts + G.pts.reduce((a, p) => a + (p || 0), 0) + G.miniPts;
+const calcTotal = cleared => clamp(Math.round(rawScore() + (cleared ? 100 * clamp(G.left, 0, G.cfg.time) / G.cfg.time : 0)), 0, 1000);
+const updScore = () => LAB.setScore(rawScore());
+function killLoops() { cancelAnimationFrame(raf); raf = 0; if (G) { clearTimeout(G.hintT); } }
+
+function whyNot(prod, grain) {
+  const g = GR[grain];
+  switch (prod) {
+    case "udon": return g.kind === "wheat" ? "うどんは 中力粉に なる めんようこむぎで つくるよ" : "うどんは こむぎから つくるよ";
+    case "pan": return g.kind === "wheat" ? "パンは ふくらみやすい 強力粉（パンようこむぎ）で つくるよ" : "パンは こむぎから つくるよ";
+    case "mugicha": return "むぎちゃは 六条大麦から つくるよ";
+    case "oshi": return "むぎごはん（おしむぎ）は 六条大麦から つくるよ";
+    case "malt": return "ばくが（モルト）は 二条大麦から つくるよ";
+    case "beer": return "ビールは 二条大麦から つくるよ";
+  }
+  return "ちがうよ";
+}
+function fitPick(grid) { grid.querySelectorAll(".pcard").forEach(c => c.style.setProperty("--cw", c.clientWidth + "px")); }
+
+function start(level) {
+  killLoops();
+  if (onResize) { window.removeEventListener("resize", onResize); onResize = null; }
+  LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
+  const cfg = LV[level];
+  const root = LAB.el(`<div id="mg"><div id="mg-pick"></div><div id="mg-play" style="display:none">
+    <div id="mg-line"><div id="mg-slots"></div><div id="mg-pic"><div id="mg-act"></div></div></div>
+    <div id="mg-mid"></div><div id="mg-cards"></div></div></div>`);
   LAB.stage.append(root);
-  root.querySelectorAll(".bk").forEach(b=>{
-    const go=()=>{ if(S&&!S.busy&&!S.over){LAB.sfx("tap");answer(b.dataset.k);} };
-    let down=false;
-    b.addEventListener("pointerdown",()=>{down=true;});
-    b.addEventListener("pointerleave",()=>{down=false;});
-    b.addEventListener("pointerup",()=>{ if(down){down=false;go();} });   // タッチでもマウスでも確実に反応
-    b.addEventListener("click",e=>{ if(e.detail===0)go(); });            // キーボード（Enter）用
+  G = { level, cfg, root, grain: null, prod: null, seq: [], idx: 0, miss: [], pts: [], q: {}, selMiss: 0, selPts: 0, miniPts: 0, miniN: 0, minis: [], miniRes: [],
+        mini: null, busy: false, locked: false, dead: false, finished: false, penalty: 0, left: cfg.time, cards: [], cap: "", phase: "grain" };
+  window.__MG = G;
+  onResize = () => { if (!alive(G)) return; if (G.phase === "play") { renderSlots(); layoutCards(); } else fitPick($1("#mg-pick .grid")); };
+  window.addEventListener("resize", onResize);
+  setScoreInit();
+  showGrainPick();
+  const g = G;
+  LAB.timer(cfg.time, left => { if (!alive(g) || g.finished) return; g.left = left - g.penalty; if (g.penalty) LAB.setTime(g.left); if (g.left <= 0) timeUp(); }, () => { if (alive(g)) timeUp(); });
+}
+function setScoreInit() { LAB.setScore(0); }
+
+/* --- えらぶ画面 --- */
+function showGrainPick() {
+  G.phase = "grain";
+  const P = $1("#mg-pick"), gs = G.cfg.grains;
+  P.innerHTML = `<div class="ph">むぎを えらぼう<small>どの むぎで つくる？</small></div><div class="grid" style="--n:${gs.length};--pc:${gs.length === 4 ? 2 : gs.length}"></div>`;
+  const grid = $1(".grid", P);
+  gs.forEach(g => {
+    const d = GR[g], b = LAB.el(`<button class="pcard" data-grain="${g}"><div class="pic">${drawEar(d.kind, { awnless: d.awnless, seed: 11 })}</div><div class="nm">${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
+    b.addEventListener("click", () => { if (!alive(G) || G.phase !== "grain") return; LAB.sfx("tap"); G.grain = g; showProdPick(); });
+    grid.append(b);
   });
-  layout();
-  S.busy=true; S.started=true;
-  timerObj=LAB.timer(C.time,null,end);
-  nextEar();
+  fitPick(grid);
 }
-
-function layout(){
-  const f=qs(".field"); if(!f)return;
-  const h=Math.max(120,Math.min(f.clientHeight*0.95,f.clientWidth*1.2));
-  f.style.setProperty("--eh",Math.round(h)+"px");
-}
-window.addEventListener("resize",layout);
-
-function nextEar(){
-  if(!S||S.over)return;
-  const field=qs(".field"); if(!field)return;
-  if(!S.bag.length) S.bag=LAB.shuffle(ORDER);
-  const kind=S.bag.pop(), lv=S.level;
-  const seed=LAB.randInt(1,99999);
-  const C=CFG[lv];
-  const awnless=kind==="wheat"&&Math.random()<C.awnless;
-  const rot=C.tilt===2?LAB.rand(-16,16):C.tilt===1?LAB.rand(-7,7):0, sc=C.tilt===2?LAB.rand(.78,1.08):C.tilt===1?LAB.rand(.88,1.04):1;
-  let type="ear"; if(lv==="super"){const r=Math.random(); type=r<.4?"ear":r<.7?"zoom":"node";}
-  const ew=document.createElement("div"); ew.className="earwrap"+(type==="ear"?"":" "+type);
-  ew.style.setProperty("--rot",f1(rot)+"deg"); ew.style.setProperty("--sc",f1(sc*100)/100);
-  ew.innerHTML=`<div class="earin">${type==="zoom"?drawZoom(kind,{seed,awnless}):type==="node"?drawNode(kind):drawEar(kind,{seed,awnless})}</div>`;
-  field.append(ew);
-  S.cur={kind,ew,type}; S.busy=false;
-  bindDrag(ew);
-}
-
-function basketAt(x,y){
-  const bs=[...LAB.stage.querySelectorAll(".bk")]; if(!bs.length)return null;
-  for(const b of bs){const r=b.getBoundingClientRect(); if(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6)return b;}
-  const top=bs[0].getBoundingClientRect().top;
-  if(y>top-40){let best=null,bd=1e9;for(const b of bs){const r=b.getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=b;}}return best;}
-  return null;
-}
-function setHot(b){LAB.stage.querySelectorAll(".bk.hot").forEach(e=>{if(e!==b)e.classList.remove("hot");});if(b)b.classList.add("hot");}
-
-function bindDrag(ew){
-  let d=null;
-  ew.addEventListener("pointerdown",e=>{
-    if(!S||S.busy||S.over||d)return;
-    try{ew.setPointerCapture(e.pointerId);}catch(_){}
-    d={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};
-    ew.classList.remove("settle");ew.classList.add("drag");LAB.sfx("tap");
-    e.preventDefault();
+function showProdPick() {
+  G.phase = "prod";
+  const P = $1("#mg-pick"), cfg = G.cfg;
+  let list = cfg.cands.slice(); if (cfg.onlyOk) list = list.filter(p => PR[p].ok(G.grain));
+  const n = list.length, pc = n <= 3 ? n : (n === 4 ? 2 : 3);
+  P.innerHTML = `<div class="ph">つくる せいひんを えらぼう<small>えらんだ むぎ：${GR[G.grain].n}</small></div><div class="grid" style="--n:${n};--pc:${pc}"></div>`;
+  const grid = $1(".grid", P);
+  list.forEach(p => {
+    const d = PR[p], b = LAB.el(`<button class="pcard${d.adult ? " ad" : ""}" data-prod="${p}"><div class="pic">${svgBox(sceneFor(d.fin, {}, G.grain, p), "xMidYMid")}</div><div class="nm">${d.e} ${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
+    b.addEventListener("click", () => {
+      if (!alive(G) || G.phase !== "prod") return;
+      if (!d.ok(G.grain)) {
+        G.selMiss++; LAB.sfx("ng"); LAB.toast(whyNot(p, G.grain), false, 2400);
+        b.classList.add("tried"); return;
+      }
+      LAB.sfx("ok"); G.prod = p; G.selPts = Math.max(0, 100 - 50 * G.selMiss); updScore(); startProcess();
+    });
+    grid.append(b);
   });
-  ew.addEventListener("pointermove",e=>{
-    if(!d||e.pointerId!==d.id)return;
-    const dx=e.clientX-d.sx,dy=e.clientY-d.sy;
-    if(Math.hypot(dx,dy)>8)d.moved=true;
-    ew.style.setProperty("--dx",dx+"px");ew.style.setProperty("--dy",dy+"px");
-    setHot(basketAt(e.clientX,e.clientY));
+  fitPick(grid);
+}
+
+/* --- 工程 --- */
+function startProcess() {
+  const cfg = G.cfg, p = G.prod;
+  let back = BACK[p].slice();
+  if (G.level === "easy" && p === "udon") back = back.filter(s => s !== "rest");
+  G.seq = (cfg.front ? ["harvest", "dry", "sort"] : []).concat(back);
+  G.N = G.seq.length; G.base = 600 / G.N; G.miss = G.seq.map(() => 0); G.pts = G.seq.map(() => 0);
+  G.minis = PR[p].minis.slice(0, cfg.mini); G.miniN = G.minis.length; G.miniDone = {};
+  G.idx = 0; G.phase = "play"; G.cap = "つくる じゅんばんを かんがえよう";
+  $1("#mg-pick").style.display = "none"; $1("#mg-play").style.display = "";
+  $1("#mg-cards").className = "";
+  G.picEl = $1("#mg-pic"); setPic(sceneFor("start", G.q, G.grain, p), true);
+  renderSlots(); renderCards(); renderMid();
+  LAB.toast(PR[p].n + " を つくるよ！", true, 1200);
+}
+function setPic(inner, pop) {
+  const el = G.picEl; el.querySelectorAll("svg").forEach(s => s.remove());
+  el.insertAdjacentHTML("afterbegin", svgBox(inner));
+  const sv = el.querySelector("svg"); if (pop) { sv.style.animation = "labpop .3s ease-out"; }
+}
+function actPop(e) { const a = $1("#mg-act"); a.textContent = e; a.classList.remove("go"); void a.offsetWidth; a.classList.add("go"); const p = G.picEl; p.classList.remove("mv"); void p.offsetWidth; p.classList.add("mv"); }
+function renderSlots() {
+  const S = $1("#mg-slots"), W = $1("#mg-line").clientWidth - 16, H = $1("#mg-line").clientHeight, N = G.N;
+  const sw = clamp(Math.floor((W - (N - 1) * 3) / N), 18, Math.min(54, Math.round(H * .26)));
+  S.style.setProperty("--sw", sw + "px");
+  S.innerHTML = G.seq.map((id, i) => `<div class="sl ${i < G.idx ? "on" : i === G.idx ? "cur" : ""}">${i < G.idx ? ST[id].e : i + 1}</div>`).join("");
+}
+function renderMid() {
+  const M = $1("#mg-mid"), d = PR[G.prod];
+  M.innerHTML = `<div class="pr"><div class="chip">つくるもの：${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}${d.adult ? "（おとなの のみもの）" : ""}</div><div class="cap">${G.cap}</div><div class="ask">つぎは どの こうてい？</div></div>`;
+}
+
+/* カードを つくる：つぎの正解＋さきの工程＋まどわし */
+function pickCards() {
+  const cfg = G.cfg, i = G.idx, nextId = G.seq[i], next = ST[nextId];
+  const seqLabels = new Set(G.seq.map(id => ST[id].n));
+  let nd, nf;
+  if (G.level === "easy") { nd = 1 + Math.floor(Math.random() * 2); nf = cfg.cards - 1 - nd; } else { nd = cfg.decoy; nf = cfg.cards - 1 - nd; }
+  const fut = LAB.shuffle(G.seq.slice(i + 1, i + 4).filter(id => ST[id].n !== next.n && !G.seq.slice(0, i + 1).some(x => ST[x].n === ST[id].n && false)));
+  const futs = []; fut.forEach(id => { if (futs.length < nf && !futs.some(f => ST[f].n === ST[id].n)) futs.push(id); });
+  nd = cfg.cards - 1 - futs.length;
+  // まどわしの候補
+  const others = []; const seen = new Set();
+  Object.keys(BACK).forEach(pk => { if (pk === G.prod) return; BACK[pk].forEach(sid => {
+    const lab = ST[sid].n; if (seqLabels.has(lab)) return;
+    let e = others.find(o => o.n === lab);
+    if (!e) { e = { id: "o_" + sid, n: lab, d: ST[sid].d, e: ST[sid].e, own: [] }; others.push(e); }
+    if (!e.own.includes(PR[pk].n)) e.own.push(PR[pk].n);
+  }); });
+  others.forEach(o => { o.why = `「${o.n}」は ${o.own.join("・")}の こうていだよ`; });
+  const crops = CROPD.filter(c => !seqLabels.has(c.n));
+  let dec = [];
+  const take = (arr, k) => { LAB.shuffle(arr).forEach(c => { if (dec.length < k && !dec.some(x => x.n === c.n) && !seqLabels.has(c.n)) dec.push(c); }); };
+  if (G.level === "easy") take(crops.filter(c => c.id === "x_taue" || c.id === "x_shibo"), nd);
+  else if (G.level === "normal") take(crops.filter(c => c.rice), nd);
+  else if (G.level === "hard") { take(crops, 2); take(others, nd); }
+  else {
+    const grp = SIMG.find(g => g.includes(next.n)) || [];
+    const pool = crops.concat(others).map(c => ({ c, s: (grp.includes(c.n) ? 4 : SIMG.some(g => g.includes(c.n)) ? 1.5 : 0) + Math.random() * 2 })).sort((a, b) => b.s - a.s).map(x => x.c);
+    pool.forEach(c => { if (dec.length < nd && !dec.some(x => x.n === c.n)) dec.push(c); });
+  }
+  take(crops.concat(others), nd);          // たりなければ足す
+  const cards = [{ id: nextId, kind: "next", n: next.n, d: next.d, e: next.e }];
+  futs.forEach(id => cards.push({ id, kind: "future", n: ST[id].n, d: ST[id].d, e: ST[id].e, why: "まだ はやいよ。ほかの こうていが さきだよ" }));
+  dec.slice(0, nd).forEach(c => cards.push({ id: c.id, kind: "decoy", n: c.n, d: c.d, e: c.e, why: c.why }));
+  return LAB.shuffle(cards);
+}
+function renderCards(disabled) {
+  clearTimeout(G.hintT);
+  const C = $1("#mg-cards"); C.className = "";
+  if (disabled) { C.querySelectorAll(".sc").forEach(c => c.classList.add("off")); return; }
+  G.cards = pickCards(); C.innerHTML = "";
+  G.cards.forEach(card => {
+    const txt = G.cfg.text, showD = !G.cfg.text && G.level !== "hard";
+    const el = LAB.el(`<button class="sc${txt ? " txt" : ""}" data-step="${card.id}" data-kind="${card.kind}">${txt ? "" : `<div class="e">${card.e}</div>`}<div class="l">${card.n}</div>${showD && card.d ? `<div class="d">${card.d}</div>` : ""}</button>`);
+    bindCard(el, card); C.append(el);
   });
-  const up=(e,cancel)=>{
-    if(!d||e.pointerId!==d.id)return;
-    const x=e.clientX,y=e.clientY,moved=d.moved; d=null;
-    ew.classList.remove("drag");setHot(null);
-    const b=(!cancel&&moved)?basketAt(x,y):null;
-    if(b&&S&&!S.busy&&!S.over){answer(b.dataset.k);}
-    else{ew.classList.add("settle");ew.style.setProperty("--dx","0px");ew.style.setProperty("--dy","0px");}
+  layoutCards();
+  if (G.cfg.hint) { const g = G; G.hintT = setTimeout(() => { if (!alive(g) || g.mini || g.busy) return; const n = $1('.sc[data-kind="next"]'); if (n) n.classList.add("hint"); }, 3000); }
+}
+function layoutCards() {
+  const C = $1("#mg-cards"), n = G.cards.length, portrait = window.innerWidth < window.innerHeight;
+  const cols = portrait ? (n <= 3 ? n : Math.ceil(n / 2)) : (n * 100 <= C.clientWidth ? n : Math.ceil(n / 2));
+  C.style.setProperty("--cols", cols);
+  C.querySelectorAll(".sc").forEach(c => { c.style.setProperty("--cw", c.clientWidth + "px"); c.style.setProperty("--ch", c.clientHeight + "px"); });
+}
+function bindCard(el, card) {
+  let d = null;
+  el.addEventListener("pointerdown", e => {
+    if (!alive(G) || G.busy || G.locked || G.mini) return;
+    e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+  });
+  el.addEventListener("pointermove", e => {
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 10) return;
+    d.moved = true; el.classList.add("drag"); el.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+  });
+  const up = e => {
+    if (!d || d.id !== e.pointerId) return;
+    const m = d.moved, y = e.clientY; d = null;
+    try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    el.classList.remove("drag"); el.style.transform = "";
+    if (e.type === "pointercancel" || !alive(G) || G.busy || G.locked || G.mini) return;
+    if (!m) { choose(card, el); return; }
+    const top = $1("#mg-cards").getBoundingClientRect().top;
+    if (y < top - 6) choose(card, el);
   };
-  ew.addEventListener("pointerup",e=>up(e,false));
-  ew.addEventListener("pointercancel",e=>up(e,true));
-  ew.addEventListener("lostpointercapture",e=>{if(d&&e.pointerId===d.id)up(e,true);});
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
 }
-
-function flyTo(ew,b){
-  const r=ew.getBoundingClientRect(), br=b.getBoundingClientRect();
-  const cdx=parseFloat(ew.style.getPropertyValue("--dx"))||0, cdy=parseFloat(ew.style.getPropertyValue("--dy"))||0;
-  ew.classList.remove("drag","settle");
-  ew.classList.add("fly");
-  ew.style.setProperty("--dx",f1(cdx+(br.left+br.width/2)-(r.left+r.width/2))+"px");
-  ew.style.setProperty("--dy",f1(cdy+(br.top+br.height*.35)-(r.top+r.height/2))+"px");
-  ew.style.setProperty("--sc",".2");
+function choose(card, el) {
+  clearTimeout(G.hintT);
+  if (card.kind === "next") good(); else bad(card, el);
 }
-
-function updateHud(){
-  const c=qs("#hCount"),s=qs("#hStreak");
-  if(c)c.textContent=LAB.expert?"仕分け "+S.count+" 個":"しわけた "+S.count+"こ"; if(s)s.textContent=(LAB.expert?"連続 ":"れんぞく ")+S.streak;
+function good() {
+  const i = G.idx, id = G.seq[i], st = ST[id];
+  G.pts[i] = G.base * Math.pow(.5, G.miss[i]);
+  G.idx++; G.cap = id === "knead" ? (KNEAD_CAP[G.prod] || st.cap) : st.cap;
+  LAB.sfx("ok"); updScore();
+  const hasMini = G.minis.includes(id) && !G.miniDone[id];
+  setPic(sceneFor(id, G.q, G.grain, G.prod), true); actPop(st.e);
+  renderSlots();
+  const g = G; G.busy = true; renderCards(true);
+  if (hasMini) setTimeout(() => { if (alive(g) && !g.finished) runMini(id); }, 420);
+  else setTimeout(() => { if (!alive(g) || g.finished) return; next(); }, 260);
 }
-
-function answer(kind){
-  if(!S||S.busy||S.over||!S.cur)return;
-  S.busy=true;
-  const cur=S.cur, ew=cur.ew, ok=(kind===cur.kind), C=CFG[S.level], X=LAB.expert;
-  const bEl=qs('.bk[data-k="'+kind+'"]');
-  if(ok){
-    const gain=C.base+Math.min(S.streak*C.step,C.cap);
-    S.streak++; S.maxStreak=Math.max(S.maxStreak,S.streak); S.count++;
-    addScore(gain); updateHud();
-    LAB.sfx("ok"); LAB.toast((X?"正解 +":"せいかい！ +")+gain,true,700);
-    flyTo(ew,bEl);
-    bEl.classList.remove("pop"); void bEl.offsetWidth; bEl.classList.add("pop");
-    later(()=>{ew.remove();nextEar();},380);
-  }else{
-    S.streak=0; S.miss++;
-    const pen=C.pen>0;
-    if(pen)addScore(-C.pen);
-    updateHud();
-    LAB.sfx("ng"); LAB.toast(X?"不正解 −"+C.pen:pen?"ちがうよ −"+C.pen:"ちがうよ",false,1000);
-    ew.classList.remove("drag"); ew.classList.add("settle");
-    ew.style.setProperty("--dx","0px"); ew.style.setProperty("--dy","0px");
-    const inner=ew.querySelector(".earin"); inner.classList.remove("shake"); void inner.offsetWidth; inner.classList.add("shake");
-    const right=qs('.bk[data-k="'+cur.kind+'"]'); right.classList.add("glow");
-    const K=KINDS[cur.kind];
-    const fb=document.createElement("div"); fb.className="fb card pop";
-    fb.innerHTML=X?`<div class="fbt">これは <b>${K.name}</b>。<br>${K.why2}</div><div class="fbu">${K.use2}</div>`+
-      (S.level==="super"?`<div class="fbu">節のしくみ：${K.node}</div>`:"")+`<button class="btn orange" type="button">次へ ▶</button>`:
-      `<div class="fbt">これは <b>${K.name}</b>（${K.yomi}）。<br>${K.why}</div><div class="fbu">${K.use}</div><button class="btn orange" type="button">つぎへ ▶</button>`;
-    qs(".field").append(fb); S.fb=fb;
-    if(timerObj)timerObj.pause();
-    const done=()=>{
-      if(S.fb!==fb)return; S.fb=null; fb.remove(); right.classList.remove("glow");
-      if(timerObj)timerObj.resume();
-      ew.classList.remove("settle"); ew.classList.add("fly"); ew.style.setProperty("--dy","40px");
-      later(()=>{ew.remove();nextEar();},320);
-    };
-    fb.querySelector("button").addEventListener("click",()=>{LAB.sfx("tap");done();});
-    later(done,6000);
+function next() {
+  if (G.idx >= G.N) { complete(); return; }
+  G.busy = false; renderMid(); renderCards();
+}
+function bad(card, el) {
+  const i = G.idx; G.miss[i]++;
+  LAB.sfx("ng"); if (el) { el.classList.remove("sh"); void el.offsetWidth; el.style.animation = "labshake .3s"; setTimeout(() => { if (el) el.style.animation = ""; }, 320); }
+  LAB.toast((G.level === "hard" || G.level === "super") ? "ちがうよ！" : card.why, false, 2000);
+  if (G.cfg.redo && i > 0) {
+    const g = G; g.busy = true; g.penalty += 3; renderCards(true);
+    const slots = document.querySelectorAll("#mg-slots .sl"); if (slots[i - 1]) slots[i - 1].classList.add("bad");
+    LAB.toast("まちがい！ ひとつ まえの こうていから やりなおし", false, 1500);
+    setTimeout(() => {
+      if (!alive(g) || g.finished) return;
+      g.idx = i - 1; g.pts[i - 1] = 0;
+      setPic(sceneFor(i - 2 >= 0 ? g.seq[i - 2] : "start", g.q, g.grain, g.prod), true);
+      g.cap = i - 2 >= 0 ? ST[g.seq[i - 2]].cap : "つくる じゅんばんを かんがえよう";
+      renderSlots(); renderMid(); g.busy = false; renderCards(); updScore();
+    }, 1300);
   }
 }
 
-function end(){
-  if(!S||S.over)return;
-  S.over=true; clearAll();
-  const sc=Math.round(Math.min(1000,S.score));
-  const stars=sc>=850?3:sc>=650?2:sc>=400?1:0;
-  const msg=["つぎは もっと みわけられるよ！","いいぞ！ もういっかい やってみよう","すごい！ よく みわけられたね","むぎの みわけ めいじん！"][stars];
-  LAB.finish({score:sc,stars,message:msg,
-    detail:LAB.expert?`<b>${S.count}</b> 本を仕分け（最長連続：${S.maxStreak} 本・誤答 ${S.miss}）`:`<b>${S.count}</b>ほん しわけたよ！（いちばん ながい れんぞく：${S.maxStreak}ほん）`});
+/* --- ミニゲーム --- */
+function runMini(id) {
+  const g = G, cfg = G.cfg, M = MINI[id], w = cfg.w;
+  const c = clamp(.3 + Math.random() * .42, w / 2 + .06, .94 - w / 2);
+  const m = { id, type: M.type, c, w, pos: M.type === "gauge" ? 0 : (Math.random() < .5 ? .06 : .94), dir: 1, running: true, t0: performance.now() };
+  g.mini = m;
+  const mid = $1("#mg-mid");
+  mid.innerHTML = `<div class="mini"><div class="mt">${M.t}</div><div class="gauge" id="mg-gauge"><div class="zone" style="left:${f1((c - w / 2) * 100)}%;width:${f1(w * 100)}%"></div>${m.type === "gauge" ? '<div class="needle"></div>' : '<div class="thumb"></div>'}</div>
+    <div class="mlab"><span>${M.lo}</span><span>${M.hi}</span></div><button class="mbtn" id="mg-stop">${m.type === "gauge" ? "とめる！" : "これで きまり！"}</button></div>`;
+  const gauge = $1("#mg-gauge"), mark = $1(m.type === "gauge" ? ".needle" : ".thumb", gauge);
+  const draw = () => { mark.style.left = f1(m.pos * 100) + "%"; };
+  const prev = () => setPic(M.draw(rel(m.pos, m.c), g.q), false);
+  m.render = () => { draw(); prev(); };
+  m.render();
+  if (m.type === "gauge") {
+    let last = performance.now();
+    const loop = now => {
+      if (!alive(g) || g.mini !== m || !m.running) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      m.pos += m.dir * dt / cfg.spd; if (m.pos >= 1) { m.pos = 1; m.dir = -1; } if (m.pos <= 0) { m.pos = 0; m.dir = 1; }
+      m.render(); raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  } else {
+    const setFrom = e => { const r = gauge.getBoundingClientRect(); m.pos = clamp((e.clientX - r.left) / r.width, 0, 1); m.render(); };
+    let down = false;
+    gauge.addEventListener("pointerdown", e => { if (!m.running) return; down = true; try { gauge.setPointerCapture(e.pointerId); } catch (_) {} setFrom(e); });
+    gauge.addEventListener("pointermove", e => { if (down && m.running) setFrom(e); });
+    const upS = () => { down = false; }; gauge.addEventListener("pointerup", upS); gauge.addEventListener("pointercancel", upS);
+  }
+  $1("#mg-stop").addEventListener("pointerdown", e => { e.preventDefault(); if (m.running) stopMini(m); });
+}
+function stopMini(m) {
+  const g = G, cfg = G.cfg; m.running = false; cancelAnimationFrame(raf);
+  const err = Math.abs(m.pos - m.c), half = m.w / 2; let frac, kind;
+  if (err <= half) { frac = err <= half * .35 ? 1 : 1 - .3 * ((err - half * .35) / (half * .65)); kind = "ok"; }
+  else { frac = Math.max(0, .3 * (1 - (err - half) / .25)); kind = m.pos < m.c ? "lo" : "hi"; }
+  const label = kind === "ok" ? "ちょうど よい！" : kind === "lo" ? "たりない…" : "やりすぎ…";
+  G.q[m.id] = rel(m.pos, m.c); G.miniDone[m.id] = true; G.miniPts += frac * 200 / G.miniN; G.miniRes.push([ST[m.id].n === "ホップを いれて にる" ? "ホップ" : ST[m.id].n, label.replace(/[！…]/g, ""), frac]);
+  updScore(); LAB.sfx(kind === "ok" ? "ok" : "ng");
+  setPic(sceneFor(m.id, G.q, G.grain, G.prod), true);
+  const mt = $1(".mini .mt"), btn = $1("#mg-stop"); if (btn) btn.remove();
+  if (mt) mt.insertAdjacentHTML("afterend", `<div class="mres ${kind}">${label}</div>`);
+  g.mini = null; g.busy = true;
+  setTimeout(() => { if (!alive(g) || g.finished) return; next(); }, 1000);
+}
+
+/* --- おわり --- */
+function complete() {
+  const g = G; g.finished = true; LAB.stopTimer(); cancelAnimationFrame(raf);
+  const d = PR[g.prod];
+  LAB.sfx("clear");
+  $1("#mg-mid").innerHTML = `<div class="done"><b>🎉 ${d.n}${d.adult ? "（おとなの のみもの）" : ""}が かんせい！</b><p>${d.tip[0]}</p><p>${d.tip[1]}</p></div>`;
+  $1("#mg-cards").className = "hide";
+  setPic(sceneFor(d.fin, g.q, g.grain, g.prod), true); actPop(d.e);
+  setTimeout(() => { if (alive(g)) endGame(true); }, 2600);
+}
+function timeUp() {
+  const g = G; if (!g || g.finished) return;
+  g.finished = true; g.locked = true; LAB.stopTimer(); cancelAnimationFrame(raf); clearTimeout(g.hintT);
+  if (g.mini) { g.mini.running = false; g.mini = null; }
+  LAB.toast("じかんぎれ！", false, 1300);
+  setTimeout(() => { if (alive(g)) endGame(false); }, 1300);
+}
+function endGame(cleared) {
+  const g = G, score = calcTotal(cleared), ratio = score / 1000, stars = ratio >= .85 ? 3 : ratio >= .65 ? 2 : ratio >= .4 ? 1 : 0;
+  const d = g.prod ? PR[g.prod] : null;
+  let detail = "";
+  if (d && cleared) detail += `<div class="fin" style="height:calc(var(--u)*13);aspect-ratio:240/150;margin:0 auto">${svgBox(sceneFor(d.fin, g.q, g.grain, g.prod)).replace("<svg ", '<svg style="width:100%;height:100%" ')}</div>`;
+  if (d) detail += `<div class="small">つくったもの：${d.e} ${d.n}${d.s && !d.adult ? d.s : ""}${g.miniRes.length ? "<br>" + g.miniRes.map(r => `${r[0]}：${r[1]}`).join("　") : ""}</div>`;
+  const msg = cleared ? ["もういちど ちょうせん！", "かんせい！ がんばったね", "じょうず！ いい せいひんだね", "めいじん！ かんぺきな こうじょう"][stars] : "じかんぎれ… ここまでの てんだよ";
+  const tips = d ? d.tip.slice() : undefined;
+  g.dead = true; window.__MG = g;
+  LAB.finish({ score, stars, message: msg, detail, tips });
 }
 
 LAB.init({
-  id:"mugi", title:"むぎの みわけ めいじん", lab:"麦類研究室", icon:"🌾", color:"#f9a825",
-  how:["むぎの ほ（つぶの ふさ）が 1ほんずつ でてくるよ。","つぶの ならびかたを みて、ほを ドラッグして かごに いれよう！（かごを タッチしても OK）",
-       "2れつ → 🍺 ビール　／　6れつ → 🍵 むぎちゃ・むぎごはん　／　まるい つぶ → 🍞 パン・うどん","じかんいっぱいで いくつ しわけられるかな？（ハードいじょうは 35びょう）"],
-  tips:["二条大麦（にじょうおおむぎ）は つぶが 2れつ。ビールの ざいりょうに なるよ。とちぎは ぜんこくでも ゆうめいな さんち！",
-        "六条大麦（ろくじょうおおむぎ）は つぶが 6れつ。むぎちゃや むぎごはんに なるよ。",
-        "こむぎは こなに して、パンや うどんに なるよ。",
-        "むぎは あきに たねを まいて、ふゆを こして、はつなつに しゅうかく するよ。"],
-  booth:"六条大麦（ろくじょうおおむぎ）を いって、むぎちゃの かおりを たいけん しよう！",
-  onStart(level){
-    gen++; clearAll();
-    if(timerObj){timerObj.stop();timerObj=null;} LAB.stopTimer();
-    [...LAB.stage.children].forEach(e=>{if(!e.classList.contains("overlay")&&e.id!=="labtoast")e.remove();});
-    S={level,score:0,streak:0,maxStreak:0,count:0,miss:0,cur:null,busy:true,over:false,bag:[],fb:null,started:false};
-    LAB.setScore(0); LAB.setTime(CFG[level].time);
-    if(CFG[level].intro) showIntro(); else startPlay();
-  }
+  id: "mugi", title: "むぎの せいひん こうじょう", lab: "麦類研究室", icon: "🌾", color: "#f9a825",
+  how: ["むぎを えらぶ", "つくる せいひんを えらぶ", "つくる じゅんばんに こうていを えらぼう", "ゲージは みどりで とめよう"],
+  tips: ["とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめい", "パンは ふくらみやすい 強力粉、うどんは 中力粉が むいている", "むぎちゃは 六条大麦を いって つくる"],
+  onStart: start
 });
+document.querySelector("#labbar .back").addEventListener("click", () => { if (G && !G.dead) { G.dead = true; killLoops(); } }, true);
 </script></body></html>
