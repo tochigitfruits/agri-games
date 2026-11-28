@@ -137,7 +137,7 @@ const LAB = (() => {
     timerObj = me; setTime(seconds); return me;
   }
   function toast(text, good = true, ms = 900) {
-    toastEl.innerHTML = text;   // <ruby> も使える toastEl.className = "show" + (good ? "" : " ng");
+    toastEl.innerHTML = text;   /* <ruby> も使える */ toastEl.className = "show" + (good ? "" : " ng");
     clearTimeout(toastT); toastT = setTimeout(() => { toastEl.className = ""; }, ms);
   }
   // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
