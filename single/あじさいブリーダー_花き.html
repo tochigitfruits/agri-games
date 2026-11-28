@@ -68,146 +68,216 @@ button{font-family:inherit;color:inherit}
 .shake{animation:labshake .25s}
 
 </style><style>
-:root{--pu:#8e24aa;--pu2:#6a1b9a;--chip:clamp(14px,calc(var(--u)*1.7),25px);--gap:max(8px,calc(var(--u)*1))}
-#stage{background:linear-gradient(#faf3fd,#efe3f6)}
-.fl{position:absolute;inset:0;display:grid;gap:var(--gap);padding:var(--gap);
-  grid-template-columns:minmax(210px,23%) minmax(0,1fr);
-  grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);
-  grid-template-areas:"goal parents" "goal act" "goal seeds"}
-@media (orientation:portrait){
-  .fl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);
-    grid-template-areas:"goal" "parents" "act" "seeds"}
-}
-.sec{display:flex;flex-direction:column;min-height:0;min-width:0;gap:calc(var(--gap)*.5)}
+:root{--pu:#8e24aa;--pu2:#6a1b9a;--chip:clamp(11px,1.9vw,15px);--gap:max(8px,calc(var(--u)*1))}
+#stage{background:linear-gradient(#faf3fd,#efe3f6);overflow-wrap:break-word;overflow-wrap:anywhere;word-break:keep-all}
+#stage button{overflow-wrap:break-word;overflow-wrap:anywhere;word-break:keep-all}
+ruby{ruby-align:center}
+.btn{font-size:max(14px,calc(var(--u)*2.6))}
+.overlay .how{line-height:2.4}
+.overlay .booth{font-size:max(12px,calc(var(--u)*2.2))}
+.overlay .big+div{font-size:max(13px,calc(var(--u)*2.2));line-height:1.9}
+rt{font-size:max(8px,.5em);font-weight:700;letter-spacing:0;line-height:1}
+/* 上のバー（小さい画面でも読めて、はみ出さない） */
+#labbar{gap:6px;padding:6px 8px}
+#labbar .ttl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;min-width:0;font-size:max(13px,calc(var(--u)*2.3));overflow-wrap:anywhere}
+#labbar .back{font-size:max(12px,calc(var(--u)*2.1));padding:.45em .9em}
+#labbar .pill{font-size:max(12px,calc(var(--u)*2.1));white-space:nowrap}
+@media (max-width:430px){#labbar .ttl{display:none}#labbar .back{margin-right:auto}}
+#labtoast{white-space:normal;width:max-content;max-width:92%;text-align:center;border-radius:22px;font-size:clamp(13px,calc(var(--u)*3.4),40px);line-height:1.4}
+/* タイトル・結果（共通の .overlay）を小さい画面向けに整える */
+.overlay{overflow-wrap:break-word;overflow-wrap:anywhere;word-break:keep-all}
+.overlay .lab{font-size:max(11px,calc(var(--u)*2.2))}
+.overlay .how{font-size:max(12px,calc(var(--u)*2.05));line-height:1.6;box-sizing:border-box;max-width:min(94%,60em)}
+.overlay .tips{font-size:max(12px,calc(var(--u)*2));line-height:1.6;box-sizing:border-box;max-width:min(94%,56em)}
+.overlay .big{font-size:max(15px,calc(var(--u)*3.4));line-height:1.5}
+.overlay .big .small{font-size:max(12px,calc(var(--u)*1.9))}
+.overlay .small{font-size:max(12px,calc(var(--u)*1.9))}
+.overlay .levels{max-width:100%}
+.overlay .levels .btn{max-width:100%;font-size:max(13px,calc(var(--u)*2.4))}
+.overlay .row{max-width:100%}
+.overlay .row .btn{max-width:100%;font-size:max(14px,calc(var(--u)*2.4))}
+.overlay>div{max-width:100%}
+.overlay [id=detail],.overlay>div:not(.big):not(.tips){line-height:1.6}
+.sec{display:flex;flex-direction:column;min-width:0;gap:calc(var(--gap)*.5)}
 .parents{grid-area:parents}.seeds{grid-area:seeds}
-.sh{font-weight:900;color:var(--pu2);font-size:max(15px,calc(var(--u)*2.1));display:flex;align-items:baseline;gap:.8em;white-space:nowrap}
-.sh small{font-weight:700;color:#7b6a85;font-size:.8em;white-space:normal}
-.row4{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gap)}
+.sh{font-weight:900;color:var(--pu2);font-size:max(15px,calc(var(--u)*2.1));line-height:1.7}
+.sh small{font-weight:700;color:#7b6a85;font-size:.8em;display:inline-block;margin-left:.6em}
+/* ---- あそぶ がめん：ふつうは 上下に スクロール（スマホ・小さい画面）。ボタンぎょうは 下に 固定 ---- */
+.fl{position:absolute;inset:0;display:flex;flex-direction:column}
+.fm{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:grid;gap:var(--gap);padding:var(--gap);align-content:start;align-items:start;
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"goal" "parents" "seeds"}
+@media (orientation:landscape){.fm{grid-template-columns:minmax(130px,22%) minmax(0,1fr);grid-template-areas:"goal parents" "goal seeds"}}
+.row4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:stretch}
+@media (orientation:portrait) and (min-width:600px){.row4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.row4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.row4.n5,.row4.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (orientation:portrait) and (max-width:599px){.row4>.plant:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - var(--gap)/2)}}
+@media (orientation:landscape){.row4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.row4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.row4.n5,.row4.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* もくひょう */
-.goal{grid-area:goal;min-height:0;min-width:0;display:grid;gap:calc(var(--gap)*.6);padding:var(--gap);
-  background:#fff;border:3px solid #ce93d8;border-radius:calc(var(--u)*2);
-  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"t" "p" "i"}
-.goal .gt{grid-area:t;font-weight:900;color:#fff;background:var(--pu);border-radius:99px;text-align:center;
-  padding:.15em .8em;font-size:max(16px,calc(var(--u)*2.4))}
-.goal .gp{grid-area:p;min-height:0;display:flex}
-.goal .gp svg{width:100%;height:100%}
-.goal .gi{grid-area:i;display:flex;flex-direction:column;gap:calc(var(--gap)*.5)}
+.goal{grid-area:goal;min-width:0;display:grid;gap:calc(var(--gap)*.6);padding:var(--gap);align-self:start;
+  background:#fff;border:3px solid #ce93d8;border-radius:14px;
+  grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"p t" "p i";align-items:start}
+.goal.free{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"t" "i"}
+@media (orientation:landscape){.goal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"t" "p" "i"}}
+.goal .gt{grid-area:t;font-weight:900;color:#fff;background:var(--pu);border-radius:14px;text-align:center;padding:.15em .6em;font-size:max(14px,calc(var(--u)*2.4));line-height:1.5}
+.goal .gp{grid-area:p;min-width:0;display:block}
+.goal .gp svg{display:block;width:100%;height:auto}
+.goal .gi{grid-area:i;min-width:0;display:flex;flex-direction:column;gap:calc(var(--gap)*.5)}
 .grows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center}
-.gk{font-weight:800;color:#6d5a78;font-size:max(13px,calc(var(--u)*1.5));white-space:nowrap}
-.grows .chip{justify-self:start;font-size:max(14px,calc(var(--u)*1.65))}
-.gnote{font-size:max(13px,calc(var(--u)*1.55));color:#6d5a78;font-weight:700;line-height:1.45}
+@media (min-width:600px) and (orientation:portrait){.grows{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
+.gk{font-weight:800;color:#6d5a78;font-size:max(12px,calc(var(--u)*1.5));line-height:1.4}
+.grows .chip{justify-self:start;font-size:max(12px,calc(var(--u)*1.65))}
+.gnote{font-size:max(12px,calc(var(--u)*1.55));color:#6d5a78;font-weight:700;line-height:1.5}
 .gnote b{color:var(--pu2)}
-@media (orientation:portrait){
-  .goal{grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"p t" "p i";height:auto;min-height:calc(var(--u)*27)}
-  .grows{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}.gk,.gnote,.grows .chip{font-size:max(11px,calc(var(--u)*1.5))}.goal .gt{font-size:max(14px,calc(var(--u)*2.2))}.gnote{line-height:1.3}
-  .goal .gp{min-height:0}
-}
 /* なえ・おや */
-.plant{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;
-  border:calc(var(--u)*.4) solid #dcc6e8;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.5);
+.plant{position:relative;display:flex;flex-direction:column;min-width:0;background:#fff;
+  border:max(2px,calc(var(--u)*.4)) solid #dcc6e8;border-radius:max(10px,calc(var(--u)*1.6));padding:max(4px,calc(var(--u)*.5));
   cursor:pointer;transition:transform .12s,border-color .12s,background .12s;touch-action:manipulation}
-.plant .pic{flex:1 1 0;min-height:0;display:flex}
-.plant .pic svg{width:100%;height:100%}
-.plant.sel{border-color:var(--pu);background:#f6e6fb;transform:translateY(-3px);box-shadow:0 0 0 4px rgba(142,36,170,.25)}
-.plant .badge{position:absolute;left:6px;top:6px;z-index:2;min-width:30px;height:30px;border-radius:50%;background:var(--pu);
-  color:#fff;font-weight:900;display:none;align-items:center;justify-content:center;font-size:max(16px,calc(var(--u)*2))}
+.plant .pic{flex:none;display:block}
+.plant .pic svg{display:block;width:100%;height:auto}
+.plant.sel{border-color:var(--pu);background:#f6e6fb;box-shadow:0 0 0 4px rgba(142,36,170,.25)}
+.plant .badge{position:absolute;left:6px;top:6px;z-index:2;min-width:28px;height:28px;border-radius:50%;background:var(--pu);
+  color:#fff;font-weight:900;display:none;align-items:center;justify-content:center;font-size:max(15px,calc(var(--u)*2))}
 .plant.sel .badge{display:flex}
 .plant.seed.sel .badge{background:var(--orange)}
 .plant.seed.sel{border-color:var(--orange);background:#fff3e0;box-shadow:0 0 0 4px rgba(245,124,0,.28)}
-.plant.rep{animation:fl-blink .7s ease-in-out infinite;border-color:var(--orange);background:#fff3e0}
-.plant.rep::after{content:"いれかえる？";position:absolute;right:6px;top:6px;background:var(--orange);color:#fff;font-weight:900;
-  border-radius:99px;padding:.1em .6em;font-size:max(14px,calc(var(--u)*1.6))}
-@keyframes fl-blink{50%{box-shadow:0 0 0 7px rgba(245,124,0,.45)}}
 .plant.empty{cursor:default;background:rgba(255,255,255,.55);border-style:dashed;align-items:center;justify-content:center;color:#c9a9d8;
-  font-size:calc(var(--u)*6)}
-.chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding-top:2px}
-.plant .chips{min-height:0}
-.chip{font-size:var(--chip);font-weight:900;line-height:1.35;padding:0 .45em;border-radius:99px;white-space:nowrap;
+  font-size:max(28px,calc(var(--u)*6));min-height:clamp(90px,22vw,200px)}
+.chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding-top:2px;min-width:0}
+.chip{font-size:var(--chip);font-weight:900;line-height:1.5;padding:0 .5em;border-radius:12px;white-space:normal;max-width:100%;text-align:center;
   background:#fff;color:#5b4a66;border:2px solid #c9b6d6}
 .chip.ok{background:#2e7d32;color:#fff;border-color:#1b5e20}
-.chip.any{color:#9a8aa5;border:2px dashed #cdbcd8;background:#faf6fc}
+.chip.elite{background:#fff3c4;color:#7a5b00;border-color:#c9a227}
+.chip.dis.ok{background:#e8f5e9;color:#1b5e20;border-color:#2e7d32}.chip.dis.bad{background:#fff;color:#a03030;border-color:#d99}
 /* ボタンぎょう */
-.act{grid-area:act;display:flex;flex-wrap:wrap;align-items:center;gap:var(--gap);justify-content:space-between;
-  background:#fff;border:3px solid #ce93d8;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.7) calc(var(--u)*1.2)}
-.act .msg{flex:1 1 14em;font-weight:900;color:var(--pu2);font-size:max(15px,calc(var(--u)*2.2));line-height:1.4}
-.act .btns{display:flex;gap:var(--gap);flex-wrap:wrap}
-.act .btn{font-size:max(16px,calc(var(--u)*2.4));display:inline-flex;align-items:center;gap:.4em;padding:.4em 1em}
-.act .btn svg{width:1.5em;height:1.5em}
+.act{grid-area:act;flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--gap);justify-content:space-between;
+  background:#fff;border:3px solid #ce93d8;border-radius:14px;padding:6px 10px;margin:0 var(--gap) var(--gap)}
+.act .msg{flex:1 1 100%;min-width:0;font-weight:900;color:var(--pu2);font-size:max(13px,calc(var(--u)*2.2));line-height:1.6}
+.act .btns{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.act .btn{flex:1 1 0;min-width:0;font-size:max(13px,calc(var(--u)*2.4));display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:.25em .4em;min-height:46px;line-height:1.35}
+.act .btn svg{width:1.5em;height:1.5em;flex:none}
+@media (max-width:430px){.act .btn svg{display:none}}
+@media (max-width:359px){.act #bRule{flex:1 1 100%;min-height:38px}}
+@media (min-width:600px){.act .msg{flex:1 1 14em}.act .btns{flex:0 1 auto}.act .btn{flex:0 1 auto;padding:.4em 1em}}
 /* かけあわせ えんしゅつ */
 .cross{grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:var(--gap);
-  background:#fff;border:3px dashed #ce93d8;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.8);min-height:0;position:relative}
-.cross .cp{height:100%;aspect-ratio:1;max-width:24%;display:flex}
-.cross .cp svg{width:100%;height:100%}
-.cross .bw{position:relative;flex:1;height:100%;min-width:0}
-.cross .brush{position:absolute;top:22%;left:0;animation:fl-sweep 1.5s ease-in-out both}
-.cross .brush svg{width:max(54px,calc(var(--u)*8));height:auto;display:block}
-.cross .pd{position:absolute;width:max(8px,calc(var(--u)*1));height:max(8px,calc(var(--u)*1));border-radius:50%;background:#ffd23f;
-  border:1px solid #c79100;top:55%;opacity:0;animation:fl-pol 1.1s ease-out infinite}
-.cross .ct{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-weight:900;color:var(--pu2);font-size:max(14px,calc(var(--u)*1.9))}
-@keyframes fl-sweep{0%{left:0;transform:rotate(-14deg)}50%{left:calc(100% - max(54px,calc(var(--u)*8)));transform:rotate(8deg)}100%{left:0;transform:rotate(-14deg)}}
-@keyframes fl-pol{0%{opacity:0;transform:translateY(0) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--u)*-4)) scale(1.3)}}
-.row4.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.row4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.row4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.row4.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.row4.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
-.row4.n5 .chip,.row4.n6 .chip{font-size:max(11px,calc(var(--chip)*.78));padding:0 .3em}
-.row4.n5 .qc,.row4.n6 .qc{font-size:max(10px,calc(var(--chip)*.7))}
-@media (orientation:portrait){.row4.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.row4.n5,.row4.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .plant .chip.no{display:none}.plant .chip{font-size:max(11px,calc(var(--chip)*.78));padding:0 .3em}.plant .qc{font-size:max(10px,calc(var(--chip)*.7))}}
+  background:#fff;border:3px dashed #ce93d8;border-radius:14px;padding:8px;position:relative;min-height:clamp(120px,32vw,220px)}
+.cross .cp{flex:0 0 28%;max-width:200px;display:flex}
+.cross .cp svg{width:100%;height:auto}
+.cross .bw{position:relative;flex:1;align-self:stretch;min-width:0;min-height:90px}
+.cross .brush{position:absolute;top:10%;left:0;animation:fl-sweep 1.5s ease-in-out both}
+.cross .brush svg{width:54px;height:auto;display:block}
+.cross .pd{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffd23f;border:1px solid #c79100;top:45%;opacity:0;animation:fl-pol 1.1s ease-out infinite}
+.cross .ct{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-weight:900;color:var(--pu2);font-size:max(12px,calc(var(--u)*1.9));line-height:1.4}
+@keyframes fl-sweep{0%{left:4px;transform:rotate(-14deg)}50%{left:calc(100% - 66px);transform:rotate(8deg)}100%{left:4px;transform:rotate(-14deg)}}
+@keyframes fl-pol{0%{opacity:0;transform:translateY(0) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.3)}}
 /* ひんしつ（星） */
-.qs{display:flex;flex-direction:column;gap:0;width:100%;padding:0 2px}
-.qc{display:flex;justify-content:space-between;align-items:baseline;gap:.4em;font-weight:800;color:#5b4a66;font-size:max(11px,calc(var(--chip)*.8));line-height:1.3;white-space:nowrap}
-.qc .st{font-style:normal;color:#f2a30f;letter-spacing:-.06em}.qc .st s{text-decoration:none;color:#d3c8da}
-.qs.inl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 14px;width:auto}
-.qs.inl .qc{font-size:max(14px,calc(var(--u)*1.7));gap:.5em}
-.chip.dis.ok{background:#2e7d32;color:#fff;border-color:#1b5e20}.chip.dis.bad{background:#fff;color:#a03030;border-color:#d99}
-.plant .tag{position:absolute;right:5px;top:5px;z-index:2;background:#2e7d32;color:#fff;font-weight:900;border-radius:99px;padding:0 .6em;font-size:max(11px,calc(var(--chip)*.8))}
+.qs{display:flex;flex-direction:column;gap:0;width:100%;padding:0 2px;min-width:0}
+.qc{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .4em;font-weight:800;color:#5b4a66;font-size:max(11px,calc(var(--chip)*.85));line-height:1.5}
+.qc b{min-width:0}
+.qc .st{font-style:normal;color:#f2a30f;letter-spacing:-.06em;white-space:nowrap;margin-left:auto}.qc .st s{text-decoration:none;color:#d3c8da}
+.qs.inl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 14px;width:auto;max-width:100%}
+.qs.inl .qc{font-size:max(13px,calc(var(--u)*1.7));gap:0 .5em}
 .plant.locked{cursor:default}
+/* もくひょう・えらぶ がめん */
+.mode{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--gap);padding:var(--gap);overflow-y:auto;text-align:center}
+.mode>:first-child{margin-top:auto}.mode>:last-child{margin-bottom:auto}
+.mode .mh{font-weight:900;color:var(--pu2);font-size:max(18px,calc(var(--u)*3));line-height:1.5}
+.mode .mb{display:flex;flex-direction:column;gap:calc(var(--gap)*1.5);width:min(100%,960px)}
+@media (orientation:landscape){.mode .mb{flex-direction:row}.mode .mbtn{flex:1 1 0}}
+.mbtn{flex:0 0 auto;min-width:0;border:0;border-radius:18px;color:#fff;padding:14px 12px;font-weight:900;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 .25em 0 rgba(0,0,0,.22);min-height:clamp(120px,24vh,280px);text-align:center;font-family:inherit}
+.mbtn:active{transform:translateY(.2em);box-shadow:0 .05em 0 rgba(0,0,0,.22)}
+.mbtn .mi{font-size:max(30px,calc(var(--u)*5));line-height:1.2}
+.mbtn .mt{font-size:max(17px,calc(var(--u)*2.8));line-height:1.5}
+.mbtn .ms{font-size:max(12px,calc(var(--u)*1.7));font-weight:700;line-height:1.6;opacity:.97}
 /* きめる */
-.dz{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:var(--gap);padding:var(--gap);overflow:auto}
-.dzp{min-height:0;display:flex;background:#fff;border:3px solid #ce93d8;border-radius:calc(var(--u)*2);padding:var(--gap)}
+.dz{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);overflow:hidden}
+.dzp{flex:0 0 auto;display:flex;background:#fff;border:3px solid #ce93d8;border-radius:14px;padding:var(--gap);height:clamp(110px,24vh,260px);min-width:0}
 .dzp svg{width:100%;height:100%}
-.dzc{display:flex;flex-direction:column;gap:calc(var(--gap)*.6);min-width:0;justify-content:center}
-.dzh{font-weight:900;color:var(--pu2);font-size:max(18px,calc(var(--u)*3))}
+.dzc{flex:1 1 auto;min-height:0;padding-top:8px;display:flex;flex-direction:column;gap:calc(var(--gap)*.6);min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+@media (orientation:landscape){.dz{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.dzp{height:100%;min-height:0}}
+.dzh{font-weight:900;color:var(--pu2);font-size:max(17px,calc(var(--u)*3));line-height:1.5}
 .dzg{display:flex;flex-direction:column;gap:calc(var(--gap)*.4)}
-.dzl{font-weight:800;color:#6d5a78;font-size:max(14px,calc(var(--u)*1.9))}
-.dznote{font-size:max(13px,calc(var(--u)*1.6));font-weight:700;color:#7b6a85;line-height:1.4}
+.dzl{font-weight:800;color:#6d5a78;font-size:max(13px,calc(var(--u)*1.9));line-height:1.5}
+.dznote{font-size:max(12px,calc(var(--u)*1.6));font-weight:700;color:#7b6a85;line-height:1.5}
 .rule{z-index:40}
-.rcard{background:#fff;border:4px solid #ce93d8;border-radius:calc(var(--u)*2);padding:calc(var(--u)*2);max-width:min(94%,860px);max-height:96%;overflow:auto;
+.rcard{background:#fff;border:4px solid #ce93d8;border-radius:16px;padding:max(12px,calc(var(--u)*2));max-width:min(94%,860px);max-height:100%;overflow-y:auto;overflow-x:hidden;
   display:flex;flex-direction:column;gap:var(--gap);text-align:left;box-shadow:0 .4em 1.2em rgba(0,0,0,.2)}
-.rcard .rh{font-weight:900;color:var(--pu2);font-size:max(20px,calc(var(--u)*3));text-align:center}
-.rcard ol{margin:0;padding-left:1.4em;font-weight:700;color:#4a3a55;font-size:max(15px,calc(var(--u)*2));line-height:1.6}
+.rcard .rh{font-weight:900;color:var(--pu2);font-size:max(18px,calc(var(--u)*3));text-align:center;line-height:1.5}
+.rcard ol{margin:0;padding-left:1.4em;font-weight:700;color:#4a3a55;font-size:max(13px,calc(var(--u)*2));line-height:1.75}
 .rcard li{margin-bottom:.4em}
-.rcard .rn{font-weight:800;color:#c2185b;font-size:max(14px,calc(var(--u)*1.7))}
-.rcard .btn{align-self:center;font-size:max(16px,calc(var(--u)*2.4))}
+.rcard .rn{font-weight:800;color:#c2185b;font-size:max(12px,calc(var(--u)*1.7))}
+.rcard .rb{position:sticky;bottom:-2px;background:#fff;padding:8px 0 2px;text-align:center;box-shadow:0 -6px 6px #fff}
+.rcard .btn{font-size:max(15px,calc(var(--u)*2.4));max-width:100%}
 .dzo{display:flex;flex-wrap:wrap;gap:calc(var(--gap)*.7)}
-.dzo .btn{font-size:max(15px,calc(var(--u)*2));padding:.25em .8em;min-height:56px;display:inline-flex;align-items:center;gap:.4em}
-.dzo .btn i{width:1em;height:1em;border-radius:50%;border:2px solid rgba(0,0,0,.35);display:inline-block}
+.dzo .btn{font-size:max(14px,calc(var(--u)*2));padding:.25em .8em;min-height:52px;display:inline-flex;align-items:center;gap:.4em;max-width:100%;line-height:1.35}
+.dzo .btn i{width:1em;height:1em;border-radius:50%;border:2px solid rgba(0,0,0,.35);display:inline-block;flex:none}
 .dzb{display:flex;gap:var(--gap);flex-wrap:wrap}
-@media (orientation:portrait){.dz{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34%) auto}}
+.dzb .btn{font-size:max(15px,calc(var(--u)*2.4));max-width:100%;padding:.3em .9em;line-height:1.35}
 /* なまえ */
-.nm{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);overflow:auto}
-.nmtop{flex:0 0 52%;min-height:210px;display:flex;gap:var(--gap)}
-.nmp{flex:0 0 38%;min-width:0;display:flex;background:#fff;border:3px solid #ce93d8;border-radius:calc(var(--u)*2);padding:var(--gap)}
-.nmp svg{width:100%;height:100%}
-.nmr{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap);justify-content:center}
-.nmh{font-weight:900;color:var(--pu2);font-size:max(17px,calc(var(--u)*2.8));line-height:1.35}
-.nmr input{font:inherit;font-weight:900;font-size:max(20px,calc(var(--u)*3));min-height:60px;padding:.2em .6em;border:4px solid var(--pu);border-radius:calc(var(--u)*1.4);width:100%;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
-.nmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
-.nmg .btn{font-size:max(16px,calc(var(--u)*2.3));padding:.3em .4em;white-space:nowrap}
-.certb{background:#fffbea;border:calc(var(--u)*.6) double #c9a227;border-radius:calc(var(--u)*1.5);padding:var(--gap);display:flex;flex-direction:column;align-items:center;
-  gap:calc(var(--gap)*.6);width:min(92%,900px);height:min(96%,900px);box-shadow:0 .4em 1.2em rgba(0,0,0,.25)}
-.certb .c1{font-weight:900;color:#9a7b0a;font-size:calc(var(--u)*3);letter-spacing:.2em}
-.certb .dp{flex:1;min-height:0;width:100%;height:auto;aspect-ratio:auto;display:flex}
-.certb .dp svg{width:100%;height:100%}
-.certb .cname{font-weight:900;color:var(--pu2);font-size:calc(var(--u)*5);line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
-.certb .cm{font-weight:900;color:#2e7d32;font-size:max(16px,calc(var(--u)*2.4))}
+.nm{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);overflow-y:auto;overflow-x:hidden}
+.nmtop{flex:none;display:flex;flex-direction:column;gap:var(--gap)}
+.nmp{align-self:center;width:min(100%,300px);display:flex;background:#fff;border:3px solid #ce93d8;border-radius:14px;padding:var(--gap)}
+.nmp svg{width:100%;height:auto;display:block}
+.nmr{display:flex;flex-direction:column;gap:var(--gap);justify-content:center;min-width:0}
+@media (orientation:landscape){.nmtop{flex-direction:row}.nmp{flex:0 0 min(38%,560px);width:auto;align-self:flex-start}.nmr{flex:1}}
+.nmh{font-weight:900;color:var(--pu2);font-size:max(16px,calc(var(--u)*2.8));line-height:1.5}
+.nmr input{font:inherit;font-weight:900;font-size:max(18px,calc(var(--u)*3));min-height:56px;padding:.2em .6em;border:4px solid var(--pu);border-radius:14px;width:100%;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
+.nmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+@media (min-width:700px){.nmg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nmg .btn{font-size:max(14px,calc(var(--u)*2.3));padding:.3em .4em;white-space:normal;line-height:1.5;min-width:0}
+.nm .chips{justify-content:flex-start}
+.nm .chip{font-size:max(12px,calc(var(--u)*1.7))}
+.certb{background:#fffbea;border:max(5px,calc(var(--u)*.6)) double #c9a227;border-radius:14px;padding:var(--gap);display:flex;flex-direction:column;align-items:center;
+  gap:calc(var(--gap)*.6);width:min(94%,900px);box-shadow:0 .4em 1.2em rgba(0,0,0,.25);box-sizing:border-box}
+.certb .c1{font-weight:900;color:#9a7b0a;font-size:max(15px,calc(var(--u)*3));letter-spacing:.1em;line-height:1.5;text-align:center}
+.certb .dp{flex:none;width:min(100%,44vh,640px);display:flex}
+.certb .dp svg{width:100%;height:auto;display:block}
+.certb .cname{font-weight:900;color:var(--pu2);font-size:max(20px,calc(var(--u)*5));line-height:1.3;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.certb .cm{font-weight:900;color:#2e7d32;font-size:max(14px,calc(var(--u)*2.4));line-height:1.5;text-align:center}
+.certb .chip{font-size:max(12px,calc(var(--u)*2.2))}
+.certb .btn{max-width:100%;font-size:max(15px,calc(var(--u)*2.4))}
+@media (orientation:landscape) and (max-height:600px){
+  .certb{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:var(--gap);align-items:center;justify-items:center}
+  .certb .dp{grid-column:1;grid-row:1/8;width:100%}.certb>:not(.dp){grid-column:2}
+}
 /* かんせい */
 .done{position:absolute;inset:0;z-index:30;background:rgba(250,243,253,.99);display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:var(--gap);padding:var(--gap);text-align:center}
-.done .dp{height:min(46%,60vw);aspect-ratio:1;display:flex}
-.done .dp svg{width:100%;height:100%}
-.done .dt{font-weight:900;font-size:calc(var(--u)*4.2);color:var(--pu2);line-height:1.25}
-.done .chips{max-width:90%}
-.done .chip{font-size:max(16px,calc(var(--u)*2.2))}
+  justify-content:flex-start;gap:var(--gap);padding:var(--gap);text-align:center;overflow-y:auto;overflow-x:hidden}
+.done>:first-child{margin-top:auto}.done>:last-child{margin-bottom:auto}
+.done .chips{max-width:100%}
+/* ふりがなが あるとき（ハード以上）は 行の 高さを ふやす */
+.ex .gt,.ex .btn,.ex .chip,.ex .sh,.ex .msg,.ex .gnote,.ex .dzh,.ex .dzl,.ex .nmh,.ex .cm,.ex .c1,.ex .mbtn span,.ex .rcard li,.ex .rh,.ex .qc,.ex .cname,.ex .ct,.ex .gk,.ex .dznote{line-height:1.95}
+.ex .btn{padding-top:.35em;padding-bottom:.2em}
+.ex .overlay .big,.ex .overlay .big .small,.ex .overlay .big+div,.ex .overlay .tips,.ex .overlay .tips p,.ex .overlay .booth{line-height:2.1}
+/* ---- 大きな 画面（よこ向き・高さ 801px 以上）は 1 画面に ぴったり ---- */
+@media (orientation:landscape) and (min-height:801px){
+  :root{--chip:clamp(13px,min(calc(var(--u)*1.1),1vw),17px)}
+  .sh{font-size:clamp(15px,calc(var(--u)*1.8),28px)}
+  .act .msg{font-size:clamp(14px,calc(var(--u)*1.6),26px)}
+  .act .btn{font-size:clamp(15px,calc(var(--u)*1.7),28px);min-height:48px}
+  .plant .pic,.goal .gp{position:relative}
+  .plant .pic svg,.goal .gp svg{position:absolute;inset:0;width:100%;height:100%}
+  .fl{display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:minmax(210px,23%) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"goal parents" "goal act" "goal seeds"}
+  .fm{display:contents}
+  .act{margin:0}
+  .sec{min-height:0}
+  .row4{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .row4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.row4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .row4.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.row4.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .row4.n5 .chip,.row4.n6 .chip{font-size:max(11px,calc(var(--chip)*.8));padding:0 .3em}
+  .row4.n5 .qc,.row4.n6 .qc{font-size:max(11px,calc(var(--chip)*.7))}
+  .plant{min-height:0}
+  .plant .pic{flex:1 1 0;min-height:0;display:block}
+  .plant.empty{min-height:0}
+  .goal{min-height:0;align-self:stretch;align-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"t" "p" "i";border-radius:calc(var(--u)*2)}
+  .goal.free{grid-template-rows:auto minmax(0,1fr);align-content:start}
+  .goal .gp{display:block;min-height:0}
+  .grows{grid-template-columns:auto minmax(0,1fr)}
+  .cross{min-height:0;height:100%}
+  .cross .cp{height:100%;aspect-ratio:1;max-width:24%;flex:0 1 auto}
+  .cross .cp svg{height:100%}
+}
 </style></head>
 <body><main id="stage"></main>
 <script>
@@ -380,6 +450,12 @@ const LAB = (() => {
 </script>
 <script>
 "use strict";
+/* ============ ことば（ハード以上は 漢字＋ふりがな）============ */
+// {漢字|よみ} と書くと、ハード以上では <ruby> になる。tx(やさしい文, 漢字の文)：HTML 用／tp(…)：ふりがなの 無い 文字だけ（トースト・ラベル用）
+const rubify = s => s.replace(/\{([^|}]+)\|([^}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>");
+const plain = s => s.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
+const tx = (e, x) => LAB.expert ? rubify(x) : e;
+const tp = (e, x) => LAB.expert ? plain(x) : e;
 /* ============ あじさいの え ============ */
 const KEYS = ["color", "shape", "type", "form"];
 const COLS_REAL = ["white", "pink", "blue", "purple"];
@@ -387,12 +463,13 @@ const COLS_FREE = ["white", "pink", "blue", "purple", "red", "orange", "yellow",
 const VALS = { color: COLS_FREE.slice(), shape: ["round", "pointed", "fringe"], type: ["single", "double"], form: ["temari", "gakuzaki"] };
 const JP = { color: { white: "しろ", pink: "ピンク", blue: "あお", purple: "むらさき", red: "あか", orange: "オレンジ", yellow: "きいろ", green: "みどり", sky: "みずいろ", rainbow: "にじいろ" },
   shape: { round: "まる", pointed: "とがり", fringe: "フリンジ" }, type: { single: "ひとえ", double: "やえ" }, form: { temari: "てまり", gakuzaki: "がくざき" } };
-const JPX = { color: { white: "白", pink: "ピンク", blue: "青", purple: "紫" },
-  shape: { round: "丸弁", pointed: "剣弁", fringe: "フリンジ" }, type: { single: "一重", double: "八重" }, form: { temari: "手まり咲き", gakuzaki: "がく咲き" } };
+const JPXM = { color: { white: "白", pink: "ピンク", blue: "青", purple: "{紫|むらさき}", red: "赤", orange: "オレンジ", yellow: "黄", green: "緑", sky: "水色", rainbow: "{虹色|にじいろ}" },
+  shape: { round: "{丸弁|まるべん}", pointed: "{剣弁|けんべん}", fringe: "フリンジ" }, type: { single: "{一重|ひとえ}", double: "{八重|やえ}" }, form: { temari: "手まり{咲|ざ}き", gakuzaki: "{額咲|がくざ}き" } };
 const KEYJP = { color: "いろ", shape: "がくの かたち", type: "さきかた", form: "はなの かたち" };
-const KEYJPX = { color: "色", shape: "がく片の形", type: "咲き方", form: "花の形" };
-const jp = (k, v) => (LAB.expert ? JPX : JP)[k][v];
-const keyjp = k => (LAB.expert ? KEYJPX : KEYJP)[k];
+const KEYJPXM = { color: "色", shape: "がく{片|へん}の{形|かたち}", type: "{咲|さ}き{方|かた}", form: "{花|はな}の{形|かたち}" };
+const jp = (k, v) => LAB.expert ? rubify(JPXM[k][v]) : JP[k][v];
+const jpp = (k, v) => LAB.expert ? plain(JPXM[k][v]) : JP[k][v];
+const keyjp = k => LAB.expert ? rubify(KEYJPXM[k]) : KEYJP[k];
 // 優性の順（ゲーム上の設定。スーパーハードで使う）：左ほど強い
 const DOM = { color: ["blue", "purple", "pink", "white"], shape: ["round", "pointed", "fringe"], type: ["single", "double"], form: ["temari", "gakuzaki"] };
 const domOf = (k, a, b) => DOM[k].indexOf(a) <= DOM[k].indexOf(b) ? a : b;
@@ -459,7 +536,7 @@ function leaf(tx, ty, rot, L, W, tone, weak, sd) {
 }
 const hq = (i, m) => hv(i * m + 3) * 2;                 // -1〜1 の ならべかたで きまる ばらつき
 const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
-// 品質：t.q = { u: そろい, s: 花房の大きさ, c: しまり }（1〜5）。t.lw に 弱い因子が あれば 葉に うどんこ病
+// 品質：t.q = { u: そろい, s: 花房の大きさ, c: 装飾花の数 }（1〜5）。t.lw に 弱い因子が あれば 葉に うどんこ病
 function drawAjisai(t, size) {
   const q = t.q || { u: 5, s: 5, c: 5 }, weak = !!(t.lw && (t.lw[0] || t.lw[1]));
   const ju = (5 - q.u) / 4, kc = (q.c - 1) / 4, gap = 1 - kc, sc = 0.55 + 0.1125 * (q.s - 1), fm = 0.58 + 0.42 * kc;
@@ -499,32 +576,44 @@ function drawAjisai(t, size) {
 }
 const BRUSH = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 43L27 21" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/><path d="M25 23L32 16" stroke="#9aa0a6" stroke-width="6.5"/><path d="M31 17C34 8 40 5 45 3C44 9 41 15 34 21Z" fill="#f2c14e" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="43" cy="6" r="2.6" fill="#ffe27a"/></svg>`;
 
+
 /* ============ ゲーム ============ */
-// maxGen＝選抜の回数、seeds＝1回の苗、parents＝親の棚、guar＝1株は見た目が最も理想に近い組合せ、check＝見た目の一致チェック、stars＝品質を星で出す
+// モード：free＝好きな花をつくる（目標なし／点数＝品質 3 つで 1000 点）、aim＝ねらいどおりの花を育成する（理想を決める）
+// maxGen＝選抜の回数、seeds＝1回の苗、parents＝親の棚、guar＝1株は見た目が最も理想に近い組合せ、check＝見た目の一致チェック（aim のみ）、stars＝品質を星で出す
+const MODES = { easy: ["free"], normal: ["free", "aim"], hard: ["free", "aim"], super: ["aim"] };
+const MODE_TXT = { free: ["すきな はなを つくる", "{好|す}きな 花を つくる"], aim: ["ねらいどおりの はなを そだてる", "ねらいどおりの 花を{育成|いくせい}する"] };
+const modeName = m => tx(MODE_TXT[m][0], MODE_TXT[m][1]);
 const CFG = { easy: { maxGen: 2, seeds: 3, parents: 3, guar: true, check: true, stars: true }, normal: { maxGen: 3, seeds: 3, parents: 4, guar: false, check: true, stars: true },
   hard: { maxGen: 3, seeds: 4, parents: 4, guar: false, check: false, stars: false }, super: { maxGen: 4, seeds: 4, parents: 4, guar: false, check: false, stars: false, hidden: true } };
 const QK = ["u", "s", "c"];
-const QJP = { u: "そろい", s: "大きさ", c: "しまり" }, QJPX = { u: "そろい", s: "花房の大きさ", c: "しまり" };
+const QJP = { u: "そろい", s: "はなふさの おおきさ", c: "そうしょくかの かず" };
+const QJPX = { u: "{装飾花|そうしょくか}のそろい", s: "{花房|はなぶさ}の大きさ", c: "{装飾花|そうしょくか}の数" };
 const QLOW = [1, 2, 2, 3], QMID = [2, 3, 3, 4], QHI = [4, 5, 5, 5];
-let S = null, runId = 0, goal = null, curLevel = "normal";
+let S = null, runId = 0, goal = null, curLevel = "normal", curMode = "aim";
 const $ = s => LAB.stage.querySelector(s);
 function later(fn, ms) { const id = runId; return setTimeout(() => { if (id === runId) fn(); }, ms); }
 const rt = () => { const t = {}; KEYS.forEach(k => t[k] = LAB.pick(VALS[k])); return t; };
-const matchN = t => KEYS.filter(k => t[k] === S.goal[k]).length;
+const matchN = t => S.goal ? KEYS.filter(k => t[k] === S.goal[k]).length : 0;
 const isWeak = t => !!(t.lw && (t.lw[0] || t.lw[1]));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function clearGame() { Array.from(LAB.stage.children).forEach(c => { if (!c.classList.contains("overlay") && c.id !== "labtoast") c.remove(); }); }
 const qOf = pool => ({ u: LAB.pick(pool), s: LAB.pick(pool), c: LAB.pick(pool) });
 // 品質：子の値 ＝ 両親の平均 ＋ ばらつき（−1.5〜＋1.5）を 四捨五入して 1〜5
 const qChild = (a, b) => { const q = {}; QK.forEach(k => q[k] = clampN(Math.round((a.q[k] + b.q[k]) / 2 + LAB.rand(-1.5, 1.5)), 1, 5)); return q; };
-// 点数（満点 1000）。easy〜hard：見た目 4×150＋品質 3×最大133／super：見た目 4×125＋品質 3×最大100＋病気に強い 200
-function scoreParts(t, hidden) {
-  const m = matchN(t), QP = hidden ? { 5: 100, 4: 67, 3: 33 } : { 5: 133, 4: 89, 3: 44 };
+// 点数（満点 1000）。
+//  好きな花（free）：品質 3 つ × 1000/3（5＝満点、4＝2/3、3＝1/3、2 以下＝0）
+//  ねらいどおり（aim）easy〜hard：見た目 4×150＋品質 3×最大133／super：見た目 4×125＋品質 3×最大100＋病気に強い 200
+function scoreParts(t) {
+  if (S.mode === "free") {
+    const f = { 5: 1, 4: 2 / 3, 3: 1 / 3 }, qual = Math.round(QK.reduce((a, k) => a + (f[t.q[k]] || 0), 0) * 1000 / 3);
+    return { m: 0, app: 0, qual, dis: 0, total: qual };
+  }
+  const hidden = S.hidden, m = matchN(t), QP = hidden ? { 5: 100, 4: 67, 3: 33 } : { 5: 133, 4: 89, 3: 44 };
   const app = m * (hidden ? 125 : 150), qual = QK.reduce((a, k) => a + (QP[t.q[k]] || 0), 0), dis = hidden && !isWeak(t) ? 200 : 0;
   let total = app + qual + dis; if (!hidden && m === 4 && QK.every(k => t.q[k] === 5)) total = 1000;
   return { m, app, qual, dis, total };
 }
-const scoreOf = t => scoreParts(t, S.hidden).total;
+const scoreOf = t => scoreParts(t).total;
 
 /* ---- スーパーハード：かくれた性質（各特徴 2つの因子。見た目は優性） ---- */
 // g＝因子、lw＝連鎖している「病気によわい因子」（g[lk] の 2つに 対応。true＝よわい因子あり）、q＝品質
@@ -549,7 +638,13 @@ function genShelfSuper(goal) {
     return phenoOf(g, [w, w], qOf(sp.pool), sp.w === "E" ? { elite: true } : {});
   }));
 }
+// 好きな花：目標なし。品質の ばらつきが ある 親を ならべる（いろは かさならない ように）
+function genShelfFree(n) {
+  const pools = n === 3 ? [QLOW, QHI, QHI] : [QLOW, QHI, QMID, QHI], cols = LAB.shuffle(VALS.color);
+  return LAB.shuffle(pools.map((pool, i) => { const t = { q: qOf(pool) }; KEYS.forEach(k => t[k] = LAB.pick(VALS[k])); t.color = cols[i]; return t; }));
+}
 function genShelf(goal, lv) {
+  if (S.mode === "free") return genShelfFree(CFG[lv].parents);
   if (lv === "super") return genShelfSuper(goal);
   // りそうの 特徴を 多く もつ おやほど 品質が ひくい。品質の たかい おやは 特徴を 1つしか もたない
   const ks = LAB.shuffle(KEYS), n = CFG[lv].parents;
@@ -574,27 +669,29 @@ function makeSeeds(A, B) {
     }
     const t = { q };
     KEYS.forEach(k => {
-      if (cf.guar && i === 0 && (A[k] === S.goal[k] || B[k] === S.goal[k])) t[k] = S.goal[k];   // 両親が持つ範囲で りそうに最も近い1株
-      else t[k] = Math.random() < 0.5 ? A[k] : B[k];                                              // ふつうは 1/2ずつ
+      if (cf.guar && S.goal && i === 0 && (A[k] === S.goal[k] || B[k] === S.goal[k])) t[k] = S.goal[k];   // 両親が持つ範囲で りそうに最も近い1株
+      else t[k] = Math.random() < 0.5 ? A[k] : B[k];                                                        // ふつうは 1/2ずつ
     });
     out.push(t);
   }
   return LAB.shuffle(out);
 }
-const qLabel = k => (S && S.ex ? QJPX : QJP)[k];
+const qLabel = k => LAB.expert ? rubify(QJPX[k]) : QJP[k];
 function qHTML(t, inl) {
   return `<div class="qs${inl ? " inl" : ""}">` + QK.map(k => `<span class="qc"><b>${qLabel(k)}</b><i class="st">${"★".repeat(t.q[k])}<s>${"☆".repeat(5 - t.q[k])}</s></i></span>`).join("") + "</div>";
 }
-function disChip(t) { return S.hidden ? `<span class="chip dis ${isWeak(t) ? "bad" : "ok"}">うどんこ病に ${isWeak(t) ? "よわい" : "つよい"}</span>` : ""; }
+// 見た目の 形質を 文字タグで（エリート親の しるし・スーパーは うどんこ病も）。遺伝子型は 出さない
 function chipsHTML(t) {
-  return KEYS.map(k => { const ok = S.check && t[k] === S.goal[k];
+  const el = t.elite ? `<span class="chip elite">${tx("エリート おや", "エリート{親|おや}")}</span>` : "";
+  const tr = KEYS.map(k => { const ok = S.check && S.goal && t[k] === S.goal[k];
     return `<span class="chip ${ok ? "ok" : "no"}">${ok ? "✔" : ""}${jp(k, t[k])}</span>`; }).join("");
+  const dis = S.hidden ? `<span class="chip dis ${isWeak(t) ? "bad" : "ok"}">${tx("", `うどんこ{病|びょう}に${isWeak(t) ? "{弱|よわ}い" : "{強|つよ}い"}`)}</span>` : "";
+  return el + tr + dis;
 }
 function cardEl(t, kind, i) {
   const d = document.createElement("div");
   d.className = "plant " + kind; d.dataset.kind = kind; d.dataset.i = i; if (kind !== "locked") { d.setAttribute("role", "button"); d.tabIndex = 0; }
-  d.innerHTML = `<span class="badge"></span>${t.elite ? `<span class="tag">エリート親</span>` : ""}<div class="pic">${drawAjisai(t, null)}</div>` +
-    (S.showChips ? `<div class="chips">${chipsHTML(t)}</div>` : "") + (S.stars ? qHTML(t) : "");
+  d.innerHTML = `<span class="badge"></span><div class="pic">${drawAjisai(t, null)}</div><div class="chips">${chipsHTML(t)}</div>` + (S.stars ? qHTML(t) : "");
   return d;
 }
 function emptySlots() {
@@ -605,20 +702,25 @@ function renderParents() {
   const row = $("#shelf"); row.innerHTML = ""; row.className = "row4 n" + S.parents.length;
   S.parents.forEach((p, i) => row.append(cardEl(p.t, p.locked ? "locked" : "parent", i)));
 }
-/* ---- 1. りそうの はなを きめる ---- */
+// スマホなど スクロールする 画面で、見せたい 場所まで 自動で うごかす
+function scrollFm(el) {
+  const fm = $("#fm"); if (!fm || fm.scrollHeight <= fm.clientHeight + 2) return;
+  const top = el ? el.getBoundingClientRect().top - fm.getBoundingClientRect().top + fm.scrollTop - 6 : 0;
+  try { fm.scrollTo({ top, behavior: "smooth" }); } catch (e) { fm.scrollTop = top; }
+}
+/* ---- 1. りそうの はなを きめる（ねらいどおり） ---- */
 function showDesign() {
-  const ex = LAB.expert;
-  clearGame(); LAB.setInfo(ex ? "① 理想の花を設定" : "① はなを きめる");
-  const el = LAB.el(`<div class="dz" id="dz"><div class="dzp" id="dzp"></div><div class="dzc"><div class="dzh">${ex ? "① 作出する品種の目標を設定" : "① すきな あじさいを きめよう！"}</div>
-    ${ex ? "" : `<div class="dznote">※ ゲームでは すきな いろを えらべるよ。ほんものの あじさいは、しろ・ピンク・あお・むらさきが おおいよ</div>`}
+  clearGame(); LAB.setInfo(tp("① はなを きめる", "① 理想の花を決める"));
+  const el = LAB.el(`<div class="dz" id="dz"><div class="dzp" id="dzp"></div><div class="dzc"><div class="dzh">${tx("① ねらう あじさいを きめよう！", "① {理想|りそう}の 花を{決|き}めよう")}</div>
+    ${LAB.expert ? "" : `<div class="dznote">※ ゲームでは すきな いろを えらべるよ。ほんものの あじさいは、しろ・ピンク・あお・むらさきが おおいよ</div>`}
     <div id="dzg" class="dzg"></div>
-    <div class="dzb"><button class="btn blue" id="bRnd">🎲 ${ex ? "ランダム" : "おまかせ"}</button><button class="btn orange" id="bOk">${ex ? "これに決定" : "これに きめた！"}</button></div></div></div>`);
+    <div class="dzb"><button class="btn blue" id="bRnd">🎲 ${tx("おまかせ", "ランダム")}</button><button class="btn orange" id="bOk">${tx("これに きめた！", "これに{決定|けってい}")}</button></div></div></div>`);
   LAB.stage.insertBefore(el, LAB.stage.firstChild);
   const g = $("#dzg");
   KEYS.forEach(k => {
     const grp = LAB.el(`<div><div class="dzl">${keyjp(k)}</div><div class="dzo"></div></div>`), box = grp.querySelector(".dzo");
     VALS[k].forEach(v => {
-      const b = LAB.el(`<button class="btn sub" data-k="${k}" data-v="${v}">${k === "color" ? `<i style="background:${SWATCH(v)}"></i>` : ""}${jp(k, v)}</button>`);
+      const b = LAB.el(`<button class="btn sub" data-k="${k}" data-v="${v}">${k === "color" ? `<i style="background:${SWATCH(v)}"></i>` : ""}<span>${jp(k, v)}</span></button>`);
       b.addEventListener("click", () => { LAB.sfx("tap"); goal[k] = v; paintDesign(); });
       box.append(b);
     });
@@ -636,74 +738,97 @@ function paintDesign() {
 /* ---- 2. こうはい と せんばつ ---- */
 function startBreeding() {
   clearGame();
-  const cf = CFG[curLevel];
-  S = { level: curLevel, ex: LAB.expert, hidden: !!cf.hidden, showChips: !LAB.expert, stars: !!cf.stars, maxGen: cf.maxGen, check: cf.check, goal: Object.assign({}, goal), gen: 1, phase: "pick", busy: false, sel: [], seeds: [], seedSel: -1,
+  const cf = CFG[curLevel], free = curMode === "free";
+  S = { level: curLevel, mode: curMode, ex: LAB.expert, hidden: !!cf.hidden, stars: !!cf.stars, maxGen: cf.maxGen, check: !free && cf.check, goal: free ? null : Object.assign({}, goal), gen: 1, phase: "pick", busy: false, sel: [], seeds: [], seedSel: -1,
         shelf: [], parents: [], final: null, lk: null, said: false };
   if (cf.hidden) { const cand = KEYS.filter(k => DOM[k].indexOf(goal[k]) < DOM[k].length - 1); S.lk = LAB.pick(cand.length ? cand : KEYS); }
   S.shelf = genShelf(S.goal, curLevel); S.parents = S.shelf.map(t => ({ t }));
   const ex = S.ex;
-  const rows = KEYS.map(k => `<span class="gk">${keyjp(k)}</span><span class="chip">${jp(k, S.goal[k])}</span>`).join("");
-  const qnote = ex ? `品質（そろい・花房の大きさ・しまり）は 5 が最良${S.hidden ? "。うどんこ病に強い株がよい" : ""}`
-    : `ひんしつ（そろい・おおきさ・しまり）は ★5 が いちばん！`;
-  const root = LAB.el(`<div class="fl" id="fl">
-    <section class="goal"><div class="gt">${ex ? "理想の花" : "りそうの はな"}</div><div class="gp">${drawAjisai(S.goal, null)}</div>
-      <div class="gi"><div class="grows">${rows}</div>
-      <div class="gnote">${qnote}<br><b id="gen"></b></div></div></section>
+  const rows = free ? "" : KEYS.map(k => `<span class="gk">${keyjp(k)}</span><span class="chip">${jp(k, S.goal[k])}</span>`).join("");
+  const qnote = tx("ひんしつ（そうしょくかの かず・そろい・はなふさの おおきさ）は ★5 が いちばん！",
+    `{品質|ひんしつ}（{装飾花|そうしょくか}の数・{装飾花|そうしょくか}のそろい・{花房|はなぶさ}の大きさ）は 5 が{最良|さいりょう}${S.hidden ? "。うどんこ{病|びょう}に{強|つよ}い{株|かぶ}がよい" : ""}`);
+  const goalHTML = free
+    ? `<section class="goal free"><div class="gt">${tx("すきな はなを つくろう", "{好|す}きな 花を つくろう")}</div>
+        <div class="gi"><div class="gnote">${tx("もくひょうは なし。いろいろ かけあわせて、いちばん すきな はなを つくろう！", "目標は なし。いろいろ{交配|こうはい}して、一番{気|き}に{入|い}った 花を つくろう！")}</div>
+        <div class="gnote">${qnote}<br><b id="gen"></b></div></div></section>`
+    : `<section class="goal"><div class="gt">${tx("りそうの はな", "{理想|りそう}の 花")}</div><div class="gp">${drawAjisai(S.goal, null)}</div>
+        <div class="gi"><div class="grows">${rows}</div><div class="gnote">${qnote}<br><b id="gen"></b></div></div></section>`;
+  const root = LAB.el(`<div class="fl" id="fl"><div class="fm" id="fm">${goalHTML}
     <section class="sec parents"><div class="sh" id="psh"></div><div class="row4" id="shelf"></div></section>
+    <section class="sec seeds"><div class="sh">🌱 ${tx("さいた なえ", "{咲|さ}いた{苗|なえ}")} <small>${free ? tx("いちばん すきな 1つを えらぶ（せんばつ）", "気に入った 1{株|かぶ}を{選抜|せんばつ}") : tx("いちばん りそうに ちかい 1つを えらぶ（せんばつ）", "{理想|りそう}に最も{近|ちか}い 1{株|かぶ}を{選抜|せんばつ}")}</small></div><div class="row4" id="seedrow"></div></section></div>
     <section class="act"><div class="msg" id="msg"></div><div class="btns">
-      ${S.hidden ? `<button class="btn sub" id="bRule">遺伝のきまり</button>` : ""}
-      <button class="btn" id="bCross">${BRUSH}${ex ? "交配する" : "かけあわせる"}</button>
-      <button class="btn orange" id="bKeep">${ex ? "この苗を選抜" : "この なえを えらぶ"}</button></div></section>
-    <section class="sec seeds"><div class="sh">🌱 ${ex ? "咲いた苗 <small>理想に最も近い 1株を選抜</small>" : "さいた なえ <small>いちばん りそうに ちかい 1つを えらぶ（せんばつ）</small>"}</div><div class="row4" id="seedrow"></div></section></div>`);
+      <button class="btn sub" id="bRule"><span>${S.hidden ? tx("", "{遺伝|いでん}のきまり") : tx("ひんしつの みかた", "{品質|ひんしつ}の{見方|みかた}")}</span></button>
+      <button class="btn" id="bCross">${BRUSH}<span>${tx("かけあわせる", "{交配|こうはい}する")}</span></button>
+      <button class="btn orange" id="bKeep"><span>${tx("この なえを えらぶ", "この{苗|なえ}を{選抜|せんばつ}")}</span></button></div></section></div>`);
   LAB.stage.insertBefore(root, LAB.stage.firstChild);
   renderParents(); emptySlots();
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("plant")) { e.preventDefault(); e.target.click(); } });
   $("#bCross").addEventListener("click", doCross);
   $("#bKeep").addEventListener("click", doKeep);
-  if (S.hidden) { $("#bRule").addEventListener("click", () => { LAB.sfx("tap"); showRule(false); }); showRule(true); }
+  $("#bRule").addEventListener("click", () => { LAB.sfx("tap"); showRule(false); });
+  showRule(true);
   upd();
 }
+// ルールのカード：super は「遺伝のきまり」、それ以外は「品質の見方」。品質が はじめて 出る ここで「装飾花」も せつめい
 function showRule(first) {
-  const lkTxt = `${keyjp(S.lk)}（${jp(S.lk, S.goal[S.lk])}）`;
-  const el = LAB.el(`<div class="done rule"><div class="rcard"><div class="rh">遺伝のきまり</div>
-    <ol><li>各株は、特徴ごとに <b>2つの因子</b>を持つ。見た目には強い方（<b>優性</b>）が現れ、苗は両親から因子を <b>1つずつ</b>受けつぐ。<br>
-    優性の順（強い＞弱い）：咲き方 一重＞八重／花の形 手まり咲き＞がく咲き／がく片 丸弁＞剣弁＞フリンジ／色 青＞紫＞ピンク＞白</li>
-    <li>ねらった特徴 <b>${lkTxt}</b> と、<b>うどんこ病によわい</b>性質は、となりあって（連鎖して）いて、いっしょに受けつがれやすい。2つが離れる（組みかえ）確率は <b>20%</b>。</li>
-    <li>うどんこ病によわい株は、葉に<b>白い粉のような斑点</b>が出る。</li>
-    <li>棚の <b>エリート親</b>は、病気に強く品質がよい。<b>エリート親と戻し交雑</b>をくり返し、まれに出る「特徴あり・病気に強い」苗を選ぼう。</li></ol>
-    <div class="rn">※ ゲーム用に単純化したモデルです</div>
-    <button class="btn orange" id="bRuleOk">${first ? "選抜を始める" : "閉じる"}</button></div></div>`);
+  const def = tx("そうしょくか ＝ はなびらの ように みえる がく。たくさん あると はなふさが こんもり みえる", "{装飾花|そうしょくか}＝ 花びらのように{見|み}える がく。たくさん あると{花房|はなぶさ}が こんもり{見|み}える");
+  let head, items;
+  if (S.hidden) {
+    const lkTxt = `${keyjp(S.lk)}（${jp(S.lk, S.goal[S.lk])}）`;
+    head = tx("", "{遺伝|いでん}のきまり");
+    items = [
+      `各{株|かぶ}は、{特徴|とくちょう}ごとに <b>2つの{因子|いんし}</b>を持つ。見た目には強い方（<b>{優性|ゆうせい}</b>）が{現|あらわ}れ、{苗|なえ}は{両親|りょうしん}から{因子|いんし}を <b>1つずつ</b>{受|う}けつぐ。<br>
+       {優性|ゆうせい}の順（強い＞弱い）：{咲|さ}き方 {一重|ひとえ}＞{八重|やえ}／{花|はな}の{形|かたち} 手まり{咲|ざ}き＞{額咲|がくざ}き／がく{片|へん} {丸弁|まるべん}＞{剣弁|けんべん}＞フリンジ／色 青＞{紫|むらさき}＞ピンク＞白`,
+      `ねらった{特徴|とくちょう} <b>${lkTxt}</b> と、<b>うどんこ{病|びょう}に{弱|よわ}い</b>性質は、となりあって（{連鎖|れんさ}して）いて、いっしょに{受|う}けつがれやすい。2つが{離|はな}れる（{組|く}みかえ）{確率|かくりつ}は <b>20%</b>。`,
+      `うどんこ{病|びょう}に{弱|よわ}い{株|かぶ}は、{葉|は}に<b>白い{粉|こな}のような{斑点|はんてん}</b>が出る。`,
+      `{棚|たな}の <b>エリート{親|おや}</b>は、病気に強く{品質|ひんしつ}がよい。<b>エリート{親|おや}と{戻|もど}し{交雑|こうざつ}</b>をくり返し、まれに出る「{特徴|とくちょう}あり・病気に強い」{苗|なえ}を選ぼう。`,
+      `{品質|ひんしつ}は 3つ（{装飾花|そうしょくか}の数・{装飾花|そうしょくか}のそろい・{花房|はなぶさ}の大きさ）。数値は出ないので、絵で{判断|はんだん}しよう。${def}`];
+    items = items.map(rubify);
+  } else if (LAB.expert) {
+    head = "{品質|ひんしつ}の{見方|みかた}";
+    items = [`{品質|ひんしつ}は 3つ（{装飾花|そうしょくか}の数・{装飾花|そうしょくか}のそろい・{花房|はなぶさ}の大きさ）。数値は出ないので、絵で{判断|はんだん}しよう。`,
+      def, `{装飾花|そうしょくか}の数が少ないと、{花房|はなぶさ}にすき間が見える。そろいは、{装飾花|そうしょくか}の大きさ・色のそろい方。`,
+      S.mode === "free" ? "気に入った 1{株|かぶ}が出るまで{交配|こうはい}・{選抜|せんばつ}をくり返し、最後に選んだ 1{株|かぶ}に{名前|なまえ}を付けよう。点数は{品質|ひんしつ}で決まる。"
+        : "{理想|りそう}に近い{特徴|とくちょう}をもち、{品質|ひんしつ}の高い{苗|なえ}を選ぼう。"].map(rubify);
+    head = rubify(head);
+  } else {
+    head = "ひんしつの みかた";
+    items = ["ひんしつは 3つ。どれも ★5 が いちばん いいよ！", def,
+      "そうしょくかの かずが すくないと、はなふさに すきまが みえるよ。そろいは、そうしょくかの おおきさや いろが そろって いるほど ★が ふえるよ。",
+      S.mode === "free" ? "すきな はなが できるまで かけあわせて えらぼう。さいごに えらんだ 1つに なまえを つけるよ。てんすうは ひんしつで きまるよ。" : "りそうの はなに ちかい ✔ が おおくて、ひんしつの たかい なえを えらぼう！"];
+  }
+  const el = LAB.el(`<div class="done rule"><div class="rcard"><div class="rh">${S.hidden ? rubify(head) : head}</div>
+    <ol>${items.map(i => `<li>${i}</li>`).join("")}</ol>
+    ${S.hidden ? `<div class="rn">${tx("", "※ ゲーム用に{単純化|たんじゅんか}したモデルです")}</div>` : ""}
+    <div class="rb"><button class="btn orange" id="bRuleOk">${first ? (S.hidden ? tx("", "{選抜|せんばつ}を{始|はじ}める") : tx("はじめる", "{始|はじ}める")) : tx("とじる", "{閉|と}じる")}</button></div></div></div>`);
   LAB.stage.insertBefore(el, $("#labtoast"));
   el.querySelector("#bRuleOk").addEventListener("click", () => { LAB.sfx("tap"); el.remove(); });
 }
 function need() { return S.gen === 1 ? 2 : 1; }
+function msgText(key) {
+  const aim = S.mode === "aim";
+  switch (key) {
+    case "pick0": return S.gen === 1
+      ? tx(S.check ? "おやを 2つ えらぼう！ ✔ と ★ を みて えらぶのが ヒント！" : S.stars ? "おやを 2つ タッチして えらぼう！ ★の おおい おやが いいよ" : "おやを 2つ タッチして えらぼう！", "{交配|こうはい}する{親株|おやかぶ}を 2{株|かぶ} 選択")
+      : tx("もう かたほうの おやを 1つ えらぼう！（① は まえに えらんだ なえ）", `もう一方の{親株|おやかぶ}を選択（① は前回の{選抜株|せんばつかぶ}）${S.hidden ? "。エリート{親|おや}との{戻|もど}し{交雑|こうざつ}が有効" : ""}`);
+    case "pick1": return tx("もう 1つ おやを えらんでね！", "もう 1{株|かぶ}、{親株|おやかぶ}を選択");
+    case "pick2": return tx("「かけあわせる」を おしてね！", "「{交配|こうはい}する」を押す");
+    case "cross": return tx("ふでで かふんを つけているよ…", "{筆|ふで}で{花粉|かふん}を付けて{交配|こうはい}中…");
+    case "seeds0": return tx(aim ? "なえの なかから、いちばん りそうに ちかい 1つを えらぼう！（★も みてね）" : "なえの なかから、いちばん すきな 1つを えらぼう！（★も みてね）",
+      aim ? "{苗|なえ}の中から、{理想|りそう}に最も近い 1{株|かぶ}を{選抜|せんばつ}（{品質|ひんしつ}も見よう）" : "{苗|なえ}の中から、一番気に入った 1{株|かぶ}を{選抜|せんばつ}（{品質|ひんしつ}も見よう）");
+    case "seeds1": return tx("「この なえを えらぶ」を おしてね！", "「この{苗|なえ}を{選抜|せんばつ}」を押す");
+    default: return "";
+  }
+}
 function upd() {
   const root = $("#fl"); if (!root) return;
-  const msgs = S.ex ? {
-    pick0: S.gen === 1 ? "交配する親株を 2株 選択" : (S.hidden ? "もう一方の親株を選択（① は前回の選抜株。エリート親との戻し交雑が有効）" : "もう一方の親株を選択（① は前回の選抜株）"),
-    pick1: "もう 1株、親株を選択",
-    pick2: "「交配する」を押す",
-    cross: "筆で花粉を付けて交配中…",
-    seeds0: "苗の中から、理想に最も近い 1株を選抜（品質も見よう）",
-    seeds1: "「この苗を選抜」を押す",
-    end: ""
-  } : {
-    pick0: S.gen === 1 ? (S.check ? "おやを 2つ えらぼう！ ✔ と ★ を みて えらぶのが ヒント！" : "おやを 2つ タッチして えらぼう！") : "もう かたほうの おやを 1つ えらぼう！（① は まえに えらんだ なえ）",
-    pick1: "もう 1つ おやを えらんでね！",
-    pick2: "「かけあわせる」を おしてね！",
-    cross: "ふでで かふんを つけているよ…",
-    seeds0: "なえの なかから、いちばん りそうに ちかい 1つを えらぼう！（★も みてね）",
-    seeds1: "「この なえを えらぶ」を おしてね！",
-    end: ""
-  };
   const have = S.phase === "pick" ? (S.gen === 1 ? S.sel.length : (S.sel.length > 1 ? 1 : 0)) : 0;
   const key = S.phase === "pick" ? (have >= need() ? "pick2" : "pick" + have) : S.phase === "seeds" ? (S.seedSel >= 0 ? "seeds1" : "seeds0") : S.phase;
-  $("#msg").textContent = (S.phase === "seeds" && S.note && S.seedSel < 0) ? S.note : msgs[key];
-  LAB.setInfo(S.ex ? `選抜 ${S.gen} / ${S.maxGen}` : `せんばつ ${S.gen} / ${S.maxGen}`);
-  $("#gen").textContent = S.ex ? `${S.gen}回目の選抜（全${S.maxGen}回）` : `${S.gen}かいめの せんばつ（ぜんぶで ${S.maxGen}かい）`;
-  $("#psh").innerHTML = S.ex ? `🌿 親株の棚 <small>${S.gen === 1 ? "2株をタッチして選択" : "① は選抜した苗。もう 1株を選択"}</small>`
-    : `🌿 おやの たな <small>${S.gen === 1 ? "2つ タッチして えらぶ" : "① は えらんだ なえ。もう 1つ えらぶ"}</small>`;
+  $("#msg").innerHTML = (S.phase === "seeds" && S.note && S.seedSel < 0) ? S.note : msgText(key);
+  LAB.setInfo(tp(`せんばつ ${S.gen} / ${S.maxGen}`, `選抜 ${S.gen} / ${S.maxGen}`));
+  $("#gen").innerHTML = tx(`${S.gen}かいめの せんばつ（ぜんぶで ${S.maxGen}かい）`, `${S.gen}回目の{選抜|せんばつ}（全${S.maxGen}回）`);
+  $("#psh").innerHTML = `🌿 ${tx("おやの たな", "{親株|おやかぶ}の{棚|たな}")} <small>${S.gen === 1 ? tx("2つ タッチして えらぶ", "2{株|かぶ}をタッチして選択") : tx("① は えらんだ なえ。もう 1つ えらぶ", "① は{選抜|せんばつ}した{苗|なえ}。もう 1{株|かぶ}を選択")}</small>`;
   root.querySelectorAll("#shelf .plant").forEach((c, i) => {
     const idx = S.sel.indexOf(i);
     c.classList.toggle("sel", idx >= 0);
@@ -737,8 +862,9 @@ function doCross() {
   const dots = [8, 22, 36, 50, 64, 78].map((x, i) => `<i class="pd" style="left:${x}%;animation-delay:${(i * 0.17).toFixed(2)}s"></i>`).join("");
   row.className = "row4";
   row.innerHTML = `<div class="cross"><div class="cp">${drawAjisai(S.pa.t, null)}</div>
-    <div class="bw"><div class="brush">${BRUSH}</div>${dots}<div class="ct">${S.ex ? "授粉・交配中…" : "かふんを つけて かけあわせ中…"}</div></div>
+    <div class="bw"><div class="brush">${BRUSH}</div>${dots}<div class="ct">${tx("かふんを つけて かけあわせ中…", "{授粉|じゅふん}・{交配|こうはい}中…")}</div></div>
     <div class="cp">${drawAjisai(S.pb.t, null)}</div></div>`;
+  scrollFm($(".seeds"));
   later(() => {
     row.innerHTML = ""; row.className = "row4 n" + n;
     S.seeds.forEach((t, i) => {
@@ -747,8 +873,8 @@ function doCross() {
     });
     later(() => {
       S.busy = false; S.phase = "seeds"; LAB.sfx("ok");
-      S.note = (S.hidden && S.seeds.some(t => KEYS.some(k => t[k] !== S.pa.t[k] && t[k] !== S.pb.t[k]))) ? "親に見えていない性質（劣性）が、苗に現れた株がある" : "";
-      upd();
+      S.note = (S.hidden && S.seeds.some(t => KEYS.some(k => t[k] !== S.pa.t[k] && t[k] !== S.pb.t[k]))) ? tx("", "{親|おや}に見えていない性質（{劣性|れっせい}）が、{苗|なえ}に{現|あらわ}れた{株|かぶ}がある") : "";
+      upd(); scrollFm($(".seeds"));
     }, 100 + n * 140);
   }, 1100);
 }
@@ -756,21 +882,28 @@ function doKeep() {
   if (S.busy || S.phase !== "seeds" || S.seedSel < 0) return;
   const t = S.seeds[S.seedSel];
   LAB.sfx("clear");
-  const hit = matchN(t) === 4 && !S.said;
+  const hit = S.mode === "aim" && matchN(t) === 4 && !S.said;
   if (hit) S.said = true;
-  if (S.gen >= S.maxGen) { S.busy = true; S.phase = "end"; upd(); if (hit) LAB.toast(S.ex ? "理想の姿になった！" : "りそうの すがたに なった！", true, 1200); showNaming(t); return; }
+  if (S.gen >= S.maxGen) { S.busy = true; S.phase = "end"; upd(); if (hit) LAB.toast(tp("りそうの すがたに なった！", "理想の姿になった！"), true, 1200); showNaming(t); return; }
   // つぎの せだいへ：えらんだ なえが 片親。もう片親は たなの（はじめの おや そのまま）＋ えらばなかった なえ 1つ
   const others = S.seeds.filter((_, i) => i !== S.seedSel);
   const bestS = Math.max(...others.map(scoreOf)), left = LAB.pick(others.filter(o => scoreOf(o) === bestS));
   S.parents = [{ t, locked: true }].concat(S.shelf.map(u => ({ t: u })), [{ t: left }]);
   S.gen++; S.sel = [0]; S.seeds = []; S.seedSel = -1; S.phase = "pick"; S.note = "";
   renderParents(); emptySlots();
-  if (hit) LAB.toast(S.ex ? "理想の姿になった！ 品質を上げよう" : "りそうの すがたに なった！ しつも あげよう", true, 2000);
-  else LAB.toast(S.ex ? `選抜した！ ${S.gen}回目の選抜へ` : `えらんだ！ ${S.gen}かいめの せんばつへ`, true, 1300);
-  upd();
+  if (hit) LAB.toast(tp("りそうの すがたに なった！ しつも あげよう", "理想の姿になった！ 品質を上げよう"), true, 2000);
+  else LAB.toast(tp(`えらんだ！ ${S.gen}かいめの せんばつへ`, `選抜した！ ${S.gen}回目の選抜へ`), true, 1300);
+  upd(); scrollFm(null);
 }
 /* ---- 3. なまえを つける ---- */
 function makeNames(t) {
+  if (LAB.expert) {
+    const C = { white: ["白", "しろ"], pink: ["桃", "もも"], blue: ["青", "あお"], purple: ["紫", "むらさき"], red: ["紅", "べに"], orange: ["橙", "だいだい"], yellow: ["黄", "き"], green: ["翠", "みどり"], sky: ["空", "そら"], rainbow: ["虹", "にじ"] }[t.color];
+    const c = `{${C[0]}|${C[1]}}`;
+    const sh = { round: "{朝霧姫|あさぎりひめ}", pointed: "{星影姫|ほしかげひめ}", fringe: "{彩雲姫|さいうんひめ}" }[t.shape];
+    const fm = { temari: "{星|ほし}の{手毬|てまり}", gakuzaki: "{星|ほし}の{額|がく}" }[t.form];
+    return [`${c}の{夢|ゆめ}`, sh, `${c}の{雫|しずく}`, `{栃木|とちぎ}の${c}`, fm, `${c}{姫|ひめ}`].map(m => ({ n: plain(m), h: rubify(m) }));
+  }
   const N = { white: ["しろい", "ホワイト", "ゆきの しずく", "ゆきだま ひめ"], pink: ["ピンクの", "ピンク", "さくら しぐれ", "ももいろ ひめ"],
     blue: ["あおい", "ブルー", "あお しぐれ", "あおぞら てまり"], purple: ["むらさきの", "パープル", "むらさき しぐれ", "すみれ ひめ"],
     red: ["あかい", "レッド", "ルビーの ひとみ", "りんご ひめ"], orange: ["オレンジの", "オレンジ", "ゆうやけ ひめ", "たいよう てまり"],
@@ -778,57 +911,100 @@ function makeNames(t) {
     sky: ["みずいろの", "スカイ", "そらいろ ひめ", "しゃぼんだま"], rainbow: ["にじいろの", "レインボー", "にじの ゆめ", "なないろ てまり"] }[t.color];
   const sh = { round: "ふわふわ ひめ", pointed: "きらきら ひめ", fringe: "フリンジ ひめ" }[t.shape];
   const fm = { temari: "ほしの てまり", gakuzaki: "ほしの がくざき" }[t.form];
-  return [`${N[0]} ゆめ`, sh, N[2], N[3], `とちぎ ${N[1]}`, fm];
+  return [`${N[0]} ゆめ`, sh, N[2], N[3], `とちぎ ${N[1]}`, fm].map(n => ({ n, h: esc(n) }));
 }
 function showNaming(t) {
-  clearGame(); LAB.setInfo(S.ex ? "④ 品種名を付ける" : "④ なまえを つける");
+  clearGame(); LAB.setInfo(tp("④ なまえを つける", "④ 品種名を付ける"));
   S.final = t;
   const m = matchN(t), names = makeNames(t);
   const el = LAB.el(`<div class="nm" id="nm"><div class="nmtop"><div class="nmp">${drawAjisai(t, null)}</div>
-    <div class="nmr"><div class="nmh">あなたの あたらしい あじさいが できた！<br>なまえを つけよう</div>
-    <input id="nmIn" type="text" maxlength="10" placeholder="なまえを いれてね" autocomplete="off">
-    <div class="chips" id="nmChips">${chipsHTML(t)}${disChip(t)}</div>${qHTML(t, true)}<button class="btn orange" id="bName">けってい</button></div></div>
-    <div><div class="sh">なまえの こうほ <small>タッチで いれられるよ</small></div><div class="nmg" id="nmg"></div></div></div>`);
+    <div class="nmr"><div class="nmh">${tx("あなたの あたらしい あじさいが できた！<br>なまえを つけよう", "あなたの{新|あたら}しい あじさいが できた！<br>{品種名|ひんしゅめい}を つけよう")}</div>
+    <input id="nmIn" type="text" maxlength="10" placeholder="${tp("なまえを いれてね", "名前を入れてね")}" autocomplete="off">
+    <div class="chips" id="nmChips">${chipsHTML(t)}</div>${qHTML(t, true)}<button class="btn orange" id="bName">${tx("けってい", "{決定|けってい}")}</button></div></div>
+    <div><div class="sh">${tx("なまえの こうほ", "{名前|なまえ}の{候補|こうほ}")} <small>${tx("タッチで いれられるよ", "タッチで入れられる")}</small></div><div class="nmg" id="nmg"></div></div></div>`);
   LAB.stage.insertBefore(el, LAB.stage.firstChild);
   const inp = $("#nmIn");
-  names.forEach(n => { const b = document.createElement("button"); b.className = "btn sub"; b.textContent = n;
-    b.addEventListener("click", () => { LAB.sfx("tap"); inp.value = n; }); $("#nmg").append(b); });
+  names.forEach(o => { const b = document.createElement("button"); b.className = "btn sub"; b.innerHTML = o.h;
+    b.addEventListener("click", () => { LAB.sfx("tap"); inp.value = o.n; }); $("#nmg").append(b); });
   $("#bName").addEventListener("click", () => {
     LAB.sfx("ok"); inp.blur();
-    let name = inp.value.trim().slice(0, 10); if (!name) name = names[0];
+    let name = inp.value.trim().slice(0, 10); if (!name) name = names[0].n;
     showCert(t, name, m);
   });
 }
 function showCert(t, name, m) {
-  const el = LAB.el(`<div class="done pop"><div class="certb"><div class="c1">あたらしい ひんしゅ</div><div class="dp">${drawAjisai(t, null)}</div>
-    <div class="cname"></div><div class="chips">${chipsHTML(t)}${disChip(t)}</div>${qHTML(t, true)}<div class="cm">りそうと おなじ とくちょう：${m}/4</div>
-    <button class="btn orange" id="bNext">つぎへ ▶</button></div></div>`);
+  const free = S.mode === "free";
+  const el = LAB.el(`<div class="done pop"><div class="certb"><div class="c1">${tx("あたらしい ひんしゅ", "{新品種|しんひんしゅ}")}</div><div class="dp">${drawAjisai(t, null)}</div>
+    <div class="cname"></div><div class="chips">${chipsHTML(t)}</div>${qHTML(t, true)}<div class="cm">${free ? tx("すきな はなが できたよ！", "{好|す}きな 花が できた！") : tx(`りそうと おなじ とくちょう：${m}/4`, `{理想|りそう}と同じ{特徴|とくちょう}：${m}/4`)}</div>
+    <button class="btn orange" id="bNext">${tx("つぎへ ▶", "次へ ▶")}</button></div></div>`);
   el.querySelector(".cname").textContent = "「" + name + "」";
   LAB.stage.insertBefore(el, $("#labtoast"));
   el.querySelector("#bNext").addEventListener("click", () => {
     LAB.sfx("tap");
-    const P = scoreParts(t, S.hidden), score = P.total, stars = score >= 850 ? 3 : score >= 650 ? 2 : score >= 400 ? 1 : 0;
-    const msg = score >= 850 ? "すごい！ りそうに ちかい いい はなが できたね！" : score >= 650 ? "いい あじさいが できたね！ ひんしつも あげられるかな？" : "あたらしい あじさいが できたね！ せんばつを くりかえすと もっと よくなるよ";
-    const qs = QK.map(k => `${QJP[k]}★${t.q[k]}`).join("　");
-    LAB.finish({ score, stars, message: `『${esc(name)}』が たんじょう！<br><span class="small">${msg}</span>`,
-      detail: `りそうと おなじ とくちょう ${m}/4<br>ひんしつ：${qs}${S.hidden ? `<br>うどんこ病：${isWeak(t) ? "よわい" : "つよい"}` : ""}` });
+    const P = scoreParts(t), score = P.total, stars = score >= 850 ? 3 : score >= 650 ? 2 : score >= 400 ? 1 : 0;
+    const msg = free
+      ? (score >= 850 ? tx("すごい！ ひんしつの たかい すてきな はなが できたね！", "{素晴|すば}らしい！ {品質|ひんしつ}の高い すてきな 花ができた！")
+        : score >= 650 ? tx("いい あじさいが できたね！ ひんしつを もっと あげて みよう", "よい{品種|ひんしゅ}ができた！ {品質|ひんしつ}をもっと{高|たか}めてみよう")
+        : tx("すてきな あじさいが できたね！ せんばつを くりかえすと ひんしつが あがるよ", "すてきな 花ができた！ {選抜|せんばつ}をくり返すと{品質|ひんしつ}が上がる"))
+      : (score >= 850 ? tx("すごい！ りそうに ちかい いい はなが できたね！", "{素晴|すば}らしい！ {理想|りそう}に近い良い 花ができた！")
+        : score >= 650 ? tx("いい あじさいが できたね！ ひんしつも あげられるかな？", "よい{品種|ひんしゅ}ができた！ {品質|ひんしつ}をさらに{高|たか}められるか？")
+        : tx("あたらしい あじさいが できたね！ せんばつを くりかえすと もっと よくなるよ", "{新|あたら}しい{品種|ひんしゅ}ができた！ {選抜|せんばつ}をくり返すと もっと良くなる"));
+    const qs = QK.map(k => `${qLabel(k)}★${t.q[k]}`).join("<br>");
+    finishGame({ score, stars, message: `『${esc(name)}』が ${tx("たんじょう！", "{誕生|たんじょう}！")}<br><span class="small">${msg}</span>`,
+      detail: `${tx("つくりかた", "{作|つく}り{方|かた}")}：<b>${modeName(S.mode)}</b><br>` + (free ? "" : tx(`りそうと おなじ とくちょう ${m}/4<br>`, `{理想|りそう}と同じ{特徴|とくちょう} ${m}/4<br>`)) +
+        `${tx("ひんしつ", "{品質|ひんしつ}")}：<br>${qs}${S.hidden ? `<br>${tx("", `うどんこ{病|びょう}：${isWeak(t) ? "{弱|よわ}い" : "{強|つよ}い"}`)}` : ""}` });
   });
 }
-function onStart(level) {
-  runId++; curLevel = level; clearGame();
-  VALS.color = (level === "hard" || level === "super") ? COLS_REAL.slice() : COLS_FREE.slice();
+/* ---- けっか ---- */
+const TIPS_E = ["あたらしい ひんしゅは、おやを かけあわせて、たくさんの なえから いい ものを えらんで つくるよ。",
+  "あじさいの『はなびら』に みえる ところは、じつは『がく』。ほんとうの はなは まんなかの ちいさな つぶだよ。",
+  "あじさいの あおや ピンクは、つちの せいしつでも かわるよ。だから、いろが あんていした ひんしゅを えらぶのは たいへん！",
+  "ひとつの ひんしゅが できるまで、10ねん くらい かかる ことも あるよ。",
+  "この ゲームの うけつぎかたは、わかりやすく かんたんに してあるよ。"];
+const TIPS_X = ["{新|あたら}しい{品種|ひんしゅ}は、{親|おや}を{交配|こうはい}して、たくさんの{苗|なえ}から いい ものを{選|えら}んで つくるよ。",
+  "あじさいの『{花|はな}びら』に{見|み}える ところは、じつは『がく』。ほんとうの{花|はな}は まんなかの ちいさな つぶだよ。",
+  "あじさいの{青|あお}や ピンクは、{土|つち}の{性質|せいしつ}でも{変|か}わるよ。だから、{色|いろ}が{安定|あんてい}した{品種|ひんしゅ}を{選|えら}ぶのは たいへん！",
+  "ひとつの{品種|ひんしゅ}が できるまで、10{年|ねん}くらい かかる ことも あるよ。",
+  "この ゲームの{受|う}けつぎ{方|かた}は、わかりやすく かんたんに してあるよ。"];
+function finishGame(r) {
+  r.tips = LAB.shuffle(LAB.expert ? TIPS_X.map(rubify) : TIPS_E).slice(0, 2);
+  LAB.finish(r);
+  // 「もういちど」は 同じレベル・同じモードで はじめる
+  const a = LAB.stage.querySelector("#again");
+  if (a) {
+    const n = a.cloneNode(true); a.replaceWith(n);
+    n.addEventListener("click", () => { LAB.sfx("start"); runId++; LAB.stage.querySelectorAll(".overlay").forEach(e => e.remove()); clearGame(); LAB.setScore(0); beginMode(curMode); });
+  }
+}
+/* ---- はじまり ---- */
+function showModeSelect() {
+  clearGame(); LAB.setInfo(tp("つくりかたを えらぼう", "作り方を選ぼう"));
+  const mk = (m, icon, col, sub) => `<button class="mbtn" data-m="${m}" style="background:${col}"><span class="mi">${icon}</span><span class="mt">${modeName(m)}</span><span class="ms">${sub}</span></button>`;
+  const el = LAB.el(`<div class="mode" id="mode"><div class="mh">${tx("どちらで あそぶ？", "どちらで{遊|あそ}ぶ？")}</div><div class="mb">
+    ${mk("free", "🌸", "#8e24aa", tx("もくひょうは なし。じぶんの すきな はなを つくって、なまえを つけよう！ てんすうは ひんしつで きまるよ（1000てん まんてん）", "目標は なし。{交配|こうはい}・{選抜|せんばつ}をして、気に入った{株|かぶ}に{名前|なまえ}を付けよう。点数は{品質|ひんしつ}で決まる（1000点{満点|まんてん}）"))}
+    ${mk("aim", "🎯", "#f57c00", tx("さいしょに りそうの はなを きめて、それに ちかい はなを つくるよ。とくちょうと ひんしつで てんすうが きまるよ", "最初に{理想|りそう}の 花を決め、それに近い{品種|ひんしゅ}を{育成|いくせい}する。{特徴|とくちょう}の{一致|いっち}と{品質|ひんしつ}で点数が決まる"))}
+    </div></div>`);
+  LAB.stage.insertBefore(el, LAB.stage.firstChild);
+  el.querySelectorAll(".mbtn").forEach(b => b.addEventListener("click", () => { LAB.sfx("start"); beginMode(b.dataset.m); }));
+}
+function beginMode(m) {
+  curMode = m; clearGame();
+  VALS.color = (m === "aim" && LAB.expert) ? COLS_REAL.slice() : COLS_FREE.slice();
   goal = { color: "blue", shape: "round", type: "single", form: "temari" };
-  LAB.setScore(0); showDesign();
+  if (m === "free") startBreeding(); else showDesign();
+}
+function onStart(level) {
+  runId++; curLevel = level; clearGame(); LAB.setScore(0); LAB.stage.classList.toggle("ex", LAB.expert);
+  const ms = MODES[level];
+  if (ms.length === 1) beginMode(ms[0]); else showModeSelect();
 }
 LAB.init({
   id: "flower", title: "あじさい ブリーダー", lab: "花き研究室", icon: "💠", color: "#8e24aa",
-  how: ["① すきな あじさいを きめる", "② おやを 2つ えらんで かけあわせる",
-        "③ さいた なえから 1つ えらぶ（せんばつ）を きめた かいすうだけ くりかえす", "④ できた はなに なまえを つけよう！"],
-  tips: ["あたらしい ひんしゅは、おやを かけあわせて、たくさんの なえから いい ものを えらんで つくるよ。",
-         "あじさいの『はなびら』に みえる ところは、じつは『がく』。ほんとうの はなは まんなかの ちいさな つぶだよ。",
-         "あじさいの あおや ピンクは、つちの せいしつでも かわるよ。だから、いろが あんていした ひんしゅを えらぶのは たいへん！",
-         "ひとつの ひんしゅが できるまで、10ねん くらい かかる ことも あるよ。",
-         "この ゲームの うけつぎかたは、わかりやすく かんたんに してあるよ。"],
+  how: ["① レベルと「つくりかた」を{選|えら}ぶ（{好|す}きな はなを つくる／ねらいどおりに{育成|いくせい}する）",
+        "② {親|おや}を 2つ{選|えら}んで {交配|こうはい}する（かけあわせる）",
+        "③ {咲|さ}いた{苗|なえ}から 1つ{選|えら}ぶ（{選抜|せんばつ}）を{決|き}めた{回数|かいすう}だけ くりかえす",
+        "④ できた はなに{名前|なまえ}を つけよう！"].map(rubify),
+  tips: TIPS_X.map(rubify),
   booth: "あじさいの ひんしゅづくりの はなしを きいて みよう！",
   onStart
 });
