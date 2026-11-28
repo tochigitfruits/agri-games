@@ -43,6 +43,11 @@
 .gwet .d2{animation-delay:.2s}.gwet .d3{animation-delay:.4s}.gwet .d4{animation-delay:.6s}
 @keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:0}}
 .canopy{transition:transform .6s}
+.canopy ellipse,.canopy circle,.canopy path{transition:fill .5s,stroke .5s}
+/* 樹がバテた＝葉の色がうすくなる（葉そのものの色を変える。木や果実はかくさない） */
+.cell.weak .canopy ellipse{fill:#aebf55}.cell.weak .canopy circle{fill:#c3cf68}.cell.weak .canopy path{stroke:#8f9c3e}
+.gweak .lf{transform-box:fill-box;transform-origin:center;animation:leaffall 2.2s ease-in infinite}.gweak .l2{animation-delay:.6s}.gweak .l3{animation-delay:1.1s}.gweak .l4{animation-delay:1.6s}
+@keyframes leaffall{0%{opacity:0;transform:translate(0,-6px) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(6px,40px) rotate(160deg)}}
 .wiltov{opacity:0;transition:opacity .6s}
 .cell.wilt .wiltov{opacity:.55}
 .cell.wilt .canopy{transform:translateY(5px)}
@@ -164,7 +169,7 @@ function treeSVG(){
     <path d="M40 60q10-8 18 0M96 46q10-8 18 0M140 62q10-8 18 0M70 76q8-6 14 0M118 76q8-6 14 0" stroke="#2e7d32" stroke-width="2" fill="none" stroke-linecap="round"/></g>
   <ellipse class="wiltov" cx="100" cy="68" rx="92" ry="27" fill="#d4c34a"/>
   <g class="pears"></g>
-  <ellipse class="fx weakov gweak" cx="100" cy="68" rx="92" ry="27" fill="#d9e86a" style="mix-blend-mode:normal"/>
+  <g class="fx gweak"><path class="lf" d="M40 92q5-6 10 0q-5 6-10 0Z" fill="#cddc39"/><path class="lf l2" d="M150 94q5-6 10 0q-5 6-10 0Z" fill="#d4c34a"/><path class="lf l3" d="M88 96q5-6 10 0q-5 6-10 0Z" fill="#cddc39"/><path class="lf l4" d="M120 90q5-6 10 0q-5 6-10 0Z" fill="#d4c34a"/></g>
   <g class="fx gheat"><path class="wv" d="M24 120q6-9 0-18t0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path class="wv w2" d="M62 124q6-9 0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path class="wv w3" d="M138 124q6-9 0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
