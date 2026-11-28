@@ -18,10 +18,10 @@
 .pack .phd i{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .pack .phd small{font-weight:700;opacity:.8;font-size:.8em}
 .pack.done{opacity:.6;transform:translateY(-4px) scale(.97)}
-.shipbtn{position:absolute;left:50%;bottom:0;transform:translate(-50%,55%);z-index:30;background:#e65100;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:var(--cf2,18px);padding:.25em 1.1em;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation}
-.pack.done.kj::after{content:"箱へ ✓"}
-.pack.done::after{content:"はこへ ✓";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-weight:900;font-size:var(--cf2,20px);
-  color:#2e7d32;background:rgba(255,255,255,.88);border:3px solid #2e7d32;border-radius:10px;padding:.1em .5em;white-space:nowrap;z-index:30;pointer-events:none}
+.shipbtn{position:absolute;right:3px;top:0;height:var(--hh,20px);display:flex;align-items:center;z-index:30;background:#e65100;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:clamp(10px,calc(var(--hh,20px)*.62),17px);line-height:1;padding:0 .9em;box-shadow:0 2px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation}
+.shipbtn::before{content:"";position:absolute;inset:-6px -4px -6px -4px}
+.pack.pend .phd{justify-content:flex-start;padding-left:8px}
+.pack .phd .dn{color:#2e7d32;font-size:.9em}
 .slot{position:absolute;background:#e8d3a6;border:2px solid #d2b98a;border-radius:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}
 .slot.hot{background:#fff59d;border-color:#f9a825;box-shadow:0 0 10px 3px #ffd54f}
 .slot.ok{border-color:#2e9e44;background:#d6f0cf}.slot.ng{border-color:#d32f2f;background:#ffd3cf}
@@ -153,7 +153,7 @@ function layout() {
     r.forEach(p => {
       const e = p.el; e.style.left = x + "px"; e.style.top = y + "px"; e.style.width = pw(p, c) + "px"; e.style.height = ph(p, c) + "px";
       e.style.setProperty("--cf", clamp(c * .26, 11, 22) + "px"); e.style.setProperty("--cf2", clamp(c * .42, 14, 30) + "px");
-      const hd = e.querySelector(".phd"); hd.style.height = hh(c) + "px"; hd.style.fontSize = clamp(hh(c) * .6, 10, 19) + "px";
+      e.style.setProperty("--hh", hh(c) + "px"); const hd = e.querySelector(".phd"); hd.style.height = hh(c) + "px"; hd.style.fontSize = clamp(hh(c) * .6, 10, 19) + "px";
       p.slots.forEach(sl => {
         sl.el.style.width = c + "px"; sl.el.style.height = c * CH + "px";
         sl.el.style.left = (pad - 3 + (sl.i % p.cols) * (c + g)) + "px"; sl.el.style.top = (hh(c) + pad - 3 + Math.floor(sl.i / p.cols) * (c * CH + g)) + "px";
@@ -253,7 +253,7 @@ function toSlot(b, sl) {
     const errs = p.slots.filter(s => verdict(s.berry, p)).length;
     if (errs) {   // まちがいが ある：すぐ 出荷しない。直すか「出荷」を おす
       p.revealed = true; refreshPack(p); showShip(p);
-      LAB.toast(S("まちがいが " + errs + " こ。なおすか、そのまま しゅっか", "間違いが " + errs + " 個。直すか、そのまま出荷"), false, 2200); LAB.sfx("ng");
+      LAB.toast(S("まちがいが " + errs + " こ。なおすか、そのまま しゅっか", "間違いが " + errs + " 個。直すか、そのまま出荷"), false, 1800); LAB.sfx("ng");
       return;
     }
     if (G.cfg.orient && !isAligned(p)) {   // むきが ばらばら：なおす じかんを すこし あげる
@@ -267,12 +267,12 @@ function showShip(p) {
     p.shipEl = LAB.el(`<button class="shipbtn">${S("しゅっか", "出荷")}</button>`); p.el.append(p.shipEl);
     p.shipEl.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (!G || G.locked || p.done) return; finishPack(p); after(); });
   }
-  p.shipEl.style.display = "";
+  p.shipEl.style.display = ""; p.el.classList.add("pend");
 }
-function hideShip(p) { if (p.shipEl) p.shipEl.style.display = "none"; }
+function hideShip(p) { p.el.classList.remove("pend"); if (p.shipEl) p.shipEl.style.display = "none"; }
 const isAligned = p => new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
 function finishPack(p) {
-  hideShip(p); clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); if (LAB.kanji) p.el.classList.add("kj"); p.slots.forEach(s => s.berry.el.classList.add("lock"));
+  hideShip(p); clearTimeout(p.pend); p.pend = 0; p.done = true; p.el.classList.add("done"); p.el.querySelector(".phd").insertAdjacentHTML("beforeend", `<b class="dn">✓ ${LAB.kanji ? "箱へ" : "はこへ"}</b>`);   /* 完了の印は絵の上にかぶせず、見出しに入れる */ p.slots.forEach(s => s.berry.el.classList.add("lock"));
   refreshPack(p);
   const errs = p.slots.filter(s => verdict(s.berry, p)).length, aligned = new Set(p.slots.map(s => dirOf(s.berry))).size === 1;
   if (errs) { LAB.toast(S("まちがいが " + errs + " こ あったよ", "間違いが " + errs + " 個あったよ"), false, 1500); LAB.sfx("ng"); }
@@ -411,7 +411,7 @@ function start(level) {
 
 LAB.init({
   id: "ichigo", title: "いちご パックづめ めいじん", lab: "いちご研究所", icon: "🍓", color: "#e53935",
-  how: ["いちごをパックにドラッグ", "同じ大きさを同じパックへ", "傷んだいちごは弾くかごへ", "ハード以上：先の向きを揃えよう（タップでくるっ）"].map(Fall),
+  how: ["いちごをパックにドラッグ", "同じ大きさを同じパックへ", "傷んだいちごが出たら弾くかごへ（ノーマルから）", "ハード以上：先の向きを揃えよう（タップでくるっ）"].map(Fall),
   tips: TIPS,
   onStart: start
 });

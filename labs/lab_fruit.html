@@ -7,7 +7,7 @@
 /* 空（太陽と気温） */
 .sky{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*.5) calc(var(--u)*2);
   border-radius:calc(var(--u)*2);background:linear-gradient(90deg,#ffe0b2,#fff3e0);border:3px solid #ffb74d;
-  font-weight:900;font-size:calc(var(--u)*2.3)}
+  font-weight:900;font-size:max(calc(var(--u)*2.3),12px)}
 .sky .sunic{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);flex:0 0 auto}
 .sky .rays{transform-origin:0 0;animation:spin 14s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -59,9 +59,9 @@
 /* ふきだし */
 .bubw{position:absolute;left:0;right:0;top:2%;display:flex;justify-content:center;pointer-events:none;z-index:2}
 .bubw[hidden]{display:none}
-.bub{position:relative;max-width:98%;display:flex;align-items:center;gap:.35em;white-space:nowrap;
+.bub{position:relative;max-width:98%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.1em .35em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
   background:#fff;border:3px solid #ffb300;border-radius:calc(var(--u)*1.8);padding:.15em .6em .5em;
-  font-weight:900;font-size:calc(var(--u)*2.05);box-shadow:0 .15em .4em rgba(0,0,0,.25)}
+  font-weight:900;font-size:max(calc(var(--u)*2.05),10.5px);box-shadow:0 .15em .4em rgba(0,0,0,.25)}
 .bub.heat{border-color:#e64a19}.bub.dry{border-color:#8d6e63}.bub.ripe{border-color:#ef6c00}.bub.weak{border-color:#9ccc65}
 .bub .ic{font-size:1.35em;line-height:1}
 .bub .hi{display:flex;font-size:1.3em}
@@ -70,31 +70,34 @@
 .bub.urgent{animation:urg .4s ease-in-out infinite alternate}
 @keyframes urg{from{transform:scale(1)}to{transform:scale(1.07)}}
 .float{position:absolute;left:0;right:0;text-align:center;top:42%;z-index:3;pointer-events:none;font-weight:900;
-  font-size:calc(var(--u)*3.4);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff;animation:fl 1.1s ease-out forwards}
+  font-size:max(calc(var(--u)*3.4),15px);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff;animation:fl 1.1s ease-out forwards}
 .float.ng{color:#c62828}
 @keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
 /* メッセージ */
 .msg{flex:0 0 auto;min-height:calc(var(--u)*5.8);display:flex;align-items:center;justify-content:center;text-align:center;
   border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
-  font-weight:900;font-size:calc(var(--u)*2.2);line-height:1.6}
+  font-weight:900;font-size:max(calc(var(--u)*2.2),12px);line-height:1.6}
 .msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}
 .msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
 /* どうぐ */
 .tools{flex:0 0 auto;display:flex;gap:max(10px,calc(var(--u)*1.2))}
 .tool{flex:1 1 0;min-width:0;min-height:max(56px,calc(var(--u)*9.4));display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:.1em;padding:.15em;background:#fff;border:4px solid var(--c);border-radius:calc(var(--u)*2);cursor:pointer;
-  font-weight:900;font-size:calc(var(--u)*2.1);box-shadow:0 .2em 0 var(--c);touch-action:manipulation;transition:transform .08s}
+  font-weight:900;font-size:max(calc(var(--u)*2.1),11px);word-break:keep-all;overflow-wrap:break-word;box-shadow:0 .2em 0 var(--c);touch-action:manipulation;transition:transform .08s}
 .tool .ic{display:flex;font-size:calc(var(--u)*4.2);line-height:1}
 .tool.sel{background:var(--c);color:#fff;transform:translateY(.15em);box-shadow:0 .05em 0 var(--c)}
 .tool{text-align:center;line-height:1.15}
 .bub.bare{padding:.05em .6em .5em;min-width:calc(var(--u)*7);height:.9em;border-color:#90a4ae}
-.gauges{position:absolute;left:3%;right:3%;bottom:2%;z-index:2;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;
+.gauges{position:absolute;left:2%;right:2%;bottom:1%;z-index:2;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;
   background:rgba(255,255,255,.88);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.35) calc(var(--u)*.6)}
-.gauges .g{min-width:0;font-weight:900;font-size:calc(var(--u)*1.35);line-height:1.1;text-align:center;white-space:nowrap;color:#37474f}
-.gauges .gb{position:relative;height:calc(var(--u)*1.2);border-radius:99px;border:2px solid #455a64;margin-top:.15em;overflow:visible}
+.gauges .g{min-width:0;font-weight:900;font-size:max(calc(var(--u)*1.5),8px);line-height:1.1;text-align:center;white-space:nowrap;color:#37474f}
+.gauges .gb{position:relative;height:max(calc(var(--u)*1.2),6px);border-radius:99px;border:2px solid #455a64;margin-top:.15em;overflow:visible}
 .gauges .gb.hi{background:linear-gradient(90deg,#66bb6a 0 70%,#e53935 70%)}
 .gauges .gb.lo{background:linear-gradient(90deg,#e53935 0 30%,#66bb6a 30%)}
 .gauges .nd{position:absolute;top:-.35em;bottom:-.35em;width:.35em;margin-left:-.175em;background:#212121;border:1px solid #fff;border-radius:2px;left:50%;transition:left 1.2s}
+.gauges .s{display:none}
+@media (max-width:420px){.gauges .f{display:none}.gauges .s{display:inline}}
+@media (max-width:360px){.therm{display:none}.sky{gap:calc(var(--u)*1.2);padding:calc(var(--u)*.5) calc(var(--u)*1.2)}.tool{font-size:10px;border-width:3px;padding:.1em 0}}
 .tool.hint{animation:hint .7s ease-in-out infinite alternate}
 @keyframes hint{from{box-shadow:0 .2em 0 var(--c),0 0 0 0 rgba(255,193,7,.0)}to{box-shadow:0 .2em 0 var(--c),0 0 0 .5em rgba(255,193,7,.75)}}
 </style></head>
@@ -127,7 +130,7 @@ const ISS={
   weak:{ic:"🍃",tx:"きが バテて きた…",tool:"tsuihi",bad:"small",fail:"きが よわって、なしが ちいさく なっちゃった…",xf:"{樹勢|じゅせい}が落ち、{果実|かじつ}が{小玉|こだま}になった…",n:{tx:"木がバテてきた…",fail:"木が{弱|よわ}って、{梨|なし}が小さくなっちゃった…"}},
   ripe:{ic:LAB.nashi(),tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"{収穫|しゅうかく}が{遅|おく}れ、{果実|かじつ}が{過熟|かじゅく}になった…",n:{tx:"実が{熟|じゅく}した！",fail:"{取|と}り{遅|おく}れて、{梨|なし}が{熟|う}れすぎになっちゃった…"}}
 };
-const GAUGES=`<div class="gauges"><div class="g">{果実温度|かじつおんど}<div class="gb hi"><i class="nd"></i></div></div><div class="g">{土壌水分|どじょうすいぶん}<div class="gb lo"><i class="nd"></i></div></div><div class="g">{葉色|はいろ}<div class="gb lo"><i class="nd"></i></div></div></div>`;
+const GAUGES=`<div class="gauges"><div class="g"><span class="f">果実温度</span><span class="s">温度</span><div class="gb hi"><i class="nd"></i></div></div><div class="g"><span class="f">土壌水分</span><span class="s">水分</span><div class="gb lo"><i class="nd"></i></div></div><div class="g">葉色<div class="gb lo"><i class="nd"></i></div></div></div>`;
 const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=60;
 const DOTS=[[-4,-4],[3,-5],[-1,0],[5,1],[-6,3],[1,5],[-3,7],[6,6],[-7,-1],[7,-2]]
   .map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#6e4f1c" opacity=".75"/>`).join("");
@@ -148,11 +151,11 @@ function pearSVG(x,y,st){
   return `<g class="pear ${st}" transform="translate(${x} ${y})">${stem}${b}</g>`;
 }
 function pearIcon(){return `<svg viewBox="-14 -20 28 34" aria-hidden="true">${pearSVG(0,0,"ok").replace('<circle class="glow" r="17"/>',"")}</svg>`;}
-function treeSVG(){
+function treeSVG(tall){
   let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   let fert="";
   for(let i=0;i<24;i++){const x=70+rnd()*60,y=140+rnd()*14;fert+=`<circle class="gr" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${i%3?"#f5f5f5":"#ef9a9a"}" stroke="#757575" stroke-width=".6"/>`;}
-  return `<svg class="tsvg" viewBox="0 0 200 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  return `<svg class="tsvg" viewBox="0 0 200 ${tall?192:170}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <rect x="-500" y="138" width="1200" height="300" fill="#8d6e4a"/><rect x="-500" y="134" width="1200" height="8" fill="#7cb342"/>
   <g class="fx gdry"><rect x="-500" y="142" width="1200" height="300" fill="#e3c590"/>
     <path d="M10 150l12 7-4 10M52 146l9 9 13-3 3 11M104 152l-9 9 11 8M148 147l13 8-5 12M186 153l-12 6M-20 156l14 6M215 150l-12 8" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -188,7 +191,7 @@ function skySVG(){
 
 /* ---------- ゲームの組み立て ---------- */
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);}
-function msg(text,kind){const m=G.msgEl;m.innerHTML=R_(text);m.className="msg "+(kind||"");}
+function msg(text,kind){const m=G.msgEl;m.innerHTML="<span>"+R_(text)+"</span>";m.className="msg "+(kind||"");}
 function healthy(){let n=0;G.trees.forEach(t=>t.pears.forEach(p=>{if(p.st==="ok"||p.st==="picked")n++;}));return n;}
 function alive(t){return t.pears.some(p=>p.st==="ok"||p.st==="picked");}
 function renderPears(t){t.pg.innerHTML=t.pears.map((p,i)=>pearSVG(PEAR_X[i],PEAR_Y,p.st)).join("");}
@@ -211,7 +214,7 @@ function onStart(level){
   G.tmpEl=root.querySelector(".temp b");G.thEl=root.querySelector(".therm b");
   const orch=root.querySelector(".orchard");
   for(let i=0;i<cfg.trees;i++){
-    const cell=LAB.el(`<div class="cell">${treeSVG()}<div class="bubw" hidden><div class="bub"></div></div>${G.sup?R_(GAUGES):""}</div>`);
+    const cell=LAB.el(`<div class="cell">${treeSVG(G.sup)}<div class="bubw" hidden><div class="bub"></div></div>${G.sup?GAUGES:""}</div>`);
     const t={i,cell,pg:cell.querySelector(".pears"),bubw:cell.querySelector(".bubw"),bub:cell.querySelector(".bub"),
       pears:[0,1,2,3].map(()=>({st:"ok",regrow:0})),issues:[],mistUntil:0,wetUntil:0,fertUntil:0,restUntil:0,wiltUntil:0};
     renderPears(t);
@@ -280,7 +283,7 @@ function apply(t,k){
     if(pen)g.score=Math.max(0,g.score-pen);
     LAB.setScore(g.score);LAB.sfx("ng");LAB.toast(g.exp?R_("{不適切|ふてきせつ}"):g.kj?R_("{違|ちが}うよ！"):"ちがうよ！",false,800);
     const lost=before-g.score;
-    msg(g.exp?`${T.x.name}は、${T.x.when}ときの{作業|さぎょう}。`+(lost?`　（−${lost}）`:""):g.kj?`それは${T.n.when}とき！`+(lost?`　（−${lost}）`:""):`それは ${T.when} とき！`+(lost?`　（−${lost}）`:""),"ng");
+    msg(g.exp?`${T.x.name}は、${T.x.when}ときの{作業|さぎょう}。`+(lost?`　（−${lost}）`:""):g.kj?`それは${T.n.when}${/からから$/.test(T.n.when)?"の":""}とき！`+(lost?`　（−${lost}）`:""):`それは ${T.when}${/からから$/.test(T.when)?" の":""} とき！`+(lost?`　（−${lost}）`:""),"ng");
     anim(t.cell,"shake");if(lost)floatTxt(t,"−"+lost,true);
   }
   refresh();

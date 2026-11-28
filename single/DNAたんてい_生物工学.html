@@ -251,7 +251,7 @@ const LAB = (() => {
     try {
       ov.style.zoom = "";
       const need = ov.scrollHeight, have = ov.clientHeight;
-      if (need > have + 2) ov.style.zoom = String(Math.max(0.6, (have / need) * 0.98));
+      if (need > have + 2) ov.style.zoom = String(Math.max(0.82, (have / need) * 0.98));
     } catch (e) {}
   }
   function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + (kanji() ? " 点" : " てん"); }

@@ -8,11 +8,11 @@
    linear-gradient(180deg,#d6ecf5 0%,#e6f4e1 55%,#e9dcb9 100%)}
 .leg{flex:0 0 auto;display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;justify-content:center;align-items:stretch}
 .chip{display:flex;align-items:center;flex-wrap:wrap;gap:.35em .55em;background:#fff;border:3px solid #43a047;border-radius:calc(var(--u)*1.6);
-  padding:.1em .7em;font-weight:900;font-size:calc(var(--u)*1.75);line-height:1.2;flex-wrap:nowrap;white-space:nowrap}
+  padding:.1em .7em;font-weight:900;font-size:max(calc(var(--u)*1.75),11px);line-height:1.25;flex-wrap:nowrap;white-space:nowrap}
 .chip.no{border-color:#d32f2f}
 .chip .mk{color:#fff;background:#43a047;border-radius:99px;padding:.05em .7em}
 .chip.no .mk{background:#d32f2f}
-.chip svg{height:calc(var(--u)*4.4);width:calc(var(--u)*4.4);flex:0 0 auto}
+.chip svg{height:max(calc(var(--u)*4.4),26px);width:max(calc(var(--u)*4.4),26px);flex:0 0 auto}
 .chip small{font-size:.78em}
 .chip .it{display:inline-flex;align-items:center;gap:.15em}
 .plants{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.2)}
@@ -440,10 +440,10 @@ function endGame(R){
     const final=clamp(conv(R,Math.max(0,R.score)),0,1000);
     const ratio=final/1000;
     const stars=ratio>=.85?3:ratio>=.65?2:ratio>=.4?1:0;
-    const msg=R_(X?(stars===3?"{完璧|かんぺき}！ わき{芽|め}かきの{達人|たつじん}だ":stars===2?"{見事|みごと}！ {管理|かんり}が{行|い}き{届|とど}いている":stars===1?"まずまず。わき{芽|め}の{見極|みきわ}めを{磨|みが}こう":"{再挑戦|さいちょうせん}しよう"):
+    const msg=R_(X?(stars===3?"{完璧|かんぺき}！ {脇芽|わきめ}かきの{達人|たつじん}だ":stars===2?"{見事|みごと}！ {管理|かんり}が{行|い}き{届|とど}いている":stars===1?"まずまず。{脇芽|わきめ}の{見極|みきわ}めを{磨|みが}こう":"{再挑戦|さいちょうせん}しよう"):
       stars===3?"{完璧|かんぺき}！ {脇芽|わきめ}かきの{博士|はかせ}だね！":stars===2?"すばらしい！ {脇芽|わきめ}かきの{名人|めいじん}！":stars===1?"いいね！ {脇芽|わきめ}が分かってきたね":"また{挑戦|ちょうせん}してね！");
     LAB.finish({score:final,stars,message:msg,
-      detail:R_(X?`わき{芽|め} <b>${R.stats.got}</b> {個|こ}を{除去|じょきょ} ／ {赤熟果|せきじゅくか} <b>${red}</b> {個|こ}`+(L.yellow?` ／ {下葉|したば} <b>${R.stats.leaf}</b> {枚|まい}`:"")+(R.stats.wrong?` ／ {誤|あやま}って{摘|つ}んだ <b>${R.stats.wrong}</b> {回|かい}`:""):
+      detail:R_(X?`{脇芽|わきめ} <b>${R.stats.got}</b> {個|こ}を{除去|じょきょ} ／ {赤熟果|せきじゅくか} <b>${red}</b> {個|こ}`+(L.yellow?` ／ {下葉|したば} <b>${R.stats.leaf}</b> {枚|まい}`:"")+(R.stats.wrong?` ／ {誤|あやま}って{摘|つ}んだ <b>${R.stats.wrong}</b> {回|かい}`:""):
         `{脇芽|わきめ} <b>${R.stats.got}</b> {個|こ}{取|と}ったよ ／ 赤いトマト <b>${red}</b> {個|こ}`+(R.stats.wrong?` ／ {間違|まちが}えて{取|と}った <b>${R.stats.wrong}</b> {回|かい}`:""))});
   },2200);
 }

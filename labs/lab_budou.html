@@ -5,7 +5,7 @@
 #bd-cv{position:relative;min-width:0;min-height:0;border-radius:calc(var(--u)*2);overflow:hidden;border:3px solid var(--lgreen);background:#f1f8e9}
 #bd-cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #bd-note{position:absolute;left:50%;top:11%;transform:translateX(-50%);max-width:94%;text-align:center;background:rgba(106,27,154,.92);color:#fff;
-  font-weight:900;font-size:calc(var(--u)*2.3);padding:.3em 1em;border-radius:99px;opacity:0;transition:opacity .15s;pointer-events:none;line-height:1.4}
+  font-weight:900;font-size:max(calc(var(--u)*2.3),11px);padding:.3em 1em;border-radius:99px;opacity:0;transition:opacity .15s;pointer-events:none;line-height:1.4}
 #bd-note.show{opacity:1}
 #bd-panel{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);min-height:0;overflow:auto}
 .bd-count{text-align:center;display:flex;flex-direction:column;gap:calc(var(--u)*.6);flex:0 0 auto}
@@ -13,16 +13,16 @@
 .bd-count .num{font-weight:900;font-size:calc(var(--u)*3);line-height:1}
 .bd-count .num b{font-size:calc(var(--u)*8);color:var(--accent);transition:color .15s}
 .bd-count .num b.over{color:var(--red)} .bd-count .num b.under{color:var(--blue)} .bd-count .num b.ok{color:#2e9e44}
-.bd-count .rng{white-space:nowrap;font-weight:900;font-size:calc(var(--u)*2.3);color:#2e7d32;background:#e8f5e9;border-radius:99px;padding:.15em .6em;align-self:center}
+.bd-count .rng{white-space:nowrap;font-weight:900;font-size:max(calc(var(--u)*2.3),11px);color:#2e7d32;background:#e8f5e9;border-radius:99px;padding:.15em .6em;align-self:center}
 .bd-gauge{position:relative;height:calc(var(--u)*2.6);background:#eceff1;border-radius:99px;margin:calc(var(--u)*.4) calc(var(--u)*.6) 0;overflow:visible}
 .bd-gauge .zone{position:absolute;top:0;bottom:0;background:#81c784;border-radius:99px}
 .bd-gauge .fill{position:absolute;left:0;top:calc(var(--u)*.7);bottom:calc(var(--u)*.7);background:rgba(106,27,154,.55);border-radius:99px;transition:width .1s}
 .bd-gauge .mk{position:absolute;top:-30%;bottom:-30%;width:calc(var(--u)*.7);background:var(--accent);border-radius:4px;transform:translateX(-50%);transition:left .1s}
-.bd-coach{min-height:2.9em;font-weight:900;font-size:calc(var(--u)*2.1);color:var(--brown);line-height:1.4;display:flex;align-items:center;justify-content:center}
+.bd-coach{min-height:2.9em;font-weight:900;font-size:max(calc(var(--u)*2.1),11px);color:var(--brown);line-height:1.4;display:flex;align-items:center;justify-content:center}
 .bd-btns{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);flex:1 1 auto;justify-content:flex-start}
-.bd-btns .btn{font-size:calc(var(--u)*2.5);padding:.5em .6em;line-height:1.25}
-.bd-btns .btn small{display:block;font-size:.62em;font-weight:700;opacity:.9}
-#bd-done{margin-top:auto;font-size:calc(var(--u)*2.7);line-height:1.25}
+.bd-btns .btn{font-size:max(calc(var(--u)*2.5),12px);padding:.5em .4em;line-height:1.25;word-break:keep-all}
+.bd-btns .btn small{display:block;font-size:max(.62em,10px);font-weight:700;opacity:.9}
+#bd-done{margin-top:auto;font-size:max(calc(var(--u)*2.7),12px);line-height:1.25}
 .bd-res{text-align:center;display:flex;flex-direction:column;gap:calc(var(--u)*1);align-items:stretch}
 .bd-res .t1{font-weight:900;font-size:calc(var(--u)*2.2);color:var(--brown)}
 .bd-res .verdict,.bd-res .sub,.bd-grow,.bd-coach{word-break:keep-all;overflow-wrap:anywhere}
@@ -41,19 +41,20 @@
   .bd-coach{min-height:0;flex:1 1 100%}
   .bd-coach:empty{display:none}
   .bd-btns{flex-direction:row}
-  .bd-btns .btn{flex:1 1 0;min-width:0}
-  #bd-done{margin-top:0;flex:2.2 1 0}
+  .bd-btns .btn{flex:1.3 1 0;min-width:0}
+  #bd-done{margin-top:0;flex:1.8 1 0}
   .bd-row .hint{display:none}
   .bd-res .stat{display:none}
 }
-#bd-idx{position:absolute;left:2%;top:2%;background:rgba(106,27,154,.92);color:#fff;font-weight:900;font-size:calc(var(--u)*2.6);padding:.25em .9em;border-radius:99px;pointer-events:none;white-space:nowrap;line-height:1.3}
+#bd-idx{position:absolute;left:2%;top:2%;background:rgba(106,27,154,.92);color:#fff;font-weight:900;font-size:max(calc(var(--u)*2.6),11px);padding:.25em .9em;border-radius:99px;pointer-events:none;white-space:nowrap;line-height:1.3}
 #bd-grade{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%) scale(.85);text-align:center;color:#fff;font-weight:900;border-radius:calc(var(--u)*2);padding:.3em 1.2em .45em;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;box-shadow:0 .3em .8em rgba(0,0,0,.35);line-height:1.3;max-width:90%;z-index:3}
 #bd-grade.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#bd-grade .g{font-size:calc(var(--u)*6)} #bd-grade .w{font-size:calc(var(--u)*3)} #bd-grade .h{font-size:calc(var(--u)*2);font-weight:700;margin-top:.2em}
+#bd-grade .g{font-size:calc(var(--u)*6)} #bd-grade .w{font-size:max(calc(var(--u)*3),13px)} #bd-grade .h{font-size:max(calc(var(--u)*2),11px);font-weight:700;margin-top:.2em}
 .bd-rows{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
 .bd-row{font-family:inherit;font-weight:900;font-size:calc(var(--u)*1.9);line-height:1.4;color:var(--brown);text-align:left;background:#fafafa;border:3px solid #ddd;border-radius:calc(var(--u)*1.2);padding:.3em .6em;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
 .bd-row:disabled{cursor:default;opacity:1}
 .bd-row.sel{border-color:var(--accent);background:#f3e5f5}
+.overlay .hint{font-weight:700;font-size:.8em;color:#666;margin-bottom:.25em}
 .bd-row .hint{font-weight:700;font-size:.82em;color:#555;margin-top:.1em}
 .bd-res .sub b{font-size:1.5em;color:var(--accent)}
 </style></head>
@@ -350,7 +351,7 @@ function setCounts() {
   } else if (cfg.coach === "light") {
     P.coach.innerHTML = R_(n > cfg.hi + 8 ? "まだたくさんあるよ" : n > cfg.hi ? "もう{少|すこ}しかな" : n < cfg.lo ? "ちょっと{取|と}りすぎかも" : "いい{感|かん}じ！ {形|かたち}も見てね");
   }
-  P.undo.disabled = !G.lastRemoved;
+  P.undo.disabled = !G.removed.length;
 }
 function hitTest(px, py) {
   let best = null, bd = HIT_PX;
@@ -358,14 +359,14 @@ function hitTest(px, py) {
   return best;
 }
 function removeBerry(b) {
-  b.alive = false; G.lastRemoved = b; LAB.sfx("tap");
+  b.alive = false; G.removed.push(b); LAB.sfx("tap");
   G.falls.push({ x: b.x, y: b.y, r: R0 * b.f, vx: LAB.rand(-0.25, 0.25), vy: -0.5, rot: 0, t: 0, b });
   G.puffs.push({ x: b.x, y: b.y, t: 0 });
   setCounts();
 }
 function undo() {
-  if (!G || G.phase !== "play" || !G.lastRemoved) return;
-  const b = G.lastRemoved; b.alive = true; G.lastRemoved = null;
+  if (!G || G.phase !== "play" || !G.removed.length) return;
+  const b = G.removed.pop(); b.alive = true;   // 取った順に、何粒でも戻せる
   G.falls = G.falls.filter(f => f.b !== b); LAB.sfx("tap"); setCounts();
 }
 function preview() {
@@ -377,13 +378,14 @@ function preview() {
 function updatePrevBtn() {
   const bt = G.panel.prev;
   bt.innerHTML = R_(LAB.expert ? `{肥大後|ひだいご}を{確認|かくにん}<small>{残|のこ}り ${G.prevLeft} {回|かい}</small>`
-    : LAB.kanji ? `大きくなったら？<small>${G.prevLeft === Infinity ? "{何回|なんかい}でも OK" : "あと " + G.prevLeft + " {回|かい}"}</small>`
+    : LAB.kanji ? `大きく<wbr>なったら？<small>${G.prevLeft === Infinity ? "{何回|なんかい}でも OK" : "あと " + G.prevLeft + " {回|かい}"}</small>`
     : `おおきく なったら？<small>${G.prevLeft === Infinity ? "なんかいでも OK" : "あと " + G.prevLeft + "かい"}</small>`);
   bt.disabled = G.prevLeft <= 0;
   bt.style.display = G.cfg.prev === 0 ? "none" : "";
 }
 function pillText(left) {
   const s = Math.max(0, Math.ceil(left));
+  if (G.nC === 1) return LAB.kanji ? `残り ${s} 秒` : `のこり ${s} びょう`;   // 1 房だけのときは房の数を出さない（小さい画面で はみ出す）
   return LAB.kanji ? `${G.ci + 1} / ${G.nC} 房目 ｜ 残り ${s} 秒` : `${G.ci + 1} / ${G.nC} ふさめ ｜ のこり ${s} びょう`;
 }
 function idxText() { return LAB.kanji ? `${G.ci + 1} / ${G.nC} {房|ふさ}目` : `${G.ci + 1} / ${G.nC} ふさめ`; }
@@ -396,7 +398,7 @@ function startCluster(i) {
   const cl = buildCluster(cfg, rng((Math.random() * 1e9) | 0));
   g.clusters[i] = cl; g.cl = cl; g.ci = i; Object.assign(g, cl);
   g.order = orderOf(cl);
-  g.total = cl.berries.length; g.phase = "play"; g.falls = []; g.puffs = []; g.lastRemoved = null;
+  g.total = cl.berries.length; g.phase = "play"; g.falls = []; g.puffs = []; g.removed = [];
   g.prevLeft = cfg.prev; g.prevUntil = 0; g.prevStart = 0;
   g.idxEl.innerHTML = R_(idxText()); g.idxEl.style.background = ""; g.gradeEl.classList.remove("show");
   g.zone.style.left = (cfg.lo / g.total * 100) + "%"; g.zone.style.width = ((cfg.hi - cfg.lo) / g.total * 100) + "%";
@@ -462,7 +464,7 @@ function toResult() {
     LAB.sfx("tap");
     const ratio = tot.score / 1000, stars = ratio >= 0.85 ? 3 : ratio >= 0.65 ? 2 : ratio >= 0.4 ? 1 : 0;
     const lines = []; for (let i = 0; i < g.nC; i++) lines.push(rowText(g.results[i], i, true, showHint, true));
-    const det = R_(`${cfg.nameE === "巨峰" ? "{巨峰|きょほう}" : cfg.nameE}：${g.nC}{房|ふさ}`) + `<div style="text-align:left;display:inline-block;line-height:1.7;margin-top:.3em">${lines.map(l => `<div>${l}</div>`).join("")}</div>`
+    const det = `<div>` + R_(`${cfg.nameE === "巨峰" ? "{巨峰|きょほう}" : cfg.nameE}：${g.nC}{房|ふさ}`) + `</div><div style="text-align:left;display:inline-block;line-height:1.7;margin-top:.3em">${lines.map(l => `<div>${l}</div>`).join("")}</div>`
       + `<div class="small">${R_(bonusT(true))}</div>`;
     const msg = R_(stars === 3 ? (X ? "{見事|みごと}な{仕上|しあ}がり！" : "{名人|めいじん}の{仕上|しあ}がり！") : stars === 2 ? (X ? "{上々|じょうじょう}の{仕上|しあ}がり" : "いい{房|ふさ}ができたよ") : stars === 1 ? (X ? "もう{一息|ひといき}" : "もう{少|すこ}しで{名人|めいじん}") : (X ? "{次|つぎ}は{手早|てばや}く{正確|せいかく}に" : "{次|つぎ}は{手早|てばや}く{丁寧|ていねい}に"));
     LAB.finish({ score: tot.score, stars, message: msg, detail: det,
@@ -564,7 +566,7 @@ LAB.init({
         "『大きくなったら？』で{確認|かくにん}できるよ。{房|ふさ}は{秀|しゅう}・{優|ゆう}・{良|りょう}・{等外|とうがい}で{評価|ひょうか}されるよ"].map(R_),
   tips: ["ぶどうの{粒|つぶ}を{間引|まび}く仕事を『{摘粒|てきりゅう}』と言うよ。",
          "{粒|つぶ}が多すぎると、{押|お}し合って{割|わ}れたり、小さくなったりするよ。",
-         "1つの{房|ふさ}に{残|のこ}す{粒|つぶ}は、30〜40{粒|つぶ}くらい。{農家|のうか}さんは、1{房|ふさ}ずつはさみで{整|ととの}えているんだ。",
+         "1つの{房|ふさ}に{残|のこ}す{粒|つぶ}は、{巨峰|きょほう}なら30〜35{粒|つぶ}、シャインマスカットなら35〜40{粒|つぶ}が めやす。{農家|のうか}さんは、1{房|ふさ}ずつはさみで{整|ととの}えているんだ。",
          "大きくなった時の{形|かたち}を{想像|そうぞう}して、小さいうちに切るのがコツ！"].map(R_),
   booth: R_("いちごと{梨|なし}のクイズ・{糖度|とうど}{調|しら}べに{挑戦|ちょうせん}！"),
   onStart(level) {
@@ -597,7 +599,7 @@ function beginGame(level, variety) {
     <div class="bd-btns"><button class="btn blue" id="bd-prev"></button><button class="btn sub" id="bd-undo">${E ? R_("↩ {元|もと}に{戻|もど}す") : "↩ もどす"}</button><button class="btn orange" id="bd-done">${E ? R_("✂️ この{房|ふさ}は<br>{完了|かんりょう}") : "✂️ この ふさは<br>できあがり！"}</button></div>`;
   const cv = root.querySelector("canvas");
   const g = G = { cfg, level, cv, ctx: cv.getContext("2d"), cvWrap: root.querySelector("#bd-cv"), note: root.querySelector("#bd-note"), idxEl: root.querySelector("#bd-idx"), gradeEl: root.querySelector("#bd-grade"), panelEl,
-    zone: panelEl.querySelector(".zone"), nC: cfg.nC, clusters: [], results: [], R: calcR(cfg), phase: "play", falls: [], puffs: [], lastRemoved: null, hover: null, w: 0, h: 0, s: 0, last: 0, left: cfg.time, ci: 0 };
+    zone: panelEl.querySelector(".zone"), nC: cfg.nC, clusters: [], results: [], R: calcR(cfg), phase: "play", falls: [], puffs: [], removed: [], hover: null, w: 0, h: 0, s: 0, last: 0, left: cfg.time, ci: 0 };
   g.panel = { num: panelEl.querySelector(".num b"), fill: panelEl.querySelector(".fill"), mk: panelEl.querySelector(".mk"), coach: panelEl.querySelector(".bd-coach"),
     prev: panelEl.querySelector("#bd-prev"), undo: panelEl.querySelector("#bd-undo"), done: panelEl.querySelector("#bd-done") };
   g.panel.prev.addEventListener("click", preview);
