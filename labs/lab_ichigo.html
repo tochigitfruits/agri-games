@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>いちご はかせ けんてい</title><link rel="stylesheet" href="labs_common.css"><style>
+#play{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.4) calc(var(--u)*2)}
+.qhead{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.6);background:#fff;border:3px solid var(--accent);
+  border-radius:calc(var(--u)*2);padding:calc(var(--u)*.9) calc(var(--u)*2)}
+.qhead .badge{background:var(--accent);color:#fff;font-weight:900;border-radius:99px;padding:.15em .9em;font-size:calc(var(--u)*2.3);white-space:nowrap}
+.qhead .qtx{flex:1;min-width:0}
+.qhead .qt{font-weight:900;font-size:calc(var(--u)*3.2);line-height:1.3}
+.qhead .qh{font-size:calc(var(--u)*2.1);font-weight:700;color:#8d6e63;line-height:1.4}
+.area{flex:1 1 0;min-height:0;display:flex;gap:calc(var(--u)*1.6)}
+.fb{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*2);min-height:calc(var(--u)*11);border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*.8) calc(var(--u)*2);border:3px solid transparent}
+.fb.idle{visibility:hidden}
+.fb.ok{background:#e8f5e9;border-color:#43a047}.fb.ng{background:#ffebee;border-color:#e53935}
+.fb .fbmsg{flex:1;display:flex;gap:.6em;align-items:center;font-weight:900;font-size:calc(var(--u)*2.6);line-height:1.45}
+.fb .mark{font-size:1.5em;line-height:1}
+.fb .plus{color:#e65100;white-space:nowrap}
+/* どれかな */
+.choices{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;gap:calc(var(--u)*1.6);min-width:0}
+.chc{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#fff;border:4px solid #c5e1a5;
+  border-radius:calc(var(--u)*2);padding:calc(var(--u)*.8);cursor:pointer;min-height:0;min-width:0;font:inherit;color:inherit;
+  box-shadow:0 .3em 0 rgba(0,0,0,.12);transition:transform .08s,border-color .15s}
+.chc:active{transform:translateY(.15em)}
+.chc .art{position:relative;flex:1;min-height:0}
+.chc .art>svg{position:absolute;inset:0;width:100%;height:100%}
+.chc .nm{text-align:center;font-weight:900;font-size:calc(var(--u)*2.8);min-height:1.5em;line-height:1.5;visibility:hidden}
+.chc.show .nm{visibility:visible}
+.chc.off{pointer-events:none}
+.chc.good{border-color:#2e7d32;background:#e8f5e9}.chc.bad{border-color:#d32f2f;background:#ffebee}
+.chc .inset{position:absolute;right:1%;bottom:1%;width:34%;background:#fffdf5;border:3px solid #e57373;border-radius:calc(var(--u)*1.2);
+  padding:2px 2px 0;text-align:center;font-size:calc(var(--u)*1.9);font-weight:900;color:#c62828;line-height:1.3}
+.chc .inset svg{width:100%;height:auto;display:block}
+/* きって みよう */
+.area.cut{flex-direction:row}
+.cutzone{position:relative;flex:1.25;min-width:0;min-height:0;touch-action:none;cursor:ns-resize;overflow:hidden;
+  background:#f1f8e9;border:4px dashed #aed581;border-radius:calc(var(--u)*2)}
+.cutzone.done{border-style:solid;cursor:default}
+.berryw{position:absolute;inset:3%}
+.berryw svg{width:100%;height:100%;display:block}
+.half{position:absolute;inset:3%;transition:transform .5s ease-in}
+.half svg{width:100%;height:100%;display:block}
+.half.l{clip-path:inset(0 50% 0 0)}.half.r{clip-path:inset(0 0 0 50%)}
+.cutzone.go .half.l{transform:translateX(-9%) rotate(-5deg)}.cutzone.go .half.r{transform:translateX(9%) rotate(5deg)}
+.guide{position:absolute;left:50%;top:5%;bottom:5%;border-left:5px dashed rgba(255,255,255,.95);pointer-events:none;
+  filter:drop-shadow(0 0 2px rgba(0,0,0,.45))}
+.guide::after{content:"▼";position:absolute;left:0;top:0;transform:translate(-50%,0);font-size:calc(var(--u)*5);color:#fff;
+  text-shadow:0 0 4px rgba(0,0,0,.6);animation:gd 1.3s ease-in-out infinite}
+@keyframes gd{0%{top:0;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:82%;opacity:0}}
+.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.side{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:calc(var(--u)*1.4)}
+.side .card{flex:0 1 auto;min-height:0;overflow:hidden;text-align:center;line-height:1.55;font-weight:700;font-size:calc(var(--u)*2.2)}
+.side .opts{display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
+.opt{background:#fff;color:var(--ink);border:4px solid #ef9a9a;border-radius:calc(var(--u)*1.8);font-weight:900;
+  font-size:calc(var(--u)*2.9);padding:.3em .6em;min-height:calc(var(--u)*7);cursor:pointer;box-shadow:0 .25em 0 rgba(0,0,0,.12)}
+.opt:active{transform:translateY(.15em)}
+.opt.off{pointer-events:none}.opt.good{background:#c8e6c9;border-color:#2e7d32}.opt.bad{background:#ffcdd2;border-color:#d32f2f}
+/* どこが あまい */
+.area.sweet{justify-content:center}
+.sweetzone{position:relative;flex:1;max-width:min(100%,calc(var(--u)*60));min-height:0;background:#f1f8e9;border:4px solid #aed581;
+  border-radius:calc(var(--u)*2);touch-action:none;cursor:pointer}
+.sweetzone svg{position:absolute;inset:2%;width:96%;height:96%;display:block}
+.chc .ft{text-align:center;font-weight:700;font-size:calc(var(--u)*1.7);line-height:1.35;word-break:keep-all;overflow-wrap:break-word;color:#6d4c41;padding:0 .2em;min-height:2.7em;display:flex;flex-direction:column;justify-content:center}
+.opt small{display:block;font-weight:700;font-size:.58em;color:#6d4c41;line-height:1.3;margin-top:.15em}
+/* シルエット・断面・糖度の順 */
+.area.sil{flex-direction:row}
+.silzone{flex:1.15;min-width:0;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.2);background:#f1f8e9;border:4px solid #aed581;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.2)}
+.silart{position:relative;flex:1 1 0;min-height:0;background:#fff;border-radius:calc(var(--u)*1.5)}
+.silart svg{position:absolute;inset:0;width:100%;height:100%}
+.feats{flex:0 0 auto;background:#fff;border:3px solid #c5e1a5;border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*.8) calc(var(--u)*1.4);font-weight:800;font-size:calc(var(--u)*2.1);line-height:1.5;color:var(--ink)}
+.feats .fh{font-size:.8em;color:#689f38;font-weight:900}
+.feats div.ln{margin:.1em 0}
+.silzone .btn.hintbtn{font-size:calc(var(--u)*2.2);min-height:56px;padding:.35em .8em}
+.side .opts.g2{display:grid;grid-template-columns:1fr 1fr}
+.side .opts.g2{padding-bottom:.4em}.side .opts.g2 .opt{font-size:calc(var(--u)*2.3);padding:.3em .2em;white-space:nowrap}
+.ordside{width:calc(var(--u)*30);flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.4)}
+.ordside .card{font-size:calc(var(--u)*2.3);line-height:1.8;text-align:left;font-weight:800}
+@media (orientation:portrait){
+  .area.sil{flex-direction:column}.silzone{flex:1}
+  .ordside{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.ordside .card{flex:1 1 60%}
+  .choices{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+  .area.cut{flex-direction:column}
+  .cutzone{flex:1}.side{flex:0 0 auto}
+  .side .opts{flex-direction:row;flex-wrap:wrap}.opt{flex:1 1 30%}
+  .qhead{flex-wrap:wrap}
+}
+@media (max-height:620px) and (orientation:landscape){ .qhead .qh{display:none} }
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+/* ====== いちごの絵（SVG） ====== */
+let UID = 0;
+const VAR = {
+  aika:  {name:"とちあいか",   y0:50, y1:220, W:72, tm:.31, q:.78, sc:.80, sx:14, sy:14, g:["#e8434a","#b3171f","#740b12"], seed:"#ffeaa8", gloss:.18, groove:true,
+          skin:"#9a1118", flesh:["#f7a09b","#ee5a62","#c9262f"], core:"#ffd9d4", fib:"#fff", dot:"#ffe08a",
+          cutTx:"たてに きると ハートの かたちに なるよ。へたの ところが へこんで いるからだよ。"},
+  sky:   {name:"スカイベリー", y0:44, y1:232, W:64, tm:.24, q:.92, sc:1.0, sx:15, sy:15, g:["#ff6a5e","#e3222a","#a50f18"], seed:"#ffe9a0", gloss:.55,
+          skin:"#c4262d", flesh:["#ffe6e2","#f58b90","#e4505a"], core:"#ffeae6", fib:"#fff", dot:"#ffe08a"},
+  otome: {name:"とちおとめ",   y0:50, y1:224, W:62, tm:.26, q:.86, sc:.76, sx:14, sy:14, g:["#f5605a","#d12a2f","#99121a"], seed:"#ffe9a0", gloss:.28,
+          skin:"#c4262d", flesh:["#ffe6e2","#f58b90","#e4505a"], core:"#ffeae6", fib:"#fff", dot:"#ffe08a",
+          cutTx:"あじが こくて かじゅう たっぷりの いちごだよ。"},
+  milky: {name:"ミルキーベリー", y0:50, y1:224, W:62, tm:.26, q:.86, sc:.76, sx:14, sy:14, g:["#ffffff","#fcf1df","#e6cfae"], seed:"#d9503f", dimple:"rgba(170,90,60,.28)", gloss:0,
+          skin:"#e9d3b0", flesh:["#fffdf8","#fffaf0","#fff1d8"], core:"#fff3d2", fib:"#f0dcae", dot:"#d9503f",
+          cutTx:"かわも なかみも しろい いちごだよ。まろやかで あまいよ。"},
+  hime:  {name:"とちひめ",     y0:46, y1:226, W:68, tm:.36, q:.78, sc:.86, sx:14, sy:14, g:["#f5605a","#d12a2f","#99121a"], seed:"#ffe9a0", gloss:.28, shoulder:true,
+          skin:"#b3171f", flesh:["#f26a70","#e4414b","#cf2a34"], core:"#e8505a", fib:"#ffb0b0", dot:"#ffe08a"},
+  natsu: {name:"なつおとめ",   y0:50, y1:224, W:61, tm:.26, q:.87, sc:.76, sx:14, sy:14, g:["#f5605a","#d12a2f","#99121a"], seed:"#ffe9a0", gloss:.28,
+          skin:"#c4262d", flesh:["#fff8f4","#fdeae6","#f6c9c4"], core:"#e0303c", heartCore:true, fib:"#fff", dot:"#ffe08a"}
+};
+/* 品種の特徴（設計書の表にあるものだけ）。F＝やさしい特徴（easy/normal）、M＝マニアックな特徴（hard/super） */
+const F = {
+  aika:["たてに きると ハートの かたち","すっぱさが すくなくて あまい"],
+  sky:["とても おおつぶ","すっきり あまくて ジューシー"],
+  otome:["あじが こくて かじゅう たっぷり","あまさと すっぱさの バランスが いい"],
+  milky:["かわも なかみも しろい","ミルクみたいに まろやかで あまい"]
+};
+/* マニアックな特徴（番号が小さいほど決め手になりにくい）。出典：FRESH FOOD TOCHIGI JAPAN「栃木のいちご」 */
+const M = {
+  aika:["酸味が少なく甘みが強い","収穫時期は10月〜6月","いちご研究所が開発し、2020年から出荷が始まった","縦に切ると、ヘタの部分がへこんでいてハート形に見える","品種名は「栃木i37号」"],
+  sky:["すっきりした甘さでジューシー","収穫時期は11月〜6月","大粒で上質な味わい。贈りものにも向く","名前は栃木の山「皇海山（すかいさん）」にもちなむ","品種名は「栃木i27号」"],
+  otome:["甘みと酸味のバランスがとれている","収穫時期は10月〜6月","味が濃く、果汁たっぷり","1996年に品種登録","親は「久留米49号」と「栃の峰」"],
+  milky:["まろやかな食感と甘さ","収穫時期は12月〜5月","大果で良食味","果皮・果肉ともに白い","品種名は「栃木iW1号」"],
+  hime:["ソフトでジューシー、甘みが強い","収穫時期は12月〜5月","皮がやわらかい","大粒で、中まで赤い","栃木県内の観光いちご園でのみ食べられる「幻のいちご」"],
+  natsu:["酸味が強い","ジェラートなどスイーツに向く","夏場（6月〜10月）に収穫できる","縦に切ると、中心が赤いハート型になる"]
+};
+const HINTS = {};   // super：①→②→③の順に 1 つずつ（最大 3 つ）
+Object.keys(M).forEach(k => HINTS[k] = M[k].slice(0, 3));
+const AMB = [];
+const HEART = "M100 92 C98 60 66 44 42 60 C18 78 24 124 62 166 C80 186 94 204 100 224 C106 204 120 186 138 166 C176 124 182 78 158 60 C134 44 102 60 100 92Z";
+function hw(v, t){                      // 長さの割合 t(0=へた側〜1=さき) での はば の半分
+  if (t <= 0) return 0;
+  if (t < v.tm){ const s = (t - v.tm) / v.tm; return v.W * Math.sqrt(Math.max(0, 1 - s*s)); }
+  return v.W * Math.pow(Math.max(0, 1 - (t - v.tm) / (1 - v.tm)), v.q);
+}
+function bodyD(v){
+  const L = v.y1 - v.y0, N = 44, R = [], Lf = [];
+  for (let i = 0; i <= N; i++){ const t = (1 - Math.cos(Math.PI*i/N)) / 2, y = v.y0 + L*t, h = hw(v, t); R.push([100+h, y]); Lf.push([100-h, y]); }
+  return "M" + R.concat(Lf.reverse()).map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+}
+function sepals(x, y, angs, len, w){
+  return angs.map(a => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${-w} ${-len*.25} ${-w} ${-len*.75} 0 ${-len}C${w} ${-len*.75} ${w} ${-len*.25} 0 0Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5" stroke-linejoin="round"/>`).join("");
+}
+function stem(x, y, h){ return `<path d="M${x} ${y}C${x} ${y-h*.3} ${x+4} ${y-h*.6} ${x} ${y-h}" stroke="#558b2f" stroke-width="6" fill="none" stroke-linecap="round"/>`; }
+function svgWrap(inner){ return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+
+/* 全体の絵。o.rel=品種ごとの大きさのちがいをつける／o.rot=かたむき（度） */
+function drawBerry(k, o){
+  o = o || {};
+  const v = VAR[k], id = ++UID, s = o.rel ? v.sc : 1, L = v.y1 - v.y0, d = bodyD(v), rot = o.rot || 0;
+  let seeds = "";
+  for (let r = 0, y = v.y0 + L*.17; y < v.y1 - 10; y += v.sy, r++){
+    const t = (y - v.y0) / L, h = hw(v, t) - 7;
+    for (let j = -8; j <= 8; j++){
+      const x = 100 + (j + (r % 2 ? .5 : 0)) * v.sx, dx = Math.abs(x - 100);
+      if (dx > h) continue;
+      const rx = 2.5 * (1 - .4*Math.pow(dx / (v.W || 1), 2)), ry = 3.6;
+      seeds += `<ellipse cx="${x.toFixed(1)}" cy="${(y+.9).toFixed(1)}" rx="${(rx+1).toFixed(1)}" ry="${ry+1}" fill="${v.dimple || "rgba(60,0,0,.28)"}"/>` +
+               `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry}" fill="${v.seed}" stroke="${k==="milky" ? "#b8402f" : "#8a1118"}" stroke-width=".7"/>`;
+    }
+  }
+  const gl = v.gloss ? `<ellipse cx="72" cy="${v.y0+56}" rx="10" ry="30" transform="rotate(16 72 ${v.y0+56})" fill="#fff" opacity="${v.gloss}"/>` +
+    (k === "sky" ? `<ellipse cx="86" cy="${v.y0+22}" rx="6" ry="3.5" fill="#fff" opacity=".75"/><ellipse cx="128" cy="${v.y0+90}" rx="4" ry="14" transform="rotate(-12 128 ${v.y0+90})" fill="#fff" opacity=".25"/>` : "") : "";
+  const gr = v.groove ? `<path d="M100 ${v.y0+14}C91 ${v.y0+50} 96 ${v.y0+86} 100 ${v.y0+118}" stroke="rgba(60,0,0,.28)" stroke-width="3.5" fill="none" stroke-linecap="round"/>` : "";
+  const ang = [-112,112,-86,86,-58,58,-30,30];
+  return svgWrap(`<defs><radialGradient id="g${id}" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="${v.g[0]}"/><stop offset=".5" stop-color="${v.g[1]}"/><stop offset="1" stop-color="${v.g[2]}"/></radialGradient>
+    <clipPath id="bc${id}"><path d="${d}"/></clipPath></defs>
+    <g class="rot"${rot ? ` transform="rotate(${rot} 100 137)"` : ""}>
+      <g class="sc"${s !== 1 ? ` transform="translate(100 137) scale(${s}) translate(-100 -137)"` : ""}>
+        ${stem(100, v.y0+8, 26)}
+        <path d="${d}" fill="url(#g${id})" stroke="${k==="milky" ? "#cdb28a" : v.g[2]}" stroke-width="2" stroke-linejoin="round"/>
+        ${gr}${seeds}${gl}${v.shoulder ? `<ellipse cx="100" cy="${v.y0+26}" rx="${v.W*.85}" ry="30" fill="#fff" opacity=".32" clip-path="url(#bc${id})"/>` : ""}
+        ${sepals(100, v.y0+8, ang, 35, 13)}<circle cx="100" cy="${v.y0+8}" r="5" fill="#33691e"/>
+      </g>
+      <g class="over" clip-path="url(#bc${id})"></g>
+    </g>`);
+}
+
+/* 黒一色のシルエット（形と相対的な大きさは本物どおり。色・つぶつぶ・つやは出さない） */
+function drawSil(k){
+  const v = VAR[k], L = v.y1 - v.y0, ang = [-112,112,-86,86,-58,58,-30,30];
+  const blk = (h) => h.replace(/#558b2f|#4caf50|#2e7d32|#33691e/g, "#111");
+  return svgWrap(`<g transform="translate(100 137) scale(${v.sc}) translate(-100 -137)" fill="#111">
+    ${blk(stem(100, v.y0+8, 26))}<path d="${bodyD(v)}" fill="#111" stroke="#111" stroke-width="2" stroke-linejoin="round"/>${blk(sepals(100, v.y0+8, ang, 35, 13))}</g>`);
+}
+/* たてに切った断面の絵 */
+function drawSection(k){
+  const v = VAR[k], id = ++UID, heart = (k === "aika"), d = heart ? HEART : bodyD(v);
+  const sc = (f) => `translate(100 145) scale(${f}) translate(-100 -145)`;
+  let fib = "";
+  for (let a = 0; a < 360; a += 15) fib += `<line x1="100" y1="150" x2="${(100 + 130*Math.sin(a*Math.PI/180)).toFixed(1)}" y2="${(150 - 130*Math.cos(a*Math.PI/180)).toFixed(1)}"/>`;
+  const topY = heart ? 94 : v.y0 + 2;
+  return svgWrap(`<defs>
+    <radialGradient id="f${id}" cx=".5" cy=".55" r=".62"><stop offset="0" stop-color="${v.flesh[0]}"/><stop offset=".55" stop-color="${v.flesh[1]}"/><stop offset="1" stop-color="${v.flesh[2]}"/></radialGradient>
+    <clipPath id="fc${id}"><path d="${d}" transform="${sc(.88)}"/></clipPath></defs>
+    <path d="${d}" fill="${v.skin}" stroke="${k==="milky" ? "#c7ab82" : "#6d0b10"}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${d}" transform="${sc(.88)}" fill="url(#f${id})"/>
+    <g clip-path="url(#fc${id})" stroke="${v.fib}" stroke-width="2.2" opacity="${k==="milky" ? .75 : .38}" stroke-linecap="round">${fib}</g>
+    ${v.heartCore ? `<path d="${HEART}" transform="translate(100 145) scale(.5) translate(-100 -140)" fill="${v.core}"/>` : `<path d="${d}" transform="${sc(.46)}" fill="${v.core}" opacity=".9"/>`}
+    <path d="${d}" transform="${sc(.93)}" fill="none" stroke="${v.dot}" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+    ${heart ? stem(100, 98, 14) + sepals(100, 98, [-64,64,-34,34], 15, 6) + `<circle cx="100" cy="98" r="3" fill="#33691e"/>` : stem(100, topY, 24) + sepals(100, topY, [-66,66,-40,40,-14,14], 24, 9) + `<circle cx="100" cy="${topY}" r="4" fill="#33691e"/>`}`);
+}
+
+/* ====== ゲーム ====== */
+const S = {gen:0, level:"normal", qi:0, score:0, ok:0, q:[], locked:false, t0:0, play:null};
+const TOTAL = 6;
+const $q = (sel, root) => (root || S.play).querySelector(sel);
+
+const ALL5 = ["aika","sky","otome","milky","hime"], ALL6 = ALL5.concat("natsu");
+function pickFeats(k, n){                     // マニアックな特徴を n 個（重なる特徴は 1 つまで）
+  for (let i = 0; i < 50; i++){
+    const f = LAB.shuffle(M[k].slice(0, 3)).slice(0, n);
+    if (f.filter(x => AMB.includes(x)).length <= 1) return f;
+  }
+  return M[k].slice(0, n);
+}
+function buildQuestions(level){
+  const rotMax = level === "easy" ? 0 : level === "normal" ? 12 : 30;
+  if (level === "hard" || level === "super"){
+    const sup = level === "super", ks = LAB.shuffle(sup ? ALL6 : ALL5);
+    const sec = LAB.pick(["aika","natsu","hime","milky"]);
+    const types = LAB.shuffle(["sil","sil","sil","sil","sec","order"]);
+    let i = 0;
+    return types.map(t => {
+      if (t === "sil"){ const k = ks[i++]; return sup ? {type:t, key:k, hints:HINTS[k], shown:1} : {type:t, key:k, feats:pickFeats(k, 2)}; }
+      if (t === "sec") return {type:t, key:sec};
+      return {type:t, key:LAB.pick(["sky","otome","aika"]), rot:LAB.rand(rotMax*.4, rotMax) * (Math.random() < .5 ? -1 : 1)};
+    });
+  }
+  const sw = LAB.shuffle(["aika","sky","otome","milky"]);
+  let wh;
+  if (level === "easy") wh = LAB.shuffle(["aika", LAB.pick(["sky","milky","otome"])]);
+  else wh = sw.slice(0, 2);
+  const cu = LAB.shuffle(["aika", LAB.pick(["milky","otome"])]);
+  const sk = LAB.shuffle(["sky","otome","aika"]).slice(0, 2);
+  const types = LAB.shuffle(["which","which","cut","cut","sweet","sweet"]);
+  const fm = LAB.shuffle([0, 1]);             // normal：2 問のうち 1 問は「特徴→品種」
+  let a = 0, b = 0, c = 0;
+  return types.map(t => {
+    if (t === "which"){ const i = a++; return {type:t, key:wh[i], byFeat:level === "normal" && fm[i] === 1}; }
+    if (t === "cut")   return {type:t, key:cu[b++]};
+    const r = rotMax ? (LAB.rand(rotMax*.4, rotMax) * (Math.random() < .5 ? -1 : 1)) : 0;
+    return {type:t, key:sk[c++], rot:r};
+  });
+}
+
+function onStart(level){
+  S.gen++; S.level = level; S.qi = 0; S.score = 0; S.ok = 0; S.locked = false;
+  LAB.stage.querySelectorAll("#play").forEach(e => e.remove());
+  S.q = buildQuestions(level);
+  LAB.setScore(0);
+  nextQ();
+}
+
+function nextQ(){
+  if (S.qi >= TOTAL) return end();
+  LAB.stage.querySelectorAll("#play").forEach(e => e.remove());
+  const q = S.q[S.qi];
+  LAB.setInfo(`${S.qi + 1} / ${TOTAL} もんめ`);
+  const play = LAB.el(`<div id="play">
+    <div class="qhead"><span class="badge"></span><div class="qtx"><div class="qt"></div><div class="qh"></div></div></div>
+    <div class="area ${q.type}"></div>
+    <div class="fb idle"><div class="fbmsg"></div><button class="btn orange">つぎへ ▶</button></div></div>`);
+  LAB.stage.append(play); S.play = play; S.locked = false; S.t0 = performance.now();
+  play.querySelector(".fb button").addEventListener("click", () => { LAB.sfx("tap"); S.qi++; nextQ(); });
+  ({which:buildWhich, cut:buildCut, sweet:buildSweet, sil:buildSil, sec:buildSec, order:buildOrder})[q.type](q);
+}
+function setHead(badge, text, hint){
+  $q(".badge").textContent = badge; $q(".qt").innerHTML = text; $q(".qh").innerHTML = hint || "";
+}
+function answer(ok, msg){
+  if (S.locked) return; S.locked = true;
+  const sec = (performance.now() - S.t0) / 1000;
+  let add = 0;
+  if (ok){ add = 150 + Math.round(16 * Math.max(0, 1 - sec / 20)); S.score = Math.min(1000, S.score + add); S.ok++; }
+  LAB.setScore(S.score); LAB.sfx(ok ? "ok" : "ng"); LAB.toast(ok ? (LAB.expert ? "正解！" : "せいかい！") : (LAB.expert ? "不正解" : "ざんねん…"), ok, 1000);
+  const fb = $q(".fb"); fb.className = "fb " + (ok ? "ok" : "ng");
+  fb.querySelector(".fbmsg").innerHTML = `<span class="mark">${ok ? "⭕" : "❌"}</span><span>${msg}${ok ? ` <b class="plus">+${add}てん</b>` : ""}</span>`;
+  fb.querySelector("button").textContent = LAB.expert ? (S.qi >= TOTAL - 1 ? "結果を見る ▶" : "次へ ▶") : (S.qi >= TOTAL - 1 ? "けっかを みる ▶" : "つぎへ ▶");
+  if (!ok) { const p = $q(".fbmsg").parentNode; p.classList.add("shake"); setTimeout(() => p.classList.remove("shake"), 300); }
+}
+function end(){
+  LAB.stage.querySelectorAll("#play").forEach(e => e.remove());
+  const pct = S.score / 1000, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  const ex = LAB.expert;
+  const msg = (ex ? ["再挑戦しよう","あと一歩で博士","いちご名人","いちご博士に認定"] : ["また ちょうせん してね！","もうすこしで はかせ！","いちご めいじん！","いちご はかせ に にんてい！"])[stars];
+  LAB.finish({score:S.score, stars, message:msg, detail:ex ? `${TOTAL}問中 <b>${S.ok}</b> 問 正解` : `${TOTAL}もん ちゅう <b>${S.ok}</b> もん せいかい！`});
+}
+
+/* --- 1. どれかな？ --- */
+function buildWhich(q){
+  const t = q.key, lv = S.level, nf = lv === "easy" ? 2 : 1;
+  const txt = q.byFeat ? `「${F[t][0]}」のは どれ？` : `「${VAR[t].name}」は どれ？`;
+  setHead("どれかな？", txt, lv === "easy" ? "ヒント：えの したの ことばを よんでね" : "");
+  const area = $q(".area");
+  const box = LAB.el(`<div class="choices"></div>`);
+  LAB.shuffle(["aika","sky","otome","milky"]).forEach(k => {
+    const inset = (lv === "easy" && k === "aika") ? `<div class="inset">${drawSection("aika")}たてに きると</div>` : "";
+    // 「特徴→品種」の問題では、問題文とは ちがう方の特徴をカードに出す
+    const fl = (q.byFeat ? [F[k][1]] : F[k].slice(0, nf));
+    const b = LAB.el(`<button class="chc" data-v="${k}"><div class="art">${drawBerry(k, {rel:true})}${inset}</div><div class="ft">${fl.map(x => `<span>${x}</span>`).join("")}</div><div class="nm">${VAR[k].name}</div></button>`);
+    b.addEventListener("click", () => {
+      if (S.locked) return; LAB.sfx("tap");
+      const ok = k === t;
+      box.querySelectorAll(".chc").forEach(c => { c.classList.add("off", "show"); });
+      box.querySelector(`[data-v="${t}"]`).classList.add("good");
+      if (!ok) b.classList.add("bad");
+      const ds = F[t].join("。") + "。";
+      answer(ok, ok ? `${VAR[t].name}は、${ds}` : `それは「${VAR[k].name}」（${F[k][0]}）。「${VAR[t].name}」は ${ds}`);
+    });
+    box.append(b);
+  });
+  area.append(box);
+}
+
+/* --- 2. きって みよう！ --- */
+function buildCut(q){
+  const k = q.key, lv = S.level;
+  setHead("きって みよう！", "いちごを たてに きってみよう！", "ゆびで うえから したへ、すーっと なぞってね（マウスは ドラッグ）");
+  const area = $q(".area");
+  const zone = LAB.el(`<div class="cutzone"><div class="berryw">${drawBerry(k)}</div>${lv === "hard" ? "" : `<div class="guide"></div>`}
+    <svg class="trail"><line x1="0" y1="0" x2="0" y2="0" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0"/>
+    <line class="tl2" x1="0" y1="0" x2="0" y2="0" stroke="#e53935" stroke-width="5" stroke-linecap="round" opacity="0"/></svg></div>`);
+  const side = LAB.el(`<div class="side"><div class="card"><div class="big">✂️ すーっと きる！</div>
+    うえから したへ、いちごを なぞると まっぷたつ。<br>むずかしかったら ボタンでも きれるよ。</div>
+    <button class="btn orange cutbtn">✂️ きる</button></div>`);
+  area.append(zone, side);
+  const lines = zone.querySelectorAll(".trail line");
+  let pid = null, sx = 0, sy = 0, done = false, moved = 0;
+  const gen = S.gen;
+  const setLine = (x1, y1, x2, y2, op) => lines.forEach(l => { l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2); l.setAttribute("opacity", op); });
+  zone.addEventListener("pointerdown", e => {
+    if (done || S.locked) return; e.preventDefault();
+    pid = e.pointerId; try { zone.setPointerCapture(pid); } catch (_) {}
+    const r = zone.getBoundingClientRect(); sx = e.clientX - r.left; sy = e.clientY - r.top; moved = 0; setLine(sx, sy, sx, sy, 0);
+  });
+  zone.addEventListener("pointermove", e => {
+    if (pid === null || e.pointerId !== pid || done) return; e.preventDefault();
+    const r = zone.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top, dx = cx - sx, dy = cy - sy;
+    moved = Math.max(moved, Math.hypot(dx, dy)); setLine(sx, sy, cx, cy, 1);
+    if (dy >= r.height * .45 && dy >= Math.abs(dx) * 1.1) doCut();
+  });
+  const up = e => {
+    if (pid === null || e.pointerId !== pid) return; pid = null;
+    if (!done){ setLine(0, 0, 0, 0, 0); if (moved > 30) LAB.toast("うえから したへ なぞってね", true, 1200); }
+  };
+  zone.addEventListener("pointerup", up); zone.addEventListener("pointercancel", up);
+  side.querySelector(".cutbtn").addEventListener("click", () => { LAB.sfx("tap"); doCut(); });
+  function doCut(){
+    if (done) return; done = true; pid = null;
+    LAB.sfx("tap"); setLine(0, 0, 0, 0, 0);
+    const whole = drawBerry(k);
+    zone.querySelectorAll(".berryw,.guide").forEach(e => e.remove());
+    zone.classList.add("done");
+    zone.insertAdjacentHTML("afterbegin", `<div class="half l">${whole}</div><div class="half r">${whole}</div>`);
+    side.innerHTML = `<div class="card"><div class="big">✂️ ぱかっ！</div></div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => zone.classList.add("go")));
+    setTimeout(() => {
+      if (gen !== S.gen || !zone.isConnected) return;
+      zone.innerHTML = `<div class="berryw pop">${drawSection(k)}</div>`;
+      setHead("きって みよう！", "この いちごは どれ？", "きった ところ（だんめん）を よく みてね");
+      const names = LAB.shuffle(["aika","otome","milky"]);
+      side.innerHTML = `<div class="opts"></div>`;
+      const opts = side.querySelector(".opts");
+      names.forEach(n => {
+        const b = LAB.el(`<button class="opt" data-v="${n}">${VAR[n].name}<small>${F[n][n === "aika" ? 1 : 0]}</small></button>`);
+        b.addEventListener("click", () => {
+          if (S.locked) return; LAB.sfx("tap"); const ok = n === k;
+          opts.querySelectorAll(".opt").forEach(x => x.classList.add("off"));
+          opts.querySelector(`[data-v="${k}"]`).classList.add("good"); if (!ok) b.classList.add("bad");
+          answer(ok, ok ? `${VAR[k].name}！ ${VAR[k].cutTx}` : `それは「${VAR[n].name}」じゃないよ。これは「${VAR[k].name}」。${VAR[k].cutTx}`);
+        });
+        opts.append(b);
+      });
+    }, 750);
+  }
+}
+
+/* --- 3. どこが あまい？ --- */
+function buildSweet(q){
+  const k = q.key, v = VAR[k], lv = S.level;
+  setHead("どこが あまい？", "いちばん あまい ところを タッチ！", lv === "easy" ? "ヒント：へたの ほう？ さきの ほう？ よく かんがえてね" : "");
+  const area = $q(".area");
+  const zone = LAB.el(`<div class="sweetzone">${drawBerry(k, {rot:q.rot})}</div>`);
+  area.append(zone);
+  const svg = zone.querySelector("svg"), rot = svg.querySelector(".rot"), over = svg.querySelector(".over"), L = v.y1 - v.y0;
+  zone.addEventListener("pointerdown", e => {
+    if (S.locked) return; e.preventDefault();
+    const m = rot.getScreenCTM(); if (!m) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(m.inverse()), t = (p.y - v.y0) / L;
+    if (p.y < v.y0 - 30 || p.y > v.y1 + 14 || Math.abs(p.x - 100) > hw(v, Math.min(1, Math.max(0, t))) + (t < .1 ? 40 : 16)){
+      LAB.toast("いちごを タッチしてね", false, 900); return;
+    }
+    LAB.sfx("tap");
+    const ok = t >= 2/3, y2 = v.y0 + L*2/3, y1 = v.y0 + L/3;
+    over.innerHTML = `<rect x="0" y="${y2}" width="200" height="${v.y1 - y2 + 6}" fill="#ffb300" opacity=".5"/>
+      <line x1="0" y1="${y1}" x2="200" y2="${y1}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>
+      <line x1="0" y1="${y2}" x2="200" y2="${y2}" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/>
+`;
+    rot.insertAdjacentHTML("beforeend", `<text x="100" y="${(y2 - 7).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" stroke="#8a4b00" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-family="sans-serif">いちばん あまい！</text>`);
+    rot.insertAdjacentHTML("beforeend", `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="rgba(255,255,255,.35)" stroke="${ok ? "#2e7d32" : "#d32f2f"}" stroke-width="3.5"/></g>`);
+    const tail = "さいごに さきの あまい ところを たべると、まんぞくかんが アップ！";
+    answer(ok, ok ? `せいかい！ さきの ほうが いちばん あまいよ。${tail}` :
+      (t < 1/3 ? "へたの ほうより、さきの ほうが あまいよ。" : "まんなかより、もっと さきの ほうが あまいよ。") + tail);
+  });
+}
+
+/* --- 4. シルエット（hard / super） --- */
+function featsHtml(list, head){
+  return `<div class="fh">${head}</div>` + list.map(x => `<div class="ln">・${x}</div>`).join("");
+}
+function revealBox(zone, k, art, feats){          // 答えたあと：実物の色の絵と特徴の一覧
+  const a = zone.querySelector(".silart"); a.innerHTML = art; a.classList.add("pop");
+  zone.querySelector(".feats").innerHTML = featsHtml(feats, `${VAR[k].name} の特徴`);
+  const hb = zone.querySelector(".hintbtn"); if (hb) hb.remove();
+}
+function buildOptions(side, names, k, mk){
+  side.innerHTML = `<div class="opts g2"></div>`;
+  const opts = side.querySelector(".opts");
+  LAB.shuffle(names).forEach(n => {
+    const b = LAB.el(`<button class="opt" data-v="${n}">${VAR[n].name}</button>`);
+    b.addEventListener("click", () => {
+      if (S.locked) return; LAB.sfx("tap");
+      opts.querySelectorAll(".opt").forEach(x => x.classList.add("off"));
+      opts.querySelector(`[data-v="${k}"]`).classList.add("good"); if (n !== k) b.classList.add("bad");
+      mk(n);
+    });
+    opts.append(b);
+  });
+}
+function buildSil(q){
+  const k = q.key, sup = S.level === "super";
+  setHead("品種判定", sup ? "シルエットとヒントから、品種を判定せよ" : "シルエットと特徴から、品種を判定せよ", "");
+  const area = $q(".area");
+  const zone = LAB.el(`<div class="silzone"><div class="silart">${drawSil(k)}</div><div class="feats"></div>${sup ? `<button class="btn blue hintbtn"></button>` : ""}</div>`);
+  const side = LAB.el(`<div class="side"></div>`);
+  area.append(zone, side);
+  const feats = zone.querySelector(".feats"), hb = zone.querySelector(".hintbtn");
+  const draw = () => {
+    if (!sup){ feats.innerHTML = featsHtml(q.feats, "特徴"); return; }
+    feats.innerHTML = featsHtml(q.hints.slice(0, q.shown), `ヒント ${q.shown} / ${q.hints.length}`);
+    if (q.shown >= q.hints.length) hb.style.display = "none"; else hb.textContent = "ヒントをもう1つ（−40点）";
+  };
+  if (hb) hb.addEventListener("click", () => {
+    if (S.locked || q.shown >= q.hints.length) return; LAB.sfx("tap");
+    q.shown++; const pen = Math.min(40, S.score); S.score -= pen; LAB.setScore(S.score); LAB.toast("−40点", false, 900); draw();
+  });
+  draw();
+  buildOptions(side, super_(sup), k, n => {
+    const ok = n === k;
+    revealBox(zone, k, drawBerry(k, {rel:true}), M[k]);
+    answer(ok, ok ? `正解、${VAR[k].name}。` : `「${VAR[n].name}」ではない。正解は「${VAR[k].name}」。「${VAR[n].name}」の特徴は「${M[n][0]}」で、提示された形・特徴とは一致しない。`);
+  });
+}
+function super_(sup){ return sup ? ALL6 : ALL5; }
+
+/* --- 5. 断面（hard / super：色つきの断面を見て品種を答える） --- */
+function buildSec(q){
+  const k = q.key;
+  setHead("断面判定", "縦断面から、品種を判定せよ", "");
+  const area = $q(".area");
+  const zone = LAB.el(`<div class="silzone"><div class="silart">${drawSection(k)}</div><div class="feats"><div class="fh">縦に切った断面</div></div></div>`);
+  const side = LAB.el(`<div class="side"></div>`);
+  area.append(zone, side);
+  buildOptions(side, ALL6, k, n => {
+    const ok = n === k;
+    revealBox(zone, k, drawSection(k), M[k]);
+    const df = "とちあいかは外形がハート形、なつおとめは外形は円すい形で中心が赤いハート型。";
+    answer(ok, (ok ? `正解、${VAR[k].name}。` : `「${VAR[n].name}」ではない。正解は「${VAR[k].name}」。`) + df);
+  });
+}
+
+/* --- 6. 糖度の順（hard / super） --- */
+function buildOrder(q){
+  const k = q.key, v = VAR[k], L = v.y1 - v.y0;
+  setHead("糖度の分布", "糖度が高い順に、3つの部位をタッチせよ", "");
+  const area = $q(".area"); area.classList.add("sweet");
+  const zone = LAB.el(`<div class="sweetzone">${drawBerry(k, {rot:q.rot})}</div>`);
+  const side = LAB.el(`<div class="ordside"><div class="card"><div>1位：<b class="r0">―</b></div><div>2位：<b class="r1">―</b></div><div>3位：<b class="r2">―</b></div></div><button class="btn sub undo">選び直す</button></div>`);
+  area.append(zone, side);
+  const svg = zone.querySelector("svg"), rot = svg.querySelector(".rot"), over = svg.querySelector(".over");
+  const y1 = v.y0 + L/3, y2 = v.y0 + L*2/3, NAME = ["へた側","中央","先端"];   // 0=へた側 1=中央 2=先端
+  const marks = []; let picks = [];
+  over.innerHTML = `<line x1="0" y1="${y1}" x2="200" y2="${y1}" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><line x1="0" y1="${y2}" x2="200" y2="${y2}" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  const sync = () => { [0,1,2].forEach(i => side.querySelector(".r" + i).textContent = picks[i] == null ? "―" : NAME[picks[i]]); };
+  side.querySelector(".undo").addEventListener("click", () => {
+    if (S.locked) return; LAB.sfx("tap"); picks = []; marks.splice(0).forEach(m => m.remove()); sync();
+  });
+  zone.addEventListener("pointerdown", e => {
+    if (S.locked) return; e.preventDefault();
+    const m = rot.getScreenCTM(); if (!m) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(m.inverse()), t = (p.y - v.y0) / L;
+    if (p.y < v.y0 - 4 || p.y > v.y1 + 14 || Math.abs(p.x - 100) > hw(v, Math.min(1, Math.max(0, t))) + 16){
+      LAB.toast("いちごを タッチしてね", false, 900); return;
+    }
+    const band = p.y < y1 ? 0 : p.y < y2 ? 1 : 2;
+    if (picks.includes(band)){ LAB.toast("その部位は選択済み", false, 800); return; }
+    LAB.sfx("tap"); picks.push(band); sync();
+    const cy = [v.y0 + L/6, v.y0 + L/2, v.y0 + L*5/6][band];
+    rot.insertAdjacentHTML("beforeend", `<g class="mk"><circle cx="100" cy="${cy.toFixed(1)}" r="15" fill="#fff" stroke="#e65100" stroke-width="4"/><text x="100" y="${(cy + 6.5).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#e65100" font-family="sans-serif">${picks.length}</text></g>`);
+    marks.push(rot.lastElementChild);
+    if (picks.length < 3) return;
+    const ok = picks[0] === 2 && picks[1] === 1 && picks[2] === 0;
+    const lab = ["糖度 高","糖度 中","糖度 低"], col = ["#ffb300", "#ffb300", "#ffb300"], op = [.2, .38, .6];
+    over.innerHTML += [[y1, v.y0, 0],[y2, y1, 1],[v.y1 + 6, y2, 2]].map(([b, a, i]) => `<rect x="0" y="${a}" width="200" height="${b - a}" fill="${col[i]}" opacity="${op[i]}"/>`).join("");
+    side.querySelector(".undo").style.display = "none";
+    answer(ok, ok ? "正解。糖度は 先端 → 中央 → へた側 の順に高い。先端部分がもっとも甘い。" :
+      "先端部分がもっとも甘く、中央、へた側の順に低くなる。");
+  });
+}
+
+LAB.init({
+  id:"ichigo", title:"いちご はかせ けんてい", lab:"いちご研究所", icon:"🍓", color:"#e53935",
+  how:[
+    "いちごの ミニクイズ、ぜんぶで 6もん！",
+    "とちあいか＝ハートがた／スカイベリー＝おおきい／ミルキーベリー＝しろい",
+    "ハード いじょうは、まっくろな シルエットから ひんしゅを あてるよ。"
+  ],
+  tips:[
+    "とちぎけんは、いちごの せいさんりょうが 1968ねんから ずっと にほんいち！",
+    "『とちあいか』は、たてに きると ハートの かたち。へたの ところが へこんで いるからだよ。",
+    "『ミルキーベリー』は、かわも なかみも しろい いちご。まろやかで あまいよ。",
+    "いちごは、さきの とがった ほうが いちばん あまいよ。",
+    "いちご研究所（いちごけんきゅうしょ）は、にほんで ただ ひとつの、いちご せんもんの けんきゅうしょ。2008ねんに できたよ。",
+    "とちぎの いちごが おいしい ひみつは、ふゆの にっしょうじかんが ながい ことと、ひると よるの おんどの さが おおきい こと。"
+  ],
+  booth:"いちごの とうど しらべに ちょうせん！",
+  onStart
+});
+</script></body></html>

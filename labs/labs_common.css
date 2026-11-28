@@ -1,0 +1,65 @@
+/* とちぎ農研セ 研究室ゲーム 共通スタイル（タブレット・パソコン両対応、タッチ操作） */
+:root{
+  --green:#2e7d32; --lgreen:#7cb342; --cream:#fffde7; --orange:#f57c00; --brown:#5d4037;
+  --red:#d32f2f; --blue:#1976d2; --ink:#33291f; --accent:var(--green);
+  --u:min(1vw,1.6vh);           /* 画面に合わせた基準の長さ */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);
+  font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+body{display:flex;flex-direction:column;font-size:calc(var(--u)*2.2)}
+button{font-family:inherit;color:inherit}
+/* 上のバー */
+#labbar{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);
+  background:var(--accent);color:#fff;padding:calc(var(--u)*.8) calc(var(--u)*1.5);min-height:calc(var(--u)*7)}
+#labbar .ttl{flex:1;font-weight:900;font-size:calc(var(--u)*2.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labbar .ttl small{font-weight:700;font-size:.62em;opacity:.9;margin-right:.8em}
+@media (max-width:1150px){#labbar .ttl{font-size:calc(var(--u)*2.3)} #labbar .ttl small{display:none} #labbar .pill{font-size:calc(var(--u)*2.1)}}
+#labbar .pill{background:rgba(255,255,255,.2);border-radius:99px;padding:.25em .9em;font-weight:900;font-size:calc(var(--u)*2.4);white-space:nowrap}
+#labbar .back{background:#fff;color:var(--accent);border:0;border-radius:99px;font-weight:900;
+  font-size:calc(var(--u)*2.1);padding:.45em 1em;min-height:48px;cursor:pointer}
+/* ゲームの場所 */
+#stage{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+/* ボタン・カード */
+.btn{background:var(--accent);color:#fff;border:0;border-radius:calc(var(--u)*1.6);font-weight:900;
+  font-size:calc(var(--u)*2.6);padding:.6em 1.2em;min-height:56px;min-width:56px;cursor:pointer;
+  box-shadow:0 .25em 0 rgba(0,0,0,.22);transition:transform .06s}
+.btn:active{transform:translateY(.2em);box-shadow:0 .05em 0 rgba(0,0,0,.22)}
+.btn.sub{background:#fff;color:var(--accent);border:3px solid var(--accent)}
+.btn.orange{background:var(--orange)} .btn.red{background:var(--red)} .btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.card{background:#fff;border:3px solid var(--lgreen);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.5)}
+.big{font-size:calc(var(--u)*3.4);font-weight:900} .small{font-size:calc(var(--u)*1.9)}
+.center{display:flex;align-items:center;justify-content:center;text-align:center}
+/* かさねる画面（タイトル・結果） */
+.overlay{position:absolute;inset:0;z-index:50;background:rgba(255,253,231,.97);display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:calc(var(--u)*1.3);padding:calc(var(--u)*2);text-align:center;overflow:auto;-webkit-overflow-scrolling:touch}
+/* 中身が画面より長いときも上が切れないよう、上下の余白で中央よせにする */
+.overlay>:first-child{margin-top:auto}
+.overlay>:last-child{margin-bottom:auto}
+.overlay h1{margin:0;font-size:calc(var(--u)*4.2);color:var(--accent);line-height:1.2}
+.overlay .icon{font-size:calc(var(--u)*5.5);line-height:1}
+.overlay .lab{background:var(--accent);color:#fff;border-radius:99px;padding:.2em 1.1em;font-weight:900;font-size:calc(var(--u)*2.2)}
+.overlay .how{max-width:min(92%,60em);background:#fff;border:3px solid var(--lgreen);border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*1.4) calc(var(--u)*2.4);text-align:left;line-height:1.45;font-size:calc(var(--u)*2.05);font-weight:700}
+.overlay .how li{margin:.15em 0}
+.overlay .levels{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center}
+.overlay .levels .btn{font-size:calc(var(--u)*2.4);line-height:1.15;padding:.45em .8em}
+.overlay .levels .btn small{display:block;font-size:.5em;font-weight:700;opacity:.95;margin-top:.25em}
+.overlay .score{font-size:calc(var(--u)*6.5);font-weight:900;color:var(--orange);line-height:1}
+.overlay .stars{font-size:calc(var(--u)*5);letter-spacing:.1em;line-height:1}
+.overlay .tips{max-width:min(92%,56em);background:#fff8e1;border:3px solid var(--orange);border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*1) calc(var(--u)*2.2);text-align:left;line-height:1.5;font-size:calc(var(--u)*2);font-weight:700}
+.overlay .tips b{color:var(--orange)} .overlay .tips p{margin:.3em 0}
+.overlay .booth{color:var(--green);font-weight:900;font-size:calc(var(--u)*2.2)}
+.overlay .row{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center}
+/* ひとことメッセージ */
+#labtoast{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:40;pointer-events:none;
+  font-weight:900;font-size:calc(var(--u)*3.4);padding:.35em 1.1em;border-radius:99px;color:#fff;background:var(--green);
+  opacity:0;transition:opacity .15s;white-space:nowrap;box-shadow:0 .2em .6em rgba(0,0,0,.25)}
+#labtoast.show{opacity:1} #labtoast.ng{background:var(--red)}
+@keyframes labpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:labpop .28s ease-out}
+@keyframes labshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:labshake .25s}

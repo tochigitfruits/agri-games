@@ -1,0 +1,137 @@
+// とちぎ農研セ 研究室ゲーム 共通部品
+// 使い方は LABS_SPEC.md の「共通部品」を参照。<script src="labs_common.js"> を body の最後（ゲームの script の前）で読み込む。
+"use strict";
+const LAB = (() => {
+  const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+  let opt = null, bar, stage, toastEl, toastT = 0, scoreEl, timeEl, curLevel = "normal", timerObj = null;
+  // 4だんかい。key は "easy" | "normal" | "hard" | "super"
+  const LEVELS = [["easy", "イージー", "#2e9e44", "しょうがく 1〜3ねん"], ["normal", "ノーマル", "#f57c00", "しょうがく 4ねん〜ちゅうがく"],
+                  ["hard", "ハード", "#d32f2f", "高校・農大生"], ["super", "スーパーハード", "#8e24aa", "おとなも てこずる"]];
+  const LEVEL_NAME = { easy: "イージー", normal: "ノーマル", hard: "ハード", super: "スーパーハード" };
+
+  // ---- 音（かんたんな合成音） ----
+  let actx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.18, when = 0) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  const SFX = {
+    tap: () => tone(660, 0.06, "square", 0.08),
+    ok: () => { tone(784, 0.1); tone(1175, 0.16, "sine", 0.16, 0.07); },
+    ng: () => { tone(196, 0.22, "sawtooth", 0.16); tone(175, 0.25, "sawtooth", 0.12, 0.08); },
+    tick: () => tone(880, 0.05, "square", 0.07),
+    clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "square", 0.11, i * 0.09)),
+    start: () => [659, 880].forEach((f, i) => tone(f, 0.14, "square", 0.1, i * 0.1))
+  };
+  function sfx(n) { (SFX[n] || SFX.tap)(); }
+
+  // ---- べんり ----
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rand(a, b + 1));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const best = () => { try { return Number(localStorage.getItem("labs_best_" + opt.id) || 0); } catch (e) { return 0; } };
+  const saveBest = (s) => { try { if (s > best()) localStorage.setItem("labs_best_" + opt.id, String(s)); } catch (e) {} };
+  function goMenu() { location.href = "index.html"; }
+
+  // ---- 画面 ----
+  function init(o) {
+    opt = o;
+    document.documentElement.style.setProperty("--accent", o.color || "#2e7d32");
+    document.title = o.title;
+    bar = $(`<header id="labbar"><button class="back">◀ メニュー</button>
+      <div class="ttl"><small>${o.lab}</small>${o.icon || ""} ${o.title}</div>
+      <div class="pill" id="labtime" style="display:none"></div><div class="pill" id="labscore">0 てん</div></header>`);
+    stage = document.getElementById("stage") || $(`<main id="stage"></main>`);
+    document.body.prepend(bar); if (!stage.parentNode) document.body.append(stage);
+    toastEl = $(`<div id="labtoast"></div>`); stage.append(toastEl);
+    scoreEl = bar.querySelector("#labscore"); timeEl = bar.querySelector("#labtime");
+    bar.querySelector(".back").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    // 画面の拡大・スクロールをふせぐ
+    document.addEventListener("gesturestart", e => e.preventDefault());
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    showTitle();
+  }
+  function clearOverlays() { stage.querySelectorAll(".overlay").forEach(e => e.remove()); }
+  function showTitle() {
+    stopTimer(); clearOverlays(); setScore(0); timeEl.style.display = "none";
+    const b = best();
+    const ov = $(`<div class="overlay">
+      <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
+      <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
+      <div class="levels"></div>
+      ${b ? `<div class="small">これまでの さいこう：<b>${b}</b> てん</div>` : ""}</div>`);
+    const lv = ov.querySelector(".levels");
+    const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
+    list.forEach(([key, name, col, who]) => {
+      const bt = $(`<button class="btn lvbtn" style="background:${col}">${name}${who ? `<small>${who}</small>` : ""}</button>`);
+      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); opt.onStart(key); });
+      lv.append(bt);
+    });
+    stage.append(ov);
+    fitOverlay(ov);
+  }
+  // 中身が画面より長いときは、全体を少し縮めて 1 画面に収める（それでも足りなければスクロール）
+  function fitOverlay(ov) {
+    try {
+      ov.style.zoom = "";
+      const need = ov.scrollHeight, have = ov.clientHeight;
+      if (need > have + 2) ov.style.zoom = String(Math.max(0.6, (have / need) * 0.98));
+    } catch (e) {}
+  }
+  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + " てん"; }
+  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = "のこり " + Math.max(0, Math.ceil(sec)) + " びょう"; }
+  function setInfo(text) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = text; }   // 例：「3 / 5 もんめ」
+  function stopTimer() { if (timerObj) { clearInterval(timerObj.h); timerObj = null; } }
+  // seconds 秒のカウントダウン。onTick(のこり秒) を0.1秒ごと、onEnd() を最後に1回
+  function timer(seconds, onTick, onEnd) {
+    stopTimer();
+    const t0 = performance.now(); let lastWhole = Math.ceil(seconds), paused = 0, pauseAt = 0;
+    const me = { h: 0, pause() { if (!pauseAt) pauseAt = performance.now(); }, resume() { if (pauseAt) { paused += performance.now() - pauseAt; pauseAt = 0; } }, stop() { clearInterval(me.h); if (timerObj === me) timerObj = null; } };
+    me.h = setInterval(() => {
+      if (pauseAt) return;
+      const left = seconds - (performance.now() - t0 - paused) / 1000;
+      setTime(left);
+      const w = Math.ceil(left); if (w !== lastWhole) { lastWhole = w; if (w <= 5 && w > 0) sfx("tick"); }
+      if (onTick) onTick(Math.max(0, left));
+      if (left <= 0) { me.stop(); if (onEnd) onEnd(); }
+    }, 100);
+    timerObj = me; setTime(seconds); return me;
+  }
+  function toast(text, good = true, ms = 900) {
+    toastEl.textContent = text; toastEl.className = "show" + (good ? "" : " ng");
+    clearTimeout(toastT); toastT = setTimeout(() => { toastEl.className = ""; }, ms);
+  }
+  // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
+  function finish(r) {
+    stopTimer(); clearOverlays();
+    const score = Math.max(0, Math.round(r.score || 0)); setScore(score); saveBest(score);
+    const stars = Math.max(0, Math.min(3, r.stars == null ? 0 : r.stars));
+    const tips = (r.tips || shuffle(opt.tips || []).slice(0, 2));
+    sfx("clear");
+    const ov = $(`<div class="overlay">
+      <div class="lab">${opt.lab}｜${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
+      <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <div class="score pop">${score} てん</div>
+      <div class="big">${r.message || ""}</div>
+      ${r.detail ? `<div>${r.detail}</div>` : ""}
+      ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
+      ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
+      <div class="row"><button class="btn orange" id="again">もういちど</button><button class="btn sub" id="menu">メニューへ</button></div></div>`);
+    ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
+    ov.querySelector("#menu").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    stage.append(ov);
+    fitOverlay(ov);
+  }
+  return { init, sfx, setScore, setTime, setInfo, timer, stopTimer, toast, finish, showTitle, rand, randInt, pick, shuffle, goMenu,
+           get level() { return curLevel; }, get levelName() { return LEVEL_NAME[curLevel]; },
+           /* ハード以上＝ヒントを出さない・漢字と専門用語を使ってよい */
+           get expert() { return curLevel === "hard" || curLevel === "super"; }, get stage() { return stage; }, el: $ };
+})();

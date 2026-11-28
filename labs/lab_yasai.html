@@ -1,0 +1,463 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>トマトの わきめかき</title><link rel="stylesheet" href="labs_common.css"><style>
+.yz{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*.8);
+  padding:calc(var(--u)*.8) calc(var(--u)*1.2) calc(var(--u)*1);overflow:hidden;
+  background:
+   repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 calc(var(--u)*.5),transparent calc(var(--u)*.5) calc(var(--u)*14)),
+   linear-gradient(180deg,#d6ecf5 0%,#e6f4e1 55%,#e9dcb9 100%)}
+.leg{flex:0 0 auto;display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;justify-content:center;align-items:stretch}
+.chip{display:flex;align-items:center;flex-wrap:wrap;gap:.35em .55em;background:#fff;border:3px solid #43a047;border-radius:calc(var(--u)*1.6);
+  padding:.1em .7em;font-weight:900;font-size:calc(var(--u)*1.75);line-height:1.2;flex-wrap:nowrap;white-space:nowrap}
+.chip.no{border-color:#d32f2f}
+.chip .mk{color:#fff;background:#43a047;border-radius:99px;padding:.05em .7em}
+.chip.no .mk{background:#d32f2f}
+.chip svg{height:calc(var(--u)*4.4);width:calc(var(--u)*4.4);flex:0 0 auto}
+.chip small{font-size:.78em}
+.chip .it{display:inline-flex;align-items:center;gap:.15em}
+.plants{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.2)}
+.plant{position:relative;flex:0 0 auto;border-radius:calc(var(--u)*1.6);overflow:hidden;border:3px solid #9ccc65;
+  background:linear-gradient(180deg,#f3faf0 0%,#fbfdf2 60%,#fff8dc 100%);touch-action:none}
+.plant svg{display:block;width:100%;height:100%;touch-action:none}
+.fl{position:absolute;font-weight:900;font-size:calc(var(--u)*3.2);color:#2e7d32;pointer-events:none;z-index:30;white-space:nowrap;
+  text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff;transform:translate(-50%,-50%);animation:flup 1s ease-out forwards}
+.fl.bad{color:#d32f2f}
+@keyframes flup{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:calc(var(--u)*-7)}}
+.blink{animation:bl 1.8s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:.15}50%{opacity:1}}
+.endbn{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:35;background:#fff;border:4px solid var(--accent);
+  border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*3);text-align:center;font-weight:900;
+  font-size:calc(var(--u)*3.4);line-height:1.5;box-shadow:0 .3em 1em rgba(0,0,0,.25)}
+.endbn b{color:#d32f2f}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+(function(){
+/* ============ 定数 ============ */
+const SX=200, S=80, Y0=40, APEX_Y=125, VW=400, VH=640, T_END=80;
+const TH=20*Math.PI/180, UX=Math.sin(TH), UY=-Math.cos(TH);          // わきめの伸びる向き（茎から 20度 外がわ）
+const LEVELS={
+  easy:  {speed:5.5, emit:[3,6],   d1:15, d2:15, plants:1, hint:true,  band:true,  penalty:false, close:false, skip:[2,4]},
+  normal:{speed:9,   emit:[2,4.5], d1:9,  d2:9,  plants:1, hint:false, band:true,  penalty:true,  close:false, skip:[]},
+  hard:  {speed:12,  emit:[1.2,3], d1:6,  d2:6,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[]},
+  super: {speed:14,  emit:[1,2.5], d1:5,  d2:5,  plants:2, hint:false, band:false, penalty:true,  close:true,  skip:[], yellow:true, disguise:true}
+};
+const YEL_D=440;                                                        // 下葉が黄色くなる、先端からの距離
+// 満点（1000点換算の分母）の見積もり：全部のわきめ30点＋赤い実15点＋（スーパー）下葉15点
+function estPotential(L){
+  const sp=L.speed, avgE=(L.emit[0]+L.emit[1])/2; let suck=0, trus=2, yl=0;
+  for(let k=1;k<=5;k++) if(L.skip.indexOf(k)<0) suck++;
+  suck++;                                                               // 節6
+  for(let k=7;k<40;k++){ const tk=((k-6)*80-25)/sp; if(tk+avgE<=76) suck++; if((k-1)%3===2&&tk<=34) trus++; }
+  if(L.yellow) for(let k=0;k<40;k++){ const ty=Math.max(0,(YEL_D-55+(k-6)*80)/sp); if(ty<=70) yl++; }
+  return L.plants*(30*suck+15*4*trus+15*yl);
+}
+const XS=[54,78,102,126,150];                                          // 花房の小花・実の位置（横）
+const U=(id,tr,color,extra)=>`<use href="#${id}" xlink:href="#${id}" transform="${tr}"${color?` color="${color}"`:""}${extra||""}/>`;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);
+  return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("");};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ============ 絵の部品（defs） ============ */
+function leafletD(){                       // ギザギザのある小葉（長さ100、根元が原点、+x へのびる）
+  const M=7, hw=t=>31*Math.pow(Math.sin(Math.PI*Math.pow(t,.7)),.85);
+  const up=[],lo=[];
+  for(let i=1;i<2*M;i++){
+    const t0=i/(2*M), tipU=i%2===1;
+    const tu=Math.min(.97,t0+(tipU?.012:0));
+    up.push([100*tu+(tipU?3:0), -hw(tu)*(tipU?1.05:.58)]);
+    const tl=Math.min(.97,t0+(tipU?0:.012));
+    lo.push([100*tl+(tipU?0:3), hw(tl)*(tipU?.58:1.05)]);
+  }
+  let d="M0,0 "+up.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+" L101,0 "+
+        lo.reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+" Z";
+  let v="";
+  for(let i=0;i<4;i++){const x=16+19*i, w=hw((x+17)/100)*.72; v+=`M${x},0 L${x+17},${-w.toFixed(1)} M${x},0 L${x+17},${w.toFixed(1)} `;}
+  return {d,v};
+}
+function cleafInner(){                     // 複葉（トマトの葉）：葉柄＋小葉の対＋先の大きな小葉
+  const P=[[0,0],[30,-18],[72,-36],[114,-20]];
+  const bz=t=>{const m=1-t;return [0,1].map(k=>m*m*m*P[0][k]+3*m*m*t*P[1][k]+3*m*t*t*P[2][k]+t*t*t*P[3][k]);};
+  const tg=t=>{const m=1-t;const dx=3*m*m*(P[1][0]-P[0][0])+6*m*t*(P[2][0]-P[1][0])+3*t*t*(P[3][0]-P[2][0]);
+    const dy=3*m*m*(P[1][1]-P[0][1])+6*m*t*(P[2][1]-P[1][1])+3*t*t*(P[3][1]-P[2][1]);return Math.atan2(dy,dx)*180/Math.PI;};
+  let s=`<path d="M0,0 C30,-18 72,-36 114,-20" fill="none" stroke="rgba(30,80,10,.55)" stroke-width="6.4" stroke-linecap="round"/>
+         <path d="M0,0 C30,-18 72,-36 114,-20" fill="none" stroke="#6fa845" stroke-width="3.8" stroke-linecap="round"/>`;
+  [.3,.52,.72].forEach(t=>{const [x,y]=bz(t),a=tg(t);
+    s+=U("lf",`translate(${x} ${y}) rotate(${a-80}) scale(.17)`)+U("lf",`translate(${x} ${y}) rotate(${a+80}) scale(.17)`);});
+  [[.42,.5],[.62,.53],[.80,.45]].forEach(([t,sc])=>{const [x,y]=bz(t),a=tg(t);
+    s+=U("lf",`translate(${x} ${y}) rotate(${a+52}) scale(${sc})`)+U("lf",`translate(${x} ${y}) rotate(${a-50}) scale(${sc})`);});
+  const [ex,ey]=bz(1);
+  s+=U("lf",`translate(${ex} ${ey}) rotate(${tg(1)-8}) scale(.64)`);
+  return s;
+}
+function star(n,rt,ri,sy){let p=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2?ri:rt;p.push(`${(Math.cos(a)*r).toFixed(1)},${(Math.sin(a)*r*sy).toFixed(1)}`);}return p.join(" ");}
+function stemLine(L,w,col){const x=(UX*L).toFixed(1),y=(UY*L).toFixed(1);
+  return `<path d="M0,0 L${x},${y}" stroke="#6b9628" stroke-width="${w+1.8}" stroke-linecap="round" fill="none"/><path d="M0,0 L${x},${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;}
+function skSymbols(){
+  const A=Math.atan2(UY,UX)*180/Math.PI;     // -70度
+  const at=(L)=>`${(UX*L).toFixed(1)} ${(UY*L).toFixed(1)}`;
+  const C="#b4d85e";
+  // 小（できたて）：黄緑の小さな芽
+  const s1=`<g id="sk1" color="${C}">${stemLine(13,3.6,"#c3e26a")}
+    ${U("lf",`translate(${at(13)}) rotate(${A-38}) scale(.15)`)}${U("lf",`translate(${at(13)}) rotate(${A+38}) scale(.15)`)}${U("lf",`translate(${at(13)}) rotate(${A}) scale(.17)`)}</g>`;
+  // 中：小さな葉のついた枝
+  const s2=`<g id="sk2" color="${C}">${stemLine(40,4,"#bddc66")}
+    ${U("cleaf",`translate(${at(17)}) rotate(-42) scale(.25)`)}
+    ${U("lf",`translate(${at(40)}) rotate(${A-42}) scale(.22)`)}${U("lf",`translate(${at(40)}) rotate(${A+42}) scale(.22)`)}${U("lf",`translate(${at(40)}) rotate(${A}) scale(.26)`)}</g>`;
+  // 大：のびて、葉も何まいもついた枝
+  const s3=`<g id="sk3" color="#9bcb4f">${stemLine(78,4.8,"#aed25c")}
+    ${U("cleaf",`translate(${at(24)}) rotate(-30) scale(.29)`)}
+    ${U("cleaf",`translate(${at(46)}) scale(-.29 .29) rotate(-34)`)}
+    ${U("cleaf",`translate(${at(64)}) rotate(-48) scale(.24)`)}
+    ${U("lf",`translate(${at(78)}) rotate(${A-40}) scale(.28)`)}${U("lf",`translate(${at(78)}) rotate(${A+40}) scale(.28)`)}${U("lf",`translate(${at(78)}) rotate(${A}) scale(.32)`)}</g>`;
+  return s1+s2+s3;
+}
+const LF=leafletD();
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="lf"><path d="${LF.d}" fill="currentColor" stroke="rgba(10,60,10,.62)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="${LF.v}" fill="none" stroke="rgba(0,50,0,.28)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M0,0 L95,0" stroke="rgba(0,50,0,.42)" stroke-width="3.6" stroke-linecap="round"/></g>
+<g id="cleaf">${cleafInner()}</g>
+${skSymbols()}
+<g id="flower">
+  <polygon points="${star(6,10,3,.55)}" transform="translate(0,-1) scale(1.12)" fill="#5faa3c" stroke="#3b7a26" stroke-width="1"/>
+  <polygon points="${star(6,12.5,4.2,1)}" fill="#ffd91a" stroke="#e09b00" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle r="4.3" fill="#f6a800"/><circle r="2.2" cx="-.6" cy="-.6" fill="#8a5a00"/>
+</g>
+<g id="tom">
+  <ellipse rx="16.5" ry="14.5" fill="currentColor" stroke="rgba(90,10,10,.45)" stroke-width="1.5"/>
+  <ellipse cx="0" cy="6" rx="13" ry="7" fill="rgba(0,0,0,.09)"/>
+  <path d="M-6,-11 Q-9.5,0 -6,11 M6,-11 Q9.5,0 6,11" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1.4"/>
+  <ellipse cx="-6.5" cy="-4.5" rx="4.6" ry="3" transform="rotate(-30 -6.5 -4.5)" fill="rgba(255,255,255,.45)"/>
+  <polygon points="${star(5,12,3.4,.5)}" transform="translate(0,-12.5)" fill="#4caf50" stroke="#2e7d32" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M0,-12.5 L0,-18" stroke="#3f9a3f" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<g id="apex">
+  <path d="M-5,14 C-6,2 -4,-9 0,-16 C4,-9 6,2 5,14Z" fill="#c7e47c" stroke="rgba(60,100,10,.65)" stroke-width="1.5"/>
+  ${U("lf","translate(-1 6) rotate(-128) scale(.24)","#aed457")}${U("lf","translate(1 6) rotate(-52) scale(.24)","#aed457")}
+  ${U("lf","translate(-1 14) rotate(-160) scale(.3)","#8cc84e")}${U("lf","translate(1 14) rotate(-20) scale(.3)","#8cc84e")}
+  <circle cx="0" cy="-13" r="3.3" fill="#e1ee9a" stroke="rgba(60,100,10,.5)" stroke-width="1"/>
+</g>
+</defs></svg>`;
+
+/* ============ アイコン（凡例） ============ */
+const ICON={
+  sucker:`<svg viewBox="-24 -70 96 88"><path d="M0,16 L0,-66" stroke="#4f8a31" stroke-width="9" stroke-linecap="round"/>
+    ${U("cleaf","translate(0 -4) scale(.42)","#3e9b3e")}${U("sk2","translate(4 -12) scale(1.15)")}
+    <circle cx="14" cy="-34" r="22" fill="none" stroke="#ff9800" stroke-width="4" stroke-dasharray="7 5"/></svg>`,
+  flower:`<svg viewBox="-17 -17 34 34">${U("flower","scale(1.25)")}</svg>`,
+  tom:`<svg viewBox="-20 -23 40 40">${U("tom","scale(1.05) translate(0 2)","#e53935")}</svg>`,
+  apex:`<svg viewBox="-30 -26 60 50">${U("apex","scale(1.25)")}</svg>`,
+  leaf:`<svg viewBox="-4 -30 100 60">${U("cleaf","translate(0 12) scale(.8)","#3e9b3e")}</svg>`
+};
+
+/* ============ ゲーム本体 ============ */
+let run=null, layoutFn=null;
+window.addEventListener("resize",()=>{ if(layoutFn) layoutFn(); });
+if(!document.getElementById("yzdefs")){const d=document.createElement("div");d.id="yzdefs";d.innerHTML=DEFS;document.body.appendChild(d);}
+
+function start(level){
+  if(run){ run.dead=true; cancelAnimationFrame(run.raf); }
+  const stage=LAB.stage;
+  stage.querySelectorAll(".yz").forEach(e=>e.remove());
+  const L=LEVELS[level];
+  const root=document.createElement("div"); root.className="yz";
+  root.innerHTML=(L.band?`<div class="leg">
+    <div class="chip"><span class="mk">とる</span>${ICON.sucker}<span>わきめ<small>（はの つけねの ちいさな め）</small></span></div>
+    <div class="chip no"><span class="mk">とらない</span>
+      <span class="it">${ICON.flower}はな</span><span class="it">${ICON.tom}み</span><span class="it">${ICON.apex}さきっぽ</span><span class="it">${ICON.leaf}は</span></div>
+  </div>`:"")+`<div class="plants"></div>`;
+  stage.insertBefore(root,stage.firstChild);
+  const plantsEl=root.querySelector(".plants");
+  run={t:0,score:0,ended:false,dead:false,raf:0,level,L,root,plants:[],stats:{got:0,wrong:0,jungle:0,total:0,leaf:0},K:1000/estPotential(L)};
+  const R=run;
+
+  for(let i=0;i<L.plants;i++){
+    const host=document.createElement("div"); host.className="plant"; plantsEl.appendChild(host);
+    R.plants.push(makePlant(host,L,R));
+  }
+  layoutFn=()=>{
+    const b=plantsEl.getBoundingClientRect(), n=R.plants.length, gap=parseFloat(getComputedStyle(plantsEl).columnGap)||10;
+    const pw=Math.max(80,Math.min((b.width-gap*(n-1))/n, b.height*VW/VH));
+    R.plants.forEach(p=>{p.host.style.width=pw+"px";p.host.style.height=(pw*VH/VW)+"px";});
+  };
+  layoutFn();
+  LAB.setScore(0);
+  LAB.timer(T_END,null,()=>endGame(R));
+  let last=performance.now();
+  const frame=(now)=>{
+    if(R.dead) return;
+    const dt=Math.min(.1,(now-last)/1000); last=now;
+    if(!R.ended){ R.t+=dt; R.plants.forEach(p=>p.step(R.t)); }
+    R.plants.forEach(p=>p.render(R.t));
+    R.raf=requestAnimationFrame(frame);
+  };
+  R.raf=requestAnimationFrame(frame);
+}
+
+const conv=(R,v)=>Math.round(v*R.K);                                    // 内部の点 → 1000点満点の表示
+function addScore(R,v){ R.score+=v; LAB.setScore(clamp(conv(R,R.score),0,1000)); }
+function floatText(R,cx,cy,text,bad){
+  const b=R.root.getBoundingClientRect(), d=document.createElement("div");
+  d.className="fl"+(bad?" bad":""); d.textContent=text; d.style.left=(cx-b.left)+"px"; d.style.top=(cy-b.top)+"px";
+  R.root.appendChild(d); setTimeout(()=>d.remove(),1100);
+}
+
+/* ---- 1 株ぶん ---- */
+function makePlant(host,L,R){
+  const P={host,nodes:[],trusses:[],ties:[],tieNext:100};
+  const H0=Y0+6*S+55;                             // 最初の背たけ（節 0〜6）
+  P.H0=H0; P.H=H0; P.cam=H0+APEX_Y; P.nextK=7;
+  host.innerHTML=`<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet">
+    <g class="world">
+      <rect x="-40" y="0" width="480" height="400" fill="#8a6a46"/><rect x="-40" y="0" width="480" height="9" fill="#a98558"/>
+      <rect x="213" y="-3000" width="9" height="3040" fill="#cfa96a" stroke="#a37f45" stroke-width="1.5"/>
+      <g class="gTie"></g>
+      <line class="stemA" x1="${SX}" y1="12" x2="${SX}" y2="-600" stroke="#4f8a31" stroke-width="10" stroke-linecap="round"/>
+      <line class="stemB" x1="${SX-2.2}" y1="12" x2="${SX-2.2}" y2="-600" stroke="#86bb55" stroke-width="2.6" stroke-linecap="round"/>
+      <line class="stemC" x1="${SX}" y1="-600" x2="${SX}" y2="-700" stroke="#a5d063" stroke-width="6.4" stroke-linecap="round"/>
+      <g class="gNode"></g><g class="gLeaf"></g><g class="gTr"></g><g class="gSk"></g><g class="gMk"></g>
+      <g class="apexG"></g>
+    </g></svg>`;
+  const svg=host.querySelector("svg"), $=s=>host.querySelector(s);
+  P.svg=svg; P.world=$(".world"); P.gTie=$(".gTie"); P.gNode=$(".gNode"); P.gLeaf=$(".gLeaf"); P.gTr=$(".gTr"); P.gSk=$(".gSk"); P.gMk=$(".gMk");
+  P.stemA=$(".stemA"); P.stemB=$(".stemB"); P.stemC=$(".stemC");
+  const ag=$(".apexG"); ag.innerHTML=U("apex","translate(0 0)"); P.apex=ag;
+  const rnd=(a,b)=>LAB.rand(a,b);
+
+  function addNode(k,birthT,emergeT,removed){
+    const y=Y0+k*S, side=k%2?1:-1, n={k,y,side,birthT,shake:-9,sk:null,yel:null,leafGone:false};
+    n.nodeEl=document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+    n.nodeEl.setAttribute("cx",SX); n.nodeEl.setAttribute("cy",-y); n.nodeEl.setAttribute("rx",7.5); n.nodeEl.setAttribute("ry",4.6);
+    n.nodeEl.setAttribute("fill","#5d9a3a"); n.nodeEl.setAttribute("stroke","#3b6d24"); n.nodeEl.setAttribute("stroke-width",1.4);
+    P.gNode.appendChild(n.nodeEl);
+    const lg=document.createElementNS("http://www.w3.org/2000/svg","g"); lg.innerHTML=U("cleaf","","#8fcb52"); P.gLeaf.appendChild(lg);
+    n.leaf=lg; n.leafUse=lg.firstChild; n.leafColor="";
+    const sg=document.createElementNS("http://www.w3.org/2000/svg","g"); P.gSk.appendChild(sg);
+    sg.innerHTML=`<circle class="scar" cx="${SX+side*4}" cy="${-y-6}" r="3" fill="#7a5a33" style="display:none"/>
+      <use class="skuse" href="#sk1" xlink:href="#sk1" style="display:none"/>`;
+    n.scar=sg.querySelector(".scar"); n.skuse=sg.querySelector(".skuse");
+    const mg=document.createElementNS("http://www.w3.org/2000/svg","g"); P.gMk.appendChild(mg);
+    mg.innerHTML=`<g class="ring" style="display:none"><circle r="1" fill="none" stroke="#fff" stroke-width="7"/><circle r="1" fill="none" stroke="#ff9800" stroke-width="3.6"/></g>
+      <g class="jl" style="display:none"><rect x="-62" y="-15" width="124" height="30" rx="15" fill="#d32f2f" stroke="#fff" stroke-width="3"/>
+      <text x="0" y="6.5" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="inherit">${LAB.expert?"過繁茂！":"ジャングル！"}</text></g>`;
+    n.ring=mg.querySelector(".ring"); n.jl=mg.querySelector(".jl");
+    n.sk={state:removed?"removed":"pending",emergeT,stage:0,jungle:false,d1:L.d1,d2:L.d2};
+    if(removed){ n.scar.style.display=""; }
+    P.nodes.push(n); return n;
+  }
+  function addTruss(k,birthT){
+    const n=P.nodes[k], side=L.close?n.side:-n.side;           // ふつう：わきめと反対がわ ／ むずかしい：わきめと同じがわ（まぎらわしい）
+    const cnt=LAB.randInt(3,5), g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    const y=n.y+42; g.setAttribute("transform",`translate(${SX} ${-y}) scale(${side} 1)`); P.gTr.appendChild(g);
+    const tr={k,y,side,birthT,slots:Array.from({length:cnt},()=>({alive:true})),small:false,g,lb:-9,counted:false};
+    P.trusses.push(tr); return tr;
+  }
+  // 最初の株
+  const sp=L.speed;
+  for(let k=0;k<=6;k++){
+    const y=Y0+k*S, born=-(H0-(y+30))/sp;
+    let emerge, removed=false;
+    if(k<=0) removed=true;
+    else if(k<=5){ emerge=-((6-k)/5)*.75*(L.d1+L.d2); if(L.skip.indexOf(k)>=0) removed=true; }
+    else emerge=rnd(1,3);
+    addNode(k,born,emerge,removed);
+  }
+  addTruss(2,-78); addTruss(5,-36);
+
+  P.step=function(t){
+    const H=P.H0+sp*t; P.H=H;
+    while(Y0+P.nextK*S+30<=H){                    // 新しい節ができる
+      const k=P.nextK; const n=addNode(k,t,t+rnd(L.emit[0],L.emit[1]),false);
+      if((k-1)%3===2) addTruss(k-1,t);
+      P.nextK++;
+    }
+    while(P.tieNext+60<=H){ const y=P.tieNext;
+      P.gTie.insertAdjacentHTML("beforeend",`<g transform="translate(0 ${-y})"><rect x="191" y="-5" width="35" height="9" rx="4" fill="#fff" stroke="#a9a9a9" stroke-width="1.6"/><circle cx="224" cy="0" r="3.4" fill="#ef6c00"/></g>`);
+      P.tieNext+=150; }
+    if(L.yellow) P.nodes.forEach(n=>{
+      if(n.leafGone) return;
+      if(n.yel==null&&H-n.y>=YEL_D) n.yel=t;
+      if(n.yel!=null&&!n.yelPen&&t-n.yel>=10){ n.yelPen=true; addScore(R,-10); LAB.toast("黄化した下葉を放置（−"+conv(R,10)+"）",false,1200); }
+    });
+    // わきめ
+    P.nodes.forEach(n=>{
+      const sk=n.sk; if(sk.state==="pending"&&t>=sk.emergeT){ sk.state="alive"; R.stats.total++; n.skuse.style.display=""; if(L.hint) n.ring.style.display=""; }
+      if(sk.state==="alive"){
+        const p=t-sk.emergeT;
+        sk.stage=p<sk.d1?1:p<sk.d1+sk.d2?2:3;
+        if(sk.stage===3 && !sk.jungle && p-(sk.d1+sk.d2)>=6) jungle(n);
+      }
+    });
+  };
+  function jungle(n){
+    const sk=n.sk; sk.jungle=true; n.jl.style.display=""; R.stats.jungle++;
+    let best=null,bd=1e9; P.trusses.forEach(tr=>{const d=Math.abs(tr.y-n.y); if(d<bd){bd=d;best=tr;}});
+    if(best) best.small=true;
+    if(L.penalty) addScore(R,-10);
+    LAB.sfx("ng"); LAB.toast(LAB.expert?"過繁茂になり、花房の果実が小さくなる":"ジャングルに なっちゃう！",false,1500);
+  }
+  // 中心位置（当たり判定用）
+  const SK=1.25, LC=[8*SK,22*SK,42*SK];
+  function skCenter(n){ const Lc=LC[n.sk.stage-1]; return [SX+n.side*(4+UX*Lc), -n.y-6+UY*Lc]; }
+  P.slotsInfo=function(tr,t){
+    const a=t-tr.birthT, out=[];
+    let kind="flower", s=.5+.5*Math.min(1,Math.max(0,a)/4), col="", red=false;
+    if(a>=8){
+      kind="fruit"; let r;
+      if(a<22) r=5+(a-8)/14*6; else if(a<36) r=11+(a-22)/14*4; else r=15+Math.min(1,(a-36)/10)*2;
+      if(tr.small) r*=.78;
+      s=r/15;
+      if(a<36) col=mix("#8bc34a","#6aa63a",(a-8)/28);
+      else if(a<41) col=mix("#78ad3c","#ffa726",(a-36)/5);
+      else if(a<46) col=mix("#ffa726","#e53935",(a-41)/5);
+      else { col="#e53935"; red=true; }
+    }
+    tr.slots.forEach((sl,i)=>{
+      if(!sl.alive) return;
+      const px=XS[i], py=i%2?-13:-16, ex=px+2, ey=py+(i%2?17:8);
+      out.push({i,px,py,ex,ey,kind,s,col,red,cx:ex,cy:ey+(kind==="fruit"?13*s:9*s)});
+    });
+    return out;
+  };
+  function trussHTML(tr,t,bonus){
+    const info=P.slotsInfo(tr,t);
+    let reach=52; info.forEach(o=>{reach=Math.max(reach,o.px);});
+    let d="M0,0 C14,-3 32,-16 52,-15"; info.forEach(o=>{d+=` L${o.px},${o.py}`;});
+    let s=`<path d="${d}" fill="none" stroke="rgba(30,80,10,.55)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#79b24a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    info.forEach(o=>{
+      s+=`<path d="M${o.px},${o.py} L${o.ex},${o.ey-(o.kind==="fruit"?13*o.s+5:0)}" stroke="#7bb24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      if(o.kind==="flower") s+=`<path d="M${o.px},${o.py} L${o.ex},${o.ey}" stroke="#7bb24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+U("flower",`translate(${o.cx} ${o.cy}) scale(${o.s.toFixed(2)})`);
+      else {
+        if(bonus&&o.red) s+=`<circle cx="${o.cx}" cy="${o.cy}" r="${(21*o.s+4).toFixed(1)}" fill="rgba(255,235,59,.55)" stroke="#fbc02d" stroke-width="3"/>`;
+        s+=U("tom",`translate(${o.cx} ${o.cy}) scale(${o.s.toFixed(2)})`,o.col);
+      }
+    });
+    return s;
+  }
+  P.render=function(t){
+    const H=P.H, cam=H+APEX_Y; P.cam=cam;
+    P.world.setAttribute("transform",`translate(0 ${cam})`);
+    P.stemA.setAttribute("y2",-H+4); P.stemB.setAttribute("y2",-H+10);
+    P.stemC.setAttribute("y1",-H+70); P.stemC.setAttribute("y2",-H+4);
+    const sw=Math.sin(t*2.2)*1.6; P.apex.setAttribute("transform",`translate(${SX+sw} ${-H-2}) rotate(${sw*1.2})`);
+    P.nodes.forEach(n=>{
+      if(n.leafGone) n.leaf.style.display="none";
+      const sy=cam-n.y; if(sy>VH+160){ n.leaf.style.display="none"; n.skuse.style.display="none"; n.ring.style.display="none"; n.jl.style.display="none"; return; }
+      const age=t-n.birthT, g=Math.min(1,.28+.72*Math.min(1,age/8));
+      let col=age<6?"#8fcb52":age<14?"#5bab45":"#3f9a3f";
+      if(L.yellow){ const dd=H-n.y; if(dd>YEL_D-40) col=mix("#3f9a3f","#dcc72c",clamp((dd-(YEL_D-40))/40,0,1)); }
+      if(col!==n.leafColor){ n.leafColor=col; n.leafUse.setAttribute("color",col); }
+      let rot=Math.sin(t*1.1+n.k*1.7)*1.3, sh=t-n.shake; if(sh<.45) rot+=Math.sin(sh*38)*7*(1-sh/.45);
+      n.leaf.setAttribute("transform",`translate(${SX} ${-n.y}) rotate(${(rot*n.side).toFixed(2)}) scale(${(n.side*g).toFixed(3)} ${g.toFixed(3)})`);
+      const sk=n.sk;
+      if(sk.state==="alive"){
+        const p=t-sk.emergeT, st=sk.stage;
+        const frac=st===1?p/sk.d1:st===2?(p-sk.d1)/sk.d2:1;
+        let sc=SK*(.8+.2*clamp(frac,0,1)); if(sk.jungle) sc=SK*1.2;
+        if(n.skStage!==st){ n.skStage=st; n.skuse.setAttribute("href","#sk"+st); n.skuse.setAttributeNS("http://www.w3.org/1999/xlink","href","#sk"+st);
+          if(L.disguise) n.skuse.style.filter=st===3?"hue-rotate(-10deg) saturate(.85) brightness(.82)":"hue-rotate(-14deg) saturate(.8) brightness(.7)"; }
+        n.skuse.setAttribute("transform",`translate(${SX+n.side*4} ${-n.y-6}) scale(${(n.side*sc).toFixed(3)} ${sc.toFixed(3)})`);
+        const [cx,cy]=skCenter(n);
+        const rr=[20,30,42][st-1]; n.ring.setAttribute("transform",`translate(${cx} ${cy})`);
+        n.ring.querySelectorAll("circle").forEach(c=>c.setAttribute("r",rr)); n.ring.firstChild; n.ring.classList.add("blink");
+        if(sk.jungle) n.jl.setAttribute("transform",`translate(${clamp(cx+n.side*38,70,330)} ${cy-52})`);
+      }
+    });
+    P.trusses.forEach(tr=>{
+      if(t-tr.lb>.4||tr.dirty||R.ended&&!tr.endDone){ tr.lb=t; tr.dirty=false; if(R.ended) tr.endDone=true; tr.g.innerHTML=trussHTML(tr,t,R.ended); }
+    });
+  };
+  P.hit=function(e){
+    const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+    const m=svg.getScreenCTM(); if(!m) return null;
+    const q=pt.matrixTransform(m.inverse()), wx=q.x, wy=q.y-P.cam, ppu=m.a, rad=36/ppu, t=R.t;
+    let best=null,bd=1e9;
+    const test=(cx,cy,obj)=>{const d=Math.hypot(wx-cx,wy-cy); if(d<=rad&&d<bd){bd=d;best=obj;}};
+    P.nodes.forEach(n=>{ if(n.sk.state==="alive"){ const [cx,cy]=skCenter(n); test(cx,cy,{kind:"sucker",n}); } });
+    P.trusses.forEach(tr=>{ P.slotsInfo(tr,t).forEach(o=>{ test(SX+tr.side*o.cx,-tr.y+o.cy,{kind:o.kind,tr,i:o.i,o}); }); });
+    test(SX,-P.H-6,{kind:"apex"});
+    if(!best){
+      const lf=e.target.closest&&e.target.closest("g");
+      for(const n of P.nodes){ if(n.leaf===lf||(lf&&n.leaf.contains(lf))){ best={kind:"leaf",n}; break; } }
+    }
+    return best&&{...best,sx:e.clientX,sy:e.clientY};
+  };
+  svg.addEventListener("pointerdown",e=>{
+    e.preventDefault(); if(R.dead||R.ended) return;
+    const h=P.hit(e); if(!h) return; act(P,h);
+  });
+  return P;
+}
+
+/* ---- タッチの結果 ---- */
+function act(P,h){
+  const R=run, L=R.L, t=R.t;
+  const X=LAB.expert;
+  const wrong=(msg,v)=>{ LAB.sfx("ng"); LAB.toast(msg,false,1700); R.stats.wrong++; if(L.penalty){ addScore(R,-20); floatText(R,h.sx,h.sy-20,"-"+conv(R,20),true);} };
+  if(h.kind==="sucker"){
+    const n=h.n, sk=n.sk, pts=[30,20,10][sk.stage-1];
+    sk.state="removed"; n.skuse.style.display="none"; n.ring.style.display="none"; n.jl.style.display="none"; n.scar.style.display="";
+    R.stats.got++; addScore(R,pts); LAB.sfx("ok"); floatText(R,h.sx,h.sy-20,"+"+conv(R,pts));
+  }else if(h.kind==="flower"){
+    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?"花房は摘まない。ここが果実になる":"はなは とらないで！ ここが みに なるよ");
+  }else if(h.kind==="fruit"){
+    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?"果実は摘まない。赤く色づくまで待つ":"みは とらないよ！ あかく なるまで まとう");
+  }else if(h.kind==="apex"){
+    wrong(X?"生長点は摘まない。茎が伸びる部分":"さきっぽは のびる ところ！");
+  }else if(h.kind==="leaf"){
+    const n=h.n;
+    if(L.yellow&&n.yel!=null&&!n.leafGone){
+      n.leafGone=true; n.leaf.style.display="none"; R.stats.leaf++; addScore(R,15); LAB.sfx("ok");
+      floatText(R,h.sx,h.sy-20,"+"+conv(R,15)); LAB.toast("老化した下葉を除いた",true,900);
+    }else{
+      n.shake=t; wrong(L.yellow?"緑の葉は摘まない。光合成で養分をつくる（除くのは黄化した下葉）":X?"葉は摘まない。光合成で養分をつくる":"はっぱは だいじ！ えいようを つくるよ");
+    }
+  }
+}
+
+/* ---- おわり ---- */
+function endGame(R){
+  if(R.dead||R.ended) return;
+  R.ended=true;
+  const L=R.L;
+  let pot=0, red=0;
+  R.plants.forEach(P=>P.trusses.forEach(tr=>{
+    const a=R.t-tr.birthT; if(a>=46){ pot+=tr.slots.length; red+=tr.slots.filter(s=>s.alive).length; }
+  }));
+  const bonus=red*15, X=LAB.expert;
+  const bn=document.createElement("div"); bn.className="endbn";
+  bn.innerHTML=X?`終了<br>赤熟果 <b>${red}</b> 個<br>ボーナス <b>+${conv(R,bonus)}</b>`:`しゅうりょう！<br>あかい トマト <b>${red}</b> こ<br>ボーナス <b>+${conv(R,bonus)}</b>`;
+  R.root.appendChild(bn);
+  LAB.sfx("clear");
+  setTimeout(()=>{
+    if(R.dead||run!==R) return;
+    R.score+=bonus; addScore(R,0);
+    const final=clamp(conv(R,Math.max(0,R.score)),0,1000);
+    const ratio=final/1000;
+    const stars=ratio>=.85?3:ratio>=.65?2:ratio>=.4?1:0;
+    const msg=X?(stars===3?"完璧！ わき芽かきの達人だ":stars===2?"見事！ 管理が行き届いている":stars===1?"まずまず。わき芽の見極めを磨こう":"再挑戦しよう"):
+      stars===3?"かんぺき！ わきめかきの はかせ だね！":stars===2?"すばらしい！ わきめかきの めいじん！":stars===1?"いいね！ わきめが わかって きたね":"また ちょうせん してね！";
+    LAB.finish({score:final,stars,message:msg,
+      detail:X?`わき芽 <b>${R.stats.got}</b> 個を除去 ／ 赤熟果 <b>${red}</b> 個`+(L.yellow?` ／ 下葉 <b>${R.stats.leaf}</b> 枚`:"")+(R.stats.wrong?` ／ 誤って摘んだ <b>${R.stats.wrong}</b> 回`:""):
+        `わきめ <b>${R.stats.got}</b> こ とったよ ／ あかい トマト <b>${red}</b> こ`+(R.stats.wrong?` ／ まちがえて とった <b>${R.stats.wrong}</b> かい`:"")});
+  },2200);
+}
+
+LAB.init({
+  id:"yasai", title:"トマトの わきめかき", lab:"野菜研究室", icon:"🍅", color:"#43a047",
+  how:["トマトの くきと はの つけねから でる ちいさな め「わきめ」を タッチして とろう！",
+       "はな・み・さきっぽ・は は とらないよ。まちがえないでね。",
+       "あかく なった トマトが おおいほど ボーナス！"],
+  tips:["くきと はの つけねから でる めを「わきめ」と いうよ。",
+        "わきめを とると、えいようが みに いって、おいしい トマトに なるんだ。",
+        "はなの ふさは とらないよ。ここが トマトに なるからね。",
+        "とちぎは トマトづくりも さかん。ふゆから はるに たくさん とれるよ。"],
+  booth:"ほうれんそうの しゅうかく たいけんも やってみよう！",
+  onStart(level){ start(level); }
+});
+})();
+</script></body></html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>つちの おいしゃさん</title><link rel="stylesheet" href="labs_common.css"><style>
+#dojo{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.2);overflow:auto;
+  background:linear-gradient(#fffde7,#f3ecc4)}
+.top{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;padding:calc(var(--u)*1.1) calc(var(--u)*1.4);border-color:#a1887f}
+.ch{font-weight:900;font-size:calc(var(--u)*2.3);color:var(--accent);display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;margin-bottom:.3em}
+.ch small{font-size:.8em;color:#6d4c41;font-weight:700}
+.svgwrap{flex:1 1 0;min-height:calc(var(--u)*16);border-radius:calc(var(--u)*1.2);overflow:hidden;background:#dff1ff}
+.svgwrap svg{width:100%;height:100%;display:block}
+/* 畑の絵 */
+.lf1{fill:var(--leaf);transition:fill .9s}.lf2{fill:var(--leafd);transition:fill .9s}
+.lf1,.lf2{stroke:rgba(0,0,0,.2);stroke-width:1.5}
+.tip{fill:#86542a;opacity:var(--tip);transition:opacity .9s}
+.stem{stroke:var(--vein);stroke-width:4;fill:none;stroke-linecap:round;transition:stroke .9s}
+.vein{stroke:var(--vein);stroke-width:2.5;fill:none;stroke-linecap:round;transition:stroke .9s}
+.pl{transform:scale(calc(var(--sc)*var(--ps)));transition:transform .9s}
+.soil{fill:var(--soil);transition:fill .9s}.ridge{fill:var(--ridge);transition:fill .9s}
+.crack{fill:none;stroke:#4e342e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:var(--crack);transition:opacity .9s}
+.stone{fill:#9e9e9e;stroke:#757575;opacity:var(--crack);transition:opacity .9s}
+.crumb{fill:#3b2a22;opacity:var(--crumb);transition:opacity .9s}
+/* メーター */
+.meters{justify-content:space-around}
+.meter{padding:calc(var(--u)*.3) calc(var(--u)*.9) calc(var(--u)*.2);border-radius:calc(var(--u)*1.3);border:3px solid transparent}
+.meter{display:grid;grid-template-columns:calc(var(--u)*13) minmax(0,1fr);column-gap:calc(var(--u)*1);align-items:center}
+.mt{font-weight:900;font-size:calc(var(--u)*2);white-space:nowrap;line-height:1.25}
+.mt em{display:block;font-style:normal;color:#c62828;font-size:.85em}
+.mr{min-width:0}
+.bar{position:relative;display:flex;height:calc(var(--u)*2.3);margin:calc(var(--u)*1.9) 0 calc(var(--u)*.3);border-radius:99px;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+.z{display:block;height:100%;transition:background-color .3s}
+.z.f{border-radius:99px 0 0 99px}.z.l{border-radius:0 99px 99px 0}
+.z.bad{background-color:#ffab91;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px)}
+.z.good{background-color:#a5d6a7}
+.needle{position:absolute;top:-45%;bottom:-45%;width:calc(var(--u)*.9);margin-left:calc(var(--u)*-.45);background:#263238;border:2px solid #fff;
+  border-radius:6px;z-index:2;transition:left 1s cubic-bezier(.3,1.4,.5,1)}
+.needle::before{content:"";position:absolute;left:50%;top:calc(var(--u)*-1.3);transform:translateX(-50%);border:calc(var(--u)*.9) solid transparent;
+  border-top:calc(var(--u)*1.2) solid #263238;border-bottom:0}
+.lbl{display:flex;line-height:1.25;font-size:calc(var(--u)*1.8);font-weight:700;color:#4e342e}
+.lbl span{text-align:center;white-space:nowrap}
+.meter.alert{border-color:#e53935;animation:alertbd 1s ease-in-out infinite alternate}
+.meter.alert .z.bad.lit{animation:litz 1s ease-in-out infinite alternate}
+@keyframes alertbd{from{background:rgba(229,57,53,.05)}to{background:rgba(229,57,53,.2)}}
+@keyframes litz{from{background-color:#ffab91}to{background-color:#ff5252}}
+/* しょほう */
+.rx{flex:0 0 auto}
+.rxb{display:flex;gap:calc(var(--u)*1);flex-wrap:wrap}
+.rxbtn{flex:1 1 calc(var(--u)*12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  padding:.25em .3em;min-height:calc(var(--u)*7.6);font-size:calc(var(--u)*2);line-height:1.15;position:relative;white-space:nowrap}
+.rxbtn .ic{font-size:calc(var(--u)*2.8);line-height:1.1}
+.rxbtn.sel{background:var(--orange);outline:4px solid #ffb300}
+.rxbtn.sel::after,.rxbtn.right::after,.rxbtn.wrong::after{position:absolute;right:-6px;top:-8px;width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);
+  border-radius:50%;background:#fff;border:3px solid currentColor;font-size:calc(var(--u)*2);line-height:calc(var(--u)*2.7);text-align:center}
+.rxbtn.sel::after{content:"✔";color:#e65100}
+.rxbtn.right{background:#2e7d32;outline:4px solid #a5d6a7}.rxbtn.right::after{content:"✔";color:#2e7d32}
+.rxbtn.wrong{background:#c62828}.rxbtn.wrong::after{content:"✖";color:#c62828}
+.rxbtn.dim{opacity:.45}
+.fb{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);height:calc(var(--u)*12.5);border-radius:calc(var(--u)*1.6);
+  padding:calc(var(--u)*.4) calc(var(--u)*1.6);background:#fff;border:3px solid #bcaaa4;font-size:calc(var(--u)*2);font-weight:700;line-height:1.35;overflow:hidden}
+.meter.x{grid-template-columns:calc(var(--u)*17.5) minmax(0,1fr)}
+.z.neu{background:linear-gradient(90deg,#ef9a9a,#ffe082 35%,#c5e1a5 55%,#90caf9);border-radius:99px}
+.lbl.sc{position:relative;height:1.5em}.lbl.sc span{position:absolute;transform:translateX(-50%)}
+.fb.x{height:auto;min-height:calc(var(--u)*14);font-size:calc(var(--u)*1.7)}
+.fb .tx{flex:1}.fb .tx b{font-size:1.15em}
+.fb.ok{border-color:#2e7d32;background:#e8f5e9}.fb.half{border-color:#f57c00;background:#fff3e0}.fb.ng{border-color:#d32f2f;background:#ffebee}
+.fb .act{flex:0 0 auto;min-width:calc(var(--u)*14);font-size:calc(var(--u)*2.6)}
+@media (orientation:portrait){
+  .top{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .meter{grid-template-columns:calc(var(--u)*15) minmax(0,1fr)}
+  .meter.x{grid-template-columns:calc(var(--u)*17.5) minmax(0,1fr)}
+  .fb.x{min-height:calc(var(--u)*19)}
+}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+/* ---------- データ ---------- */
+const RX = {
+  lime:   {ic:"🧂", name:"せっかい（石灰）を まく", l:["せっかい（石灰）","を まく"], say:"せっかいで、すっぱさを やわらげるよ。"},
+  more:   {ic:"🌱", name:"ひりょうを あげる", l:["ひりょうを","あげる"], say:"たりない ぶんだけ ひりょうを あげよう。"},
+  less:   {ic:"✋", name:"ひりょうを へらす", l:["ひりょうを","へらす"], say:"やりすぎは だめ。こんどは へらそう。"},
+  compost:{ic:"🍂", name:"たいひ（堆肥）を まぜる", l:["たいひ（堆肥）","を まぜる"], say:"たいひで つちを ふかふかに！"},
+  ok:     {ic:"👍", name:"そのままで OK", l:["そのままで","OK"], say:"けんこうな つち！ なにも たさなくて いいよ。"}
+};
+/* ハード・スーパーハード用の処方名（漢字・専門用語） */
+const RXE = {
+  lime:   {ic:"🧂", name:"石灰を施用", l:["石灰を","施用"], say:"石灰を施用し、酸性を矯正する。"},
+  more:   {ic:"🌱", name:"施肥する", l:["施肥","する"], say:"不足分を施肥で補う。"},
+  less:   {ic:"✋", name:"施肥を減らす", l:["施肥を","減らす"], say:"過剰な施肥は控える。"},
+  compost:{ic:"🍂", name:"堆肥を施用", l:["堆肥を","施用"], say:"堆肥を施用し、土を柔らかくする。"},
+  ok:     {ic:"👍", name:"そのままでよい", l:["そのままで","よい"], say:"問題なし。処方は不要。"},
+  nolime: {ic:"🚫", name:"石灰の施用をやめる", l:["石灰の施用を","やめる"], say:"アルカリ性に傾いているので、石灰の施用をやめる。"}
+};
+const rxd = id => LAB.expert ? RXE[id] : RX[id];
+const FIX = {acid:"lime", alk:"nolime", low:"more", high:"less", hard:"compost"};
+/* スーパーハード：作物と適したpH（設計書の表のみ） */
+const CROPS = [
+  {name:"ほうれんそう", lo:6.5, hi:7.0, note:"酸性に弱い"},
+  {name:"じゃがいも", lo:5.0, hi:6.0, note:"pHが高いと そうか病が出やすい"},
+  {name:"ブルーベリー", lo:4.5, hi:5.5, note:"酸性を好む"},
+  {name:"野菜（トマト・きゅうり など）", lo:6.0, hi:6.5, note:"多くの野菜の適正範囲"}
+];
+const phPos = v => (v - 4) / 4 * 100;
+const TOTAL = 6;
+const METERS = {
+  ph:{title:"すっぱさ<br>（pH）",    zones:[[30,"bad","すっぱい"],[40,"good","ちょうどいい"],[30,"bad","アルカリ"]]},
+  nu:{title:"えいよう<br>（ひりょう）", zones:[[30,"bad","すくない"],[40,"good","ちょうどいい"],[30,"bad","おおすぎ"]]},
+  hd:{title:"ふかふか",            zones:[[35,"bad","かたい"],[65,"good","ちょうどいい"]]}
+};
+const METERSE = {
+  ph:{title:"pH",                       zones:[[30,"bad","酸性"],[40,"good","適正"],[30,"bad","アルカリ性"]]},
+  nu:{title:"EC<br>（肥料分の目安）",     zones:[[30,"bad","低い"],[40,"good","適正"],[30,"bad","高い"]]},
+  hd:{title:"土の硬さ",                 zones:[[35,"bad","硬い"],[65,"good","適正"]]}
+};
+const GOODPOS = {ph:50, nu:50, hd:75};
+
+let G = null;   // いまのプレイの状態
+
+/* ---------- 問題づくり ---------- */
+function mkState(types, crop){
+  const t = new Set(types), R = LAB.rand;
+  const st = {
+    ph: t.has("acid") ? "acid" : t.has("alk") ? "alk" : "good",
+    nu: t.has("low") ? "low" : t.has("high") ? "high" : "good",
+    hd: t.has("hard") ? "hard" : "good"
+  };
+  st.v = {
+    ph: st.ph === "acid" ? R(8,24) : st.ph === "alk" ? R(78,92) : R(40,62),
+    nu: st.nu === "low" ? R(8,24) : st.nu === "high" ? R(78,92) : R(42,58),
+    hd: st.hd === "hard" ? R(8,24) : R(58,88)
+  };
+  if (crop) {   // スーパーハード：作物ごとの適正pHで針の位置を決める
+    const lo = crop.lo, hi = crop.hi;
+    st.crop = crop;
+    st.phv = st.ph === "acid" ? R(Math.max(4.05, lo - 1.4), lo - 0.3)
+           : st.ph === "alk" ? R(hi + 0.3, Math.min(7.95, hi + 1.4))
+           : R(lo + 0.15, hi - 0.15);
+    st.v.ph = phPos(st.phv); st.goodph = phPos((lo + hi) / 2);
+  }
+  return st;
+}
+const issuesOf = st => {
+  const a = [];
+  if (st.ph === "acid") a.push("acid");
+  if (st.ph === "alk") a.push("alk");
+  if (st.nu === "low") a.push("low");
+  if (st.nu === "high") a.push("high");
+  if (st.hd === "hard") a.push("hard");
+  return a;
+};
+function buildSet(level){
+  const A=["acid"], L=["low"], H=["high"], N=[], D=["hard"], K=["alk"];
+  let list;
+  if (level === "easy") list = [A,L,H,A,L,H];
+  else if (level === "normal") {
+    list = [A,L,H,N]; const pool = [A,L,H,N];
+    while (list.length < TOTAL) {
+      const p = LAB.pick(pool);
+      if (p === N && list.filter(x => x === N).length >= 2) continue;
+      list.push(p);
+    }
+  } else {   // hard / super
+    const dbl = LAB.shuffle([["acid","low"],["acid","high"],["acid","hard"],["alk","low"],["alk","high"],["alk","hard"],["low","hard"],["high","hard"]]).slice(0,3);
+    list = [...dbl, K, LAB.pick([A,L,H,D]), N];
+  }
+  let out = LAB.shuffle(list);
+  for (let i = 0; i < 60; i++) {           // 同じ問題がとなりあわないように
+    const s = LAB.shuffle(list);
+    if (s.every((x, j) => j === 0 || x !== s[j-1])) { out = s; break; }
+  }
+  const crops = LAB.shuffle(CROPS).concat(LAB.shuffle(CROPS));
+  return out.map((t, i) => mkState(t, level === "super" ? crops[i] : null));
+}
+
+/* ---------- 絵（SVG） ---------- */
+function plantVars(st){
+  let leaf="#2f8f3f", leafd="#25772f", vein="#a5dca9", tip=0, sc=1, soil="#5a3d31", ridge="#70503f", crack=0;
+  if (st.nu === "high") { leaf="#1c6a2b"; leafd="#14551f"; vein="#7fc88a"; tip=1; sc*=1.05; }
+  if (st.nu === "low")  { leaf="#b4dc9f"; leafd="#9ccb88"; vein="#e3f5d9"; sc*=.85; }
+  if (st.ph === "acid") {
+    if (st.nu === "low") { leaf="#dcdc96"; leafd="#c9c97c"; vein="#f4f4c4"; }
+    else { leaf="#c9cc4a"; leafd="#b0b43a"; vein="#f0f0b0"; }
+    sc*=.75;
+  }
+  if (st.ph === "alk") sc*=.85;
+  if (st.hd === "hard") { sc*=.78; soil="#9c8473"; ridge="#b3a08f"; crack=1; }
+  sc = Math.max(.55, sc);
+  return {"--leaf":leaf,"--leafd":leafd,"--vein":vein,"--tip":tip,"--sc":sc,"--soil":soil,"--ridge":ridge,"--crack":crack,"--crumb":1-crack};
+}
+const LEAVES = [[-72,.8,.85],[70,.82,.87],[-50,.92,.92],[48,.94,.94],[-28,1,.95],[26,.98,.97],[-8,.9,.9],[10,1,1]];
+function plant(x,y,s){
+  const lv = LEAVES.map(([a,l,w],k) =>
+    `<g transform="rotate(${a}) scale(${w},${l})"><use href="#lf" class="${k%2?"lf1":"lf2"}"/><use href="#lf" class="tip" clip-path="url(#tipc)"/><path class="stem" d="M0,0V-22"/><path class="vein" d="M0,-12V-86"/></g>`).join("");
+  return `<g transform="translate(${x},${y})"><g class="pl" style="--ps:${s}">${lv}<ellipse cx="0" cy="1" rx="8" ry="3.5" fill="#d9534f"/></g></g>`;
+}
+function fieldSVG(label){
+  const rows = [[172,.42,[60,140,220,300,365]], [232,.62,[70,170,270,350]], [292,.85,[80,200,320]]];
+  const crumbs = [[40,160],[110,166],[190,158],[260,168],[330,160],[380,166],[30,222],[130,228],[225,222],[310,230],[375,224],[45,282],[150,288],[260,284],[350,290],[100,270],[290,268]]
+    .map(([x,y]) => `<circle class="crumb" cx="${x}" cy="${y}" r="2.6"/>`).join("");
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}の はたけ">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
+    <path id="lf" d="M0,-20 C-32,-34 -30,-80 0,-100 C30,-80 32,-34 0,-20Z"/>
+    <clipPath id="tipc"><rect x="-60" y="-110" width="120" height="38"/></clipPath>
+  </defs>
+  <rect x="-200" width="800" height="300" fill="url(#sky)"/>
+  <circle cx="345" cy="42" r="26" fill="#ffe082"/><circle cx="345" cy="42" r="19" fill="#ffca28"/>
+  <ellipse cx="80" cy="40" rx="38" ry="12" fill="#fff"/><ellipse cx="108" cy="32" rx="26" ry="11" fill="#fff"/><ellipse cx="190" cy="68" rx="30" ry="9" fill="#fff" opacity=".85"/>
+  <path d="M-200,118 H0 Q70,92 140,112 T290,108 T400,112 H600 V130 H-200Z" fill="#8bc34a"/>
+  <rect class="soil" x="-200" y="124" width="800" height="176"/>
+  <rect class="ridge" x="14" y="146" width="372" height="34" rx="17"/>
+  <rect class="ridge" x="8" y="202" width="384" height="42" rx="21"/>
+  <rect class="ridge" x="0" y="258" width="400" height="48" rx="24"/>
+  ${crumbs}
+  <path class="crack" d="M40,158 l12,8 l-5,9 M130,150 l10,10 l8,-4 l6,10 M250,152 l-8,9 l9,7 M340,150 l8,9 l-6,8"/>
+  <path class="crack" d="M30,212 l14,8 l-6,10 l16,6 M140,206 l10,12 l-8,8 M240,208 l12,10 l8,-5 l5,12 M335,206 l-9,12 l10,8"/>
+  <path class="crack" d="M25,268 l16,10 l-6,12 M120,262 l12,12 l-10,10 l14,6 M215,264 l-10,14 l12,8 M305,262 l12,10 l-5,12 l12,6"/>
+  <ellipse class="stone" cx="90" cy="172" rx="6" ry="3.5"/><ellipse class="stone" cx="270" cy="226" rx="7" ry="4"/><ellipse class="stone" cx="40" cy="282" rx="8" ry="4.5"/><ellipse class="stone" cx="345" cy="288" rx="7" ry="4"/>
+  ${rows.map(([y,s,xs]) => xs.map(x => plant(x,y,s)).join("")).join("")}
+  </svg>`;
+}
+
+/* ---------- メーター ---------- */
+function meterHTML(key, st, level){
+  const m = (LAB.expert ? METERSE : METERS)[key], bad = (key==="ph" && st.ph!=="good") || (key==="nu" && st.nu!=="good") || (key==="hd" && st.hd==="hard");
+  const alert = bad && level === "easy";
+  const badIdx = (key==="nu" && st.nu==="high") || (key==="ph" && st.ph==="alk") ? 2 : 0;
+  const scale = level === "super" && key === "ph";   // 数値目盛り 4〜8（色帯は出さない）
+  let zs = m.zones.map(([w,c,t],i) => `<i class="z ${c}${i===0?" f":""}${i===m.zones.length-1?" l":""}${alert&&c==="bad"&&i===badIdx?" lit":""}" style="flex:${w}"></i>`).join("");
+  let lb = m.zones.map(([w,c,t]) => `<span style="flex:${w}">${t}</span>`).join("");
+  if (scale) { zs = `<i class="z neu" style="flex:1"></i>`; lb = [4,5,6,7,8].map(n => `<span style="left:${phPos(n)}%">${n}</span>`).join(""); }
+  return `<div class="meter${alert?" alert":""}${LAB.expert?" x":""}" data-k="${key}"><div class="mt"><b>${m.title}</b>${alert?"<em>← ここが<br>わるいよ！</em>":""}</div>
+    <div class="mr"><div class="bar">${zs}<b class="needle" style="left:50%" data-to="${st.v[key]}"></b></div><div class="lbl${scale?" sc":""}">${lb}</div></div></div>`;
+}
+function swingNeedles(root){
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.querySelectorAll(".needle[data-to]").forEach(n => { n.style.left = n.dataset.to + "%"; });
+  }));
+}
+
+/* ---------- ゲームの流れ ---------- */
+function start(level){
+  const old = LAB.stage.querySelector("#dojo"); if (old) old.remove();
+  G = {level, qs:buildSet(level), qi:0, score:0, perfect:0, answered:false, sel:[], root:null};
+  render();
+}
+function render(){
+  const old = LAB.stage.querySelector("#dojo"); if (old) old.remove();
+  const q = G.qs[G.qi], lv = G.level;
+  G.answered = false; G.sel = []; G.q = q;
+  G.need = issuesOf(q).map(i => FIX[i]); if (!G.need.length) G.need = ["ok"];
+  const ex = LAB.expert;
+  LAB.setInfo(ex ? `${G.qi+1} / ${TOTAL} 問目` : `${G.qi+1} / ${TOTAL} もんめ`);
+  const keys = ex ? ["ph","nu","hd"] : ["ph","nu"];
+  const ids = lv === "easy" ? ["lime","more","less"] : lv === "normal" ? ["lime","more","less","ok"] : ["lime","nolime","more","less","compost","ok"];
+  const cropName = q.crop ? q.crop.name : ex ? "ほうれん草" : "ほうれんそう";
+  const hint = lv === "easy" ? "しょほうを えらぼう。ひかって いる メーターが わるい ところだよ。"
+             : lv === "normal" ? "しょほうを えらぼう。メーターを みて、たりない ものだけを たそう。"
+             : "処方を選択して「決定」を押す。";
+  const root = LAB.el(`<div id="dojo">
+    <div class="top">
+      <section class="card pane"><div class="ch">🌿 ${ex ? `${G.qi+1}番の畑` : `${G.qi+1}ばんの はたけ`} <small>${cropName}</small></div><div class="svgwrap">${fieldSVG(cropName)}</div></section>
+      <section class="card pane meters"><div class="ch">📋 ${ex ? "診断結果" : "しんだん けっか"}</div>${keys.map(k => meterHTML(k, q, lv)).join("")}</section>
+    </div>
+    <section class="rx"><div class="rxb">
+      ${ids.map(id => `<button class="btn rxbtn" data-id="${id}"><span class="ic">${rxd(id).ic}</span><span>${rxd(id).l[0]}</span><span>${rxd(id).l[1]}</span></button>`).join("")}
+    </div></section>
+    <div class="fb${ex ? " x" : ""}"><div class="tx">${hint}</div><button class="btn orange act"${ex ? " disabled>決定" : " style=\"visibility:hidden\">"}</button></div>
+  </div>`);
+  LAB.stage.insertBefore(root, LAB.stage.firstChild);
+  G.root = root;
+  const svg = root.querySelector("svg"); applyVars(svg, plantVars(q));
+  swingNeedles(root);
+  root.querySelectorAll(".rxbtn").forEach(b => b.addEventListener("click", () => onPick(b.dataset.id)));
+  root.querySelector(".act").addEventListener("click", () => {
+    if (G.answered) { LAB.sfx("tap"); next(); }
+    else if (G.sel.length) resolve(G.sel.slice());
+  });
+}
+function applyVars(el, v){ for (const k in v) el.style.setProperty(k, v[k]); }
+
+function onPick(id){
+  if (G.answered) return;
+  LAB.sfx("tap");
+  if (!LAB.expert) { resolve([id]); return; }
+  const i = G.sel.indexOf(id);
+  if (i >= 0) G.sel.splice(i, 1); else { G.sel.push(id); if (G.sel.length > 2) G.sel.shift(); }
+  G.root.querySelectorAll(".rxbtn").forEach(b => b.classList.toggle("sel", G.sel.includes(b.dataset.id)));
+  G.root.querySelector(".act").disabled = G.sel.length === 0;
+}
+function whyWrong(id, st){
+  if (LAB.expert) switch (id) {
+    case "lime":    return st.crop ? `${st.crop.name}の適正pHに対し、現在のpHは低くない。石灰の施用はアルカリ側へ傾ける。` : "酸性ではないため、石灰の施用はアルカリ性に傾ける。";
+    case "nolime":  return "アルカリ性に傾いていないので、石灰の施用をやめる必要はない。";
+    case "more":    return st.nu === "high" ? "ECが高く、肥料分は過剰。さらに施肥すると濃度障害のおそれがある。" : "ECは適正で、肥料分は足りている。過剰な施肥は不要。";
+    case "less":    return st.nu === "low" ? "ECが低く、肥料分が不足している。減らすと生育がさらに落ちる。" : "ECは適正。施肥を減らす必要はない。";
+    case "compost": return "土の硬さは適正。堆肥の施用は不要。";
+    default:        return "改善すべき項目があるため、そのままでは直らない。";
+  }
+  switch (id) {
+    case "lime":    return "すっぱく ない つちに せっかいを まくと、アルカリに かたよって しまうよ。";
+    case "more":    return st.nu === "high" ? "ひりょうは もう おおすぎ！ もっと あげると やりすぎだよ。" : "えいようは たりて いるよ。やりすぎは だめ。";
+    case "less":    return st.nu === "low" ? "えいようが たりないのに へらすと、もっと げんきが なくなるよ。" : "えいようは ちょうど いいから、へらさなくて いいよ。";
+    case "compost": return "つちは もう ふかふか。たいひは いらないよ。";
+    default:        return "わるい ところが あるのに そのままでは、なおらないよ。";
+  }
+}
+const nm = id => `「${rxd(id).ic} ${rxd(id).name}」`;
+function resolve(sel){
+  G.answered = true;
+  const need = G.need, q = G.q;
+  const c = sel.filter(x => need.includes(x)).length, w = sel.length - c;
+  let kind = "ng", pts = 0;
+  if (need.length === 1) { if (c === 1 && w === 0) { kind = "ok"; pts = 160; } }
+  else if (c === 2 && w === 0) { kind = "ok"; pts = 160; }
+  else if (c >= 1) { kind = "half"; pts = 80; }
+  G.score += pts; if (kind === "ok") G.perfect++;
+  LAB.setScore(G.score);
+  // メッセージ
+  const missing = need.filter(x => !sel.includes(x)), wrong = sel.filter(x => !need.includes(x));
+  const ex = LAB.expert, say = x => rxd(x).say;
+  let html;
+  if (ex) {
+    if (kind === "ok") html = `<b>正解。</b> ${need.map(say).join("")}`;
+    else if (kind === "half") html = `<b>部分点。</b> ${missing.length ? `${missing.map(nm).join(" と ")} も必要。${missing.map(say).join("")}` : ""}${wrong.length ? `<br>${whyWrong(wrong[0], q)}` : ""}`;
+    else if (c >= 1) html = `<b>不正解。</b> ${need.map(nm).join(" と ")} が正解。余分な処方は不適切。<br>${whyWrong(wrong[0], q)}`;
+    else html = `<b>不正解。</b> 正しい処方は ${need.map(nm).join(" と ")}。${need.map(say).join("")}<br>${whyWrong(wrong[0], q)}`;
+    if (q.crop) {
+      const cr = q.crop, why = q.ph === "acid" ? `pH${q.phv.toFixed(1)}は適正より低い。` : q.ph === "alk" ? `pH${q.phv.toFixed(1)}は適正より高い。${q.crop.name === "じゃがいも" ? "そうか病が出やすくなる。" : ""}${q.crop.name === "ブルーベリー" ? "酸性にもどす。" : ""}` : `pH${q.phv.toFixed(1)}は適正範囲内。`;
+      html += `<br>【${cr.name}】適正pH ${cr.lo.toFixed(1)}〜${cr.hi.toFixed(1)}（${cr.note}）。${why}`;
+    }
+  }
+  else if (kind === "ok") html = `<b>せいかい！</b> ${need.map(say).join("")}`;
+  else if (kind === "half") html = `<b>かたほうは せいかい！</b> ${missing.length ? `${missing.map(nm).join(" と ")} も ひつよう だったよ。${missing.map(say).join("")}` : ""}${wrong.length ? `<br>${whyWrong(wrong[0], q)}` : ""}`;
+  else if (c >= 1) html = `<b>ざんねん…</b> ${need.map(nm).join(" と ")} は せいかい。でも よぶんな しょほうは やりすぎ！<br>${whyWrong(wrong[0], q)}`;
+  else html = `<b>ざんねん…</b> ただしい しょほうは ${need.map(nm).join(" と ")}。${need.map(say).join("")}<br>${whyWrong(wrong[0], q)}`;
+  if (kind === "ok") { LAB.sfx("ok"); LAB.toast(ex ? "正解" : "せいかい！", true); }
+  else if (kind === "half") { LAB.sfx("ng"); LAB.toast(ex ? "部分点" : "かたほう せいかい！", true); }
+  else { LAB.sfx("ng"); LAB.toast(ex ? "不正解" : "ざんねん…", false); }
+  // ボタンの表示
+  G.root.querySelectorAll(".rxbtn").forEach(b => {
+    const id = b.dataset.id; b.classList.remove("sel");
+    if (need.includes(id)) b.classList.add("right");
+    else if (sel.includes(id)) b.classList.add("wrong");
+    else b.classList.add("dim");
+    if (sel.includes(id) && need.includes(id)) b.classList.add("pop"); else if (sel.includes(id)) b.classList.add("shake");
+  });
+    // なおった所を絵とメーターに反映
+  const st2 = {ph:q.ph, nu:q.nu, hd:q.hd};
+  issuesOf(q).forEach(i => { if (sel.includes(FIX[i])) { if (i === "acid" || i === "alk") st2.ph = "good"; else if (i === "hard") st2.hd = "good"; else st2.nu = "good"; } });
+  applyVars(G.root.querySelector("svg"), plantVars(st2));
+  G.root.querySelectorAll(".meter").forEach(m => {
+    const k = m.dataset.k, was = k === "ph" ? q.ph : k === "nu" ? q.nu : q.hd, now = k === "ph" ? st2.ph : k === "nu" ? st2.nu : st2.hd;
+    if (was !== now) m.querySelector(".needle").style.left = (k === "ph" && q.goodph != null ? q.goodph : GOODPOS[k]) + "%";
+    if (was !== now || was === "good" || G.level !== "easy") { m.classList.remove("alert"); const e = m.querySelector(".mt em"); if (e) e.remove(); }
+  });
+  const fb = G.root.querySelector(".fb"); fb.className = "fb " + (ex ? "x " : "") + kind;
+  fb.querySelector(".tx").innerHTML = html;
+  const nx = fb.querySelector(".act"); nx.disabled = false; nx.textContent = ex ? (G.qi + 1 < TOTAL ? "次へ ▶" : "結果を見る ▶") : (G.qi + 1 < TOTAL ? "つぎへ ▶" : "けっかを みる ▶"); nx.style.visibility = "visible";
+}
+function next(){
+  if (G.qi + 1 < TOTAL) { G.qi++; render(); return; }
+  const bonus = G.perfect === TOTAL ? 40 : 0, total = G.score + bonus;
+  const r = total / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
+  const ex = LAB.expert;
+  const msg = (ex ? ["再挑戦を！","あと一歩で名医！","立派な土のお医者さん！","土壌の名医！"] : ["また ちょうせん してね！","もうすこしで めいいし！","りっぱな つちの おいしゃさん！","つちの めいいし！"])[stars];
+  const root = G.root; root.remove(); G.root = null;
+  LAB.finish({score: total, stars, message: msg,
+    detail: ex ? `最適処方：${G.perfect} / ${TOTAL} 問${bonus ? "　全問正解ボーナス +40" : ""}`
+              : `ぴったり しょほう できた：${G.perfect} / ${TOTAL} もん${bonus ? "　ぜんぶ せいかいボーナス +40！" : ""}`});
+}
+
+LAB.init({
+  id:"dojo", title:"つちの おいしゃさん", lab:"土壌環境研究室", icon:"🔬", color:"#795548",
+  how:[
+    "はたけの ほうれんそうと、つちの しんだんけっか（メーター）を みてね。",
+    "たりない ものだけを たす「しょほう」を えらぼう。やりすぎは だめ！",
+    "せっかい（石灰）＝すっぱい つちを なおす しろい こな ／ たいひ（堆肥）＝わらや ふんを くさらせた つちの ごはん",
+    "ハードと スーパーハードでは、しょほうを えらんで「けってい」を おすよ。2つ えらぶ もんだいも あるよ。"
+  ],
+  tips:[
+    "つちにも「けんこうしんだん」が あるよ。すっぱさ（pH）や えいようを しらべるんだ。",
+    "ひりょうは、たりない ぶんだけ。やりすぎると さくもつにも かんきょうにも よく ないよ。",
+    "ほうれんそうは、すっぱい つちが にがて。せっかいで ちょうせつ するよ。",
+    "たいひや バイオたん（すみ）を つかった つちづくりも、けんきゅう して いるよ。"
+  ],
+  booth:"ピカピカの どろだんごづくりに ちょうせん！",
+  onStart(level){ start(level); }
+});
+</script></body></html>

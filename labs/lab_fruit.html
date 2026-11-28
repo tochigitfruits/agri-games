@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>なしを あつさから まもれ！</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;
+  gap:max(8px,calc(var(--u)*.9));padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));
+  background:linear-gradient(#e1f5fe,#f1f8e9)}
+/* 空（太陽と気温） */
+.sky{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*.5) calc(var(--u)*2);
+  border-radius:calc(var(--u)*2);background:linear-gradient(90deg,#ffe0b2,#fff3e0);border:3px solid #ffb74d;
+  font-weight:900;font-size:calc(var(--u)*2.3)}
+.sky .sunic{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);flex:0 0 auto}
+.sky .rays{transform-origin:0 0;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sky .temp{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.sky .temp b{font-size:1.5em;color:#d84315;min-width:1.5em;text-align:center}
+.therm{display:inline-block;width:calc(var(--u)*13);height:calc(var(--u)*1.7);background:#fff;border:2px solid #bf360c;border-radius:99px;overflow:hidden}
+.therm b{display:block;height:100%;width:50%;min-width:0;background:linear-gradient(90deg,#ffca28,#e53935);transition:width .5s}
+.sky .cnt{margin-left:auto;display:flex;align-items:center;gap:.4em;white-space:nowrap}
+.sky .cnt b{font-size:1.5em;color:#6d4c00}
+.sky .cnt svg{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6)}
+/* 果樹園 */
+.orchard{flex:1 1 0;min-height:0;display:grid;gap:max(8px,calc(var(--u)*.9));
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.n6{--cols:3;--rows:2} .n9{--cols:3;--rows:3}
+@media (max-aspect-ratio:1/1){.n6{--cols:2;--rows:3}}
+.cell{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:calc(var(--u)*2);border:4px solid #a5d6a7;
+  background:linear-gradient(#b3e5fc,#e8f5e9 78%);cursor:pointer;touch-action:manipulation;
+  transition:transform .12s,border-color .12s,box-shadow .12s}
+.cell.has{border-color:#ffb300}
+.cell.sel{border-color:#ff6f00;box-shadow:0 0 0 4px rgba(255,111,0,.4);transform:scale(1.015)}
+.tsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fx{opacity:0;transition:opacity .35s;pointer-events:none}
+.cell.heat .gheat,.cell.dry .gdry,.cell.wet .gwet,.cell.mist .gmist,.cell.weak .gweak,.cell.fert .gfert{opacity:1}
+.gheat .wv{animation:wave 1.3s ease-in-out infinite}
+.gheat .w2{animation-delay:.3s}.gheat .w3{animation-delay:.6s}.gheat .w4{animation-delay:.9s}
+@keyframes wave{0%{opacity:.15;transform:translateY(6px)}50%{opacity:.95}100%{opacity:.15;transform:translateY(-8px)}}
+.gmist .puff{animation:puff 1.6s ease-out infinite}
+.gmist .p2{animation-delay:.3s}.gmist .p3{animation-delay:.6s}.gmist .p4{animation-delay:.9s}.gmist .p5{animation-delay:1.2s}
+@keyframes puff{0%{transform:translateY(-6px);opacity:0}30%{opacity:.9}100%{transform:translateY(34px);opacity:0}}
+.gfert .gr{animation:grain .5s ease-in both}
+@keyframes grain{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.gwet .drop{animation:drip .8s ease-in infinite}
+.gwet .d2{animation-delay:.2s}.gwet .d3{animation-delay:.4s}.gwet .d4{animation-delay:.6s}
+@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:0}}
+.canopy{transition:transform .6s}
+.wiltov{opacity:0;transition:opacity .6s}
+.cell.wilt .wiltov{opacity:.55}
+.cell.wilt .canopy{transform:translateY(5px)}
+.glow{fill:#ffe082;opacity:0}
+.cell.ripe .pear.ok .body{fill:url(#gGold)}
+.cell.heat .pear.ok .body{fill:#d98a4a}
+.cell.ripe .pear.ok .glow{opacity:.85;animation:glow .8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.35}to{opacity:.95}}
+/* ふきだし */
+.bubw{position:absolute;left:0;right:0;top:2%;display:flex;justify-content:center;pointer-events:none;z-index:2}
+.bubw[hidden]{display:none}
+.bub{position:relative;max-width:98%;display:flex;align-items:center;gap:.35em;white-space:nowrap;
+  background:#fff;border:3px solid #ffb300;border-radius:calc(var(--u)*1.8);padding:.15em .6em .5em;
+  font-weight:900;font-size:calc(var(--u)*2.05);box-shadow:0 .15em .4em rgba(0,0,0,.25)}
+.bub.heat{border-color:#e64a19}.bub.dry{border-color:#8d6e63}.bub.ripe{border-color:#ef6c00}.bub.weak{border-color:#9ccc65}
+.bub .ic{font-size:1.35em;line-height:1}
+.bub .hi{display:flex;font-size:1.3em}
+.bub .bar{position:absolute;left:.6em;right:.6em;bottom:.2em;height:.32em;border-radius:99px;background:#e0e0e0;overflow:hidden}
+.bub .bar b{display:block;height:100%;width:100%;background:#43a047}
+.bub.urgent{animation:urg .4s ease-in-out infinite alternate}
+@keyframes urg{from{transform:scale(1)}to{transform:scale(1.07)}}
+.float{position:absolute;left:0;right:0;text-align:center;top:42%;z-index:3;pointer-events:none;font-weight:900;
+  font-size:calc(var(--u)*3.4);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff;animation:fl 1.1s ease-out forwards}
+.float.ng{color:#c62828}
+@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+/* メッセージ */
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.8);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:calc(var(--u)*2.2);line-height:1.25}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}
+.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+/* どうぐ */
+.tools{flex:0 0 auto;display:flex;gap:max(10px,calc(var(--u)*1.2))}
+.tool{flex:1 1 0;min-width:0;min-height:max(56px,calc(var(--u)*9.4));display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.1em;padding:.15em;background:#fff;border:4px solid var(--c);border-radius:calc(var(--u)*2);cursor:pointer;
+  font-weight:900;font-size:calc(var(--u)*2.1);box-shadow:0 .2em 0 var(--c);touch-action:manipulation;transition:transform .08s}
+.tool .ic{display:flex;font-size:calc(var(--u)*4.2);line-height:1}
+.tool.sel{background:var(--c);color:#fff;transform:translateY(.15em);box-shadow:0 .05em 0 var(--c)}
+.tool{text-align:center;line-height:1.15}
+.bub.bare{padding:.05em .6em .5em;min-width:calc(var(--u)*7);height:.9em;border-color:#90a4ae}
+.gauges{position:absolute;left:3%;right:3%;bottom:2%;z-index:2;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;
+  background:rgba(255,255,255,.88);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.35) calc(var(--u)*.6)}
+.gauges .g{min-width:0;font-weight:900;font-size:calc(var(--u)*1.35);line-height:1.1;text-align:center;white-space:nowrap;color:#37474f}
+.gauges .gb{position:relative;height:calc(var(--u)*1.2);border-radius:99px;border:2px solid #455a64;margin-top:.15em;overflow:visible}
+.gauges .gb.hi{background:linear-gradient(90deg,#66bb6a 0 70%,#e53935 70%)}
+.gauges .gb.lo{background:linear-gradient(90deg,#e53935 0 30%,#66bb6a 30%)}
+.gauges .nd{position:absolute;top:-.35em;bottom:-.35em;width:.35em;margin-left:-.175em;background:#212121;border:1px solid #fff;border-radius:2px;left:50%;transition:left 1.2s}
+.tool.hint{animation:hint .7s ease-in-out infinite alternate}
+@keyframes hint{from{box-shadow:0 .2em 0 var(--c),0 0 0 0 rgba(255,193,7,.0)}to{box-shadow:0 .2em 0 var(--c),0 0 0 .5em rgba(255,193,7,.75)}}
+</style></head>
+<body><main id="stage"></main>
+<!-- 共通の絵の部品 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gPear" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ecce78"/><stop offset=".55" stop-color="#c9a146"/><stop offset="1" stop-color="#9a7230"/></radialGradient>
+  <radialGradient id="gGold" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff59d"/><stop offset=".55" stop-color="#ffca28"/><stop offset="1" stop-color="#f29d12"/></radialGradient>
+  <radialGradient id="gMist" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#e1f5fe" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+const CFG={
+  easy:  {trees:6,grace:9,  maxSim:2,interval:6.0,penalty:0, unit:55},
+  normal:{trees:6,grace:7,  maxSim:3,interval:4.6,penalty:20,unit:45},
+  hard:  {trees:9,grace:5.5,maxSim:4,interval:3.6,penalty:20,unit:38},
+  super: {trees:9,grace:5,  maxSim:4,interval:3.4,penalty:30,unit:38,dbl:.3}
+};
+const TOOLS={
+  fogger:{name:"フォガー（きり）",icon:"💨",c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",x:{name:"細霧冷房（フォガー）",when:"高温で果実温度が上がっている",ok:"細霧冷房で気温と果実温度を下げた！"}},
+  water:{name:"みずやり",icon:"🚿",c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",x:{name:"かん水",when:"土壌が乾燥している",ok:"かん水で土壌水分を補い、樹勢を保った！"}},
+  tsuihi:{name:"ついひ（ひりょう）",icon:"🌱",c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",x:{name:"追肥",when:"樹勢が落ちて葉色がうすい",ok:"追肥で養分を補い、高温に負けない樹に！"}},
+  harvest:{name:"しゅうかく",icon:"🧺",c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",x:{name:"適期収穫",when:"果実が適期（適熟）になった",ok:"適期に収穫！ 収穫が遅れると果肉が傷む"}}
+};
+const ISS={
+  heat:{ic:"☀️",tx:"あつすぎる！",tool:"fogger",bad:"burn",fail:"あつさで、なしが ひやけして いたんじゃった…",xf:"高温で果実が日焼けし、傷んだ…"},
+  dry:{ic:"💧",tx:"つちが からから…",tool:"water",bad:"wilt",fail:"みずが たりなくて、はが しおれ、なしが いたんじゃった…",xf:"水不足で葉がしおれ、果実が傷んだ…"},
+  weak:{ic:"🍃",tx:"きが バテて きた…",tool:"tsuihi",bad:"small",fail:"きが よわって、なしが ちいさく なっちゃった…",xf:"樹勢が落ち、果実が小玉になった…"},
+  ripe:{ic:"🍐",tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"収穫が遅れ、果実が過熟になった…"}
+};
+const GAUGES=`<div class="gauges"><div class="g">果実温度<div class="gb hi"><i class="nd"></i></div></div><div class="g">土壌水分<div class="gb lo"><i class="nd"></i></div></div><div class="g">葉色<div class="gb lo"><i class="nd"></i></div></div></div>`;
+const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=90;
+const DOTS=[[-4,-4],[3,-5],[-1,0],[5,1],[-6,3],[1,5],[-3,7],[6,6],[-7,-1],[7,-2]]
+  .map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#6e4f1c" opacity=".75"/>`).join("");
+let G=null;
+const tn=k=>G.exp?TOOLS[k].x.name:TOOLS[k].name;
+
+/* ---------- 絵 ---------- */
+function pearSVG(x,y,st){
+  if(st==="picked") return `<g class="pear picked" transform="translate(${x} ${y-14})"><line x1="0" y1="0" x2="0" y2="-5" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/><circle r="2" fill="#7b5a2a"/></g>`;
+  const stem='<line x1="0" y1="-10" x2="1" y2="-17" stroke="#5d4037" stroke-width="2.2" stroke-linecap="round"/><path d="M1 -13 q7 -6 12 -1 q-6 5 -12 1z" fill="#558b2f"/>';
+  let b;
+  if(st==="ok") b=`<circle class="glow" r="17"/><circle class="body" r="11" fill="url(#gPear)"/>${DOTS}<ellipse cx="-4" cy="-5" rx="3.2" ry="1.8" fill="#fff" opacity=".35" transform="rotate(-30 -4 -5)"/>`;
+  else if(st==="burn") b=`<circle class="body" r="11" fill="url(#gPear)"/>${DOTS}<path d="M-1 -9.5Q10 -8 10.5 2Q8 9.5 0 10Q5 0 -1 -9.5Z" fill="#4a2b10" opacity=".9"/><path d="M3 -4l3.5 3.5-2.5 4.5" stroke="#1f1008" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  else if(st==="small") b=`<g transform="translate(0 4) scale(.6)"><circle class="body" r="11" fill="url(#gPear)"/>${DOTS}</g>`;
+  else if(st==="wilt") b=`<g transform="translate(0 2) scale(.8)"><circle class="body" r="11" fill="#a2976a"/><path d="M-7 -3q3.5 2.5 7 0M-6 3q4.5 2.5 9 0M-2 -7q2 2 0 5" stroke="#6b6038" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`;
+  else b=`<ellipse class="body" cy="2" rx="12.5" ry="9.5" fill="#6b4524"/><circle cx="-4" cy="1" r="3.2" fill="#35200d" opacity=".65"/><circle cx="5" cy="5" r="2.6" fill="#35200d" opacity=".65"/><circle cx="3" cy="-2" r="1.3" fill="#c9a146" opacity=".6"/>`;
+  return `<g class="pear ${st}" transform="translate(${x} ${y})">${stem}${b}</g>`;
+}
+function pearIcon(){return `<svg viewBox="-14 -20 28 34" aria-hidden="true">${pearSVG(0,0,"ok").replace('<circle class="glow" r="17"/>',"")}</svg>`;}
+function treeSVG(){
+  let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  let fert="";
+  for(let i=0;i<24;i++){const x=70+rnd()*60,y=140+rnd()*14;fert+=`<circle class="gr" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${i%3?"#f5f5f5":"#ef9a9a"}" stroke="#757575" stroke-width=".6"/>`;}
+  return `<svg class="tsvg" viewBox="0 0 200 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <rect x="-500" y="138" width="1200" height="300" fill="#8d6e4a"/><rect x="-500" y="134" width="1200" height="8" fill="#7cb342"/>
+  <g class="fx gdry"><rect x="-500" y="142" width="1200" height="300" fill="#e3c590"/>
+    <path d="M10 150l12 7-4 10M52 146l9 9 13-3 3 11M104 152l-9 9 11 8M148 147l13 8-5 12M186 153l-12 6M-20 156l14 6M215 150l-12 8" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="fx gwet"><rect x="-500" y="142" width="1200" height="300" fill="#3e2723" opacity=".5"/>
+    <circle class="drop" cx="40" cy="124" r="2.8" fill="#42a5f5"/><circle class="drop d2" cx="85" cy="120" r="2.8" fill="#42a5f5"/><circle class="drop d3" cx="125" cy="124" r="2.8" fill="#42a5f5"/><circle class="drop d4" cx="165" cy="120" r="2.8" fill="#42a5f5"/></g>
+  <g class="fx gfert">${fert}</g>
+  <rect x="9" y="74" width="5" height="68" fill="#8d6e63"/><rect x="186" y="74" width="5" height="68" fill="#8d6e63"/>
+  <path d="M11 82H189M11 94H189" stroke="#9e9e9e" stroke-width="1.3"/>
+  <path d="M92 142Q96 120 95 98L105 98Q104 120 108 142Z" fill="#6d4c2f"/>
+  <path d="M96 112h5M95 124h5M97 134h6M101 104h3" stroke="#3e2a14" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M100 102Q62 100 18 84M100 102Q138 100 182 84M100 104Q80 98 56 94M100 104Q120 98 144 94" stroke="#6d4c2f" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <g class="canopy"><ellipse cx="100" cy="67" rx="90" ry="24" fill="#388e3c"/>
+    <circle cx="28" cy="69" r="18" fill="#43a047"/><circle cx="172" cy="69" r="18" fill="#43a047"/>
+    <circle cx="58" cy="58" r="22" fill="#4caf50"/><circle cx="142" cy="58" r="22" fill="#4caf50"/>
+    <circle cx="100" cy="54" r="22" fill="#66bb6a"/><circle cx="78" cy="75" r="17" fill="#388e3c"/><circle cx="122" cy="75" r="17" fill="#388e3c"/>
+    <path d="M40 60q10-8 18 0M96 46q10-8 18 0M140 62q10-8 18 0M70 76q8-6 14 0M118 76q8-6 14 0" stroke="#2e7d32" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+  <ellipse class="wiltov" cx="100" cy="68" rx="92" ry="27" fill="#d4c34a"/>
+  <g class="pears"></g>
+  <ellipse class="fx weakov gweak" cx="100" cy="68" rx="92" ry="27" fill="#d9e86a" style="mix-blend-mode:normal"/>
+  <g class="fx gheat"><path class="wv" d="M24 120q6-9 0-18t0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="wv w2" d="M62 124q6-9 0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="wv w3" d="M138 124q6-9 0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="wv w4" d="M176 120q6-9 0-18t0-18t0-18" stroke="#ff8a50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="178" cy="22" r="11" fill="#ffb300"/><path d="M178 4v6M178 34v6M160 22h6M190 22h6M165 9l4 4M191 35l4 4M191 9l-4 4M165 35l4-4" stroke="#ffa000" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="fx gmist"><circle class="puff" cx="40" cy="34" r="14" fill="url(#gMist)"/><circle class="puff p2" cx="75" cy="30" r="16" fill="url(#gMist)"/><circle class="puff p3" cx="110" cy="32" r="15" fill="url(#gMist)"/><circle class="puff p4" cx="145" cy="30" r="16" fill="url(#gMist)"/><circle class="puff p5" cx="172" cy="36" r="13" fill="url(#gMist)"/>
+    <path d="M58 22v8M92 18v9M128 20v8M158 24v7" stroke="#4fc3f7" stroke-width="2.5" stroke-linecap="round"/></g>
+</svg>`;
+}
+function skySVG(){
+  let r="";for(let i=0;i<8;i++){r+=`<line x1="0" y1="-19" x2="0" y2="-27" stroke="#ffa000" stroke-width="4" stroke-linecap="round" transform="rotate(${i*45})"/>`;}
+  return `<svg class="sunic" viewBox="-30 -30 60 60" aria-hidden="true"><g class="rays">${r}</g><circle r="15" fill="#ffb300"/><circle r="10.5" fill="#ffd54f"/></svg>`;
+}
+
+/* ---------- ゲームの組み立て ---------- */
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);}
+function msg(text,kind){const m=G.msgEl;m.textContent=text;m.className="msg "+(kind||"");}
+function healthy(){let n=0;G.trees.forEach(t=>t.pears.forEach(p=>{if(p.st==="ok"||p.st==="picked")n++;}));return n;}
+function alive(t){return t.pears.some(p=>p.st==="ok"||p.st==="picked");}
+function renderPears(t){t.pg.innerHTML=t.pears.map((p,i)=>pearSVG(PEAR_X[i],PEAR_Y,p.st)).join("");}
+function updCount(){G.cntEl.textContent=healthy();}
+
+function onStart(level){
+  [...LAB.stage.children].forEach(n=>{if(!n.classList.contains("overlay")&&n.id!=="labtoast")n.remove();});
+  const cfg=CFG[level],exp=level==='hard'||level==='super';
+  G={level,cfg,exp,sup:level==='super',over:false,now:0,score:0,streak:0,ok:0,fail:0,harvested:0,sel:{tree:null,tool:null},
+     trees:[],nextSpawn:.8,lastType:null,toolEls:[],lastTemp:0};
+  const order=["fogger","water","tsuihi","harvest"];
+  const root=LAB.el(`<div class="game ${cfg.trees===9?"n9":"n6"}">
+    <div class="sky">${skySVG()}<div class="temp"><span>${exp?"気温":"きおん"}</span><b>34</b><span>℃</span><i class="therm"><b></b></i></div>
+      <div class="cnt">${pearIcon()}<span>${exp?"守った果実":"まもって いる なし"}</span><b>0</b><span>${exp?"個":"こ"}</span></div></div>
+    <div class="orchard"></div>
+    <div class="msg">${exp?"木を選び、対応する作業を選択せよ。":"こまって いる きを タッチして、あう どうぐを えらぼう！"}</div>
+    <div class="tools"></div></div>`);
+  LAB.stage.insertBefore(root,LAB.stage.firstChild);
+  G.root=root;G.msgEl=root.querySelector(".msg");G.cntEl=root.querySelector(".cnt b");
+  G.tmpEl=root.querySelector(".temp b");G.thEl=root.querySelector(".therm b");
+  const orch=root.querySelector(".orchard");
+  for(let i=0;i<cfg.trees;i++){
+    const cell=LAB.el(`<div class="cell">${treeSVG()}<div class="bubw" hidden><div class="bub"></div></div>${G.sup?GAUGES:""}</div>`);
+    const t={i,cell,pg:cell.querySelector(".pears"),bubw:cell.querySelector(".bubw"),bub:cell.querySelector(".bub"),
+      pears:[0,1,2,3].map(()=>({st:"ok",regrow:0})),issues:[],mistUntil:0,wetUntil:0,fertUntil:0,restUntil:0,wiltUntil:0};
+    renderPears(t);
+    cell.addEventListener("pointerdown",e=>{e.preventDefault();onTree(i);});
+    orch.append(cell);G.trees.push(t);
+  }
+  const tl=root.querySelector(".tools");
+  order.forEach(k=>{
+    const T=TOOLS[k];
+    const b=LAB.el(`<button class="tool" data-k="${k}" style="--c:${T.c}"><span class="ic">${T.icon}</span><span>${tn(k)}</span></button>`);
+    b.addEventListener("pointerdown",e=>{e.preventDefault();onTool(k);});
+    tl.append(b);G.toolEls.push(b);
+  });
+  G.trees.forEach(t=>{t.nd=[...t.cell.querySelectorAll('.nd')];});
+  updCount();LAB.setScore(0);
+  LAB.timer(GAME_SEC,tick,()=>end(false));
+}
+
+/* ---------- 操作 ---------- */
+function onTree(i){
+  if(!G||G.over)return;LAB.sfx("tap");
+  if(G.sel.tool){apply(G.trees[i],G.sel.tool);return;}
+  G.sel.tree=(G.sel.tree===i)?null:i;
+  if(G.sel.tree!==null)msg("つぎは、どうぐを タッチ！");
+  refresh();
+}
+function onTool(k){
+  if(!G||G.over)return;LAB.sfx("tap");
+  if(G.sel.tree!==null){apply(G.trees[G.sel.tree],k);return;}
+  G.sel.tool=(G.sel.tool===k)?null:k;
+  if(G.sel.tool)msg("つぎは、きを タッチ！");
+  refresh();
+}
+function refresh(){
+  G.trees.forEach((t,i)=>t.cell.classList.toggle("sel",G.sel.tree===i));
+  const ts=G.sel.tree!==null?G.trees[G.sel.tree]:null;
+  G.toolEls.forEach(b=>{const k=b.dataset.k;
+    b.classList.toggle("sel",G.sel.tool===k);
+    b.classList.toggle("hint",G.level==="easy"&&!!ts&&ts.issues.some(i=>TOOLS[k].for===i.type));});
+}
+function floatTxt(t,text,ng){
+  const f=LAB.el(`<div class="float${ng?" ng":""}">${text}</div>`);t.cell.append(f);setTimeout(()=>f.remove(),1200);
+}
+function apply(t,k){
+  const g=G,now=g.now,T=TOOLS[k],ix=t.issues.findIndex(q=>q.type===T.for);
+  g.sel={tree:null,tool:null};
+  if(!t.issues.length){msg(g.exp?"この木は現在、異常なし。処置が必要な木を探そう":"この きは いま だいじょうぶ！ こまって いる きを さがそう","");refresh();return;}
+  if(ix>=0){
+    const u=g.cfg.unit,base=Math.round(u*(k==="harvest"?1.3:1)),bonus=Math.min(Math.round(u*.3),Math.round(u*.06*g.streak));
+    const add=Math.max(0,Math.min(base+bonus,1000-g.score));
+    g.score+=add;g.streak++;g.ok++;t.issues.splice(ix,1);
+    if(k==="fogger")t.mistUntil=now+6;
+    if(k==="water")t.wetUntil=now+10;
+    if(k==="tsuihi")t.fertUntil=now+12;
+    if(k==="harvest"){
+      const p=t.pears.find(q=>q.st==="ok");
+      if(p){p.st="picked";p.regrow=now+8;g.harvested++;renderPears(t);}
+      t.restUntil=now+8;
+    }
+    LAB.setScore(g.score);LAB.sfx("ok");LAB.toast("+"+add+(g.exp?" 点":" てん！"),true,800);
+    const ok=g.exp?T.x.ok:T.ok;
+    msg(ok+(bonus?(g.exp?`　（連続ボーナス +${bonus}）`:`　（れんぞく ボーナス +${bonus}）`):""),"ok");
+    floatTxt(t,"+"+add);if(!t.issues.length){t.bubw.hidden=true;t.bub.classList.remove("urgent");}
+  }else{
+    g.streak=0;const pen=g.cfg.penalty,before=g.score;
+    if(pen)g.score=Math.max(0,g.score-pen);
+    LAB.setScore(g.score);LAB.sfx("ng");LAB.toast(g.exp?"不適切":"ちがうよ！",false,800);
+    const lost=before-g.score;
+    msg(g.exp?`${T.x.name}は、${T.x.when}ときの作業。`+(lost?`　（−${lost}）`:""):`それは ${T.when} とき！`+(lost?`　（−${lost}）`:""),"ng");
+    anim(t.cell,"shake");if(lost)floatTxt(t,"−"+lost,true);
+  }
+  refresh();
+}
+
+/* ---------- 進行 ---------- */
+function showBubble(t){
+  const is=t.issues[0],D=ISS[is.type];
+  if(G.exp){
+    t.bub.className="bub bare";t.bub.innerHTML=`<i class="bar"><b></b></i>`;
+  }else{
+    t.bub.className="bub "+is.type;
+    t.bub.innerHTML=`<span class="ic">${D.ic}</span><span class="tx">${D.tx}</span>`+
+      (G.level==="easy"?`<span class="arr">➡</span><span class="hi">${TOOLS[D.tool].icon}</span>`:"")+`<i class="bar"><b></b></i>`;
+  }
+  t.barb=t.bub.querySelector(".bar b");t.bubw.hidden=false;anim(t.bub,"pop");
+}
+function blocked(t,ty,now){
+  return (ty==="heat"&&t.mistUntil>now)||(ty==="dry"&&t.wetUntil>now)||(ty==="weak"&&t.fertUntil>now)||
+         (ty==="ripe"&&(t.restUntil>now||!t.pears.some(p=>p.st==="ok")));
+}
+function trySpawn(now){
+  const cfg=G.cfg;
+  if(G.trees.filter(t=>t.issues.length).length>=cfg.maxSim){G.nextSpawn=now+.5;return;}
+  const types=["heat","dry","weak","ripe"];
+  let pairs=[];
+  G.trees.forEach(t=>{if(t.issues.length||!alive(t))return;types.forEach(ty=>{if(!blocked(t,ty,now))pairs.push([t,ty]);});});
+  if(!pairs.length){G.nextSpawn=now+1;return;}
+  const diff=pairs.filter(p=>p[1]!==G.lastType);if(diff.length)pairs=diff;
+  const [t,ty]=LAB.pick(pairs);
+  t.issues.push({type:ty,until:now+cfg.grace});G.lastType=ty;
+  if(cfg.dbl&&Math.random()<cfg.dbl){
+    const o=types.filter(x=>x!==ty&&!blocked(t,x,now));
+    if(o.length)t.issues.push({type:LAB.pick(o),until:now+cfg.grace});
+  }
+  showBubble(t);
+  G.nextSpawn=now+cfg.interval*LAB.rand(.8,1.2);
+  refresh();
+}
+function failIssue(t,is){
+  const D=ISS[is.type],now=G.now;
+  t.issues.splice(t.issues.indexOf(is),1);G.fail++;G.streak=0;
+  const p=t.pears.find(q=>q.st==="ok");
+  if(p){p.st=D.bad;renderPears(t);}
+  if(is.type==="dry")t.wiltUntil=now+6;
+  if(!t.issues.length){t.bubw.hidden=true;t.bub.classList.remove("urgent");}
+  msg(G.exp?D.xf:D.fail,"ng");LAB.sfx("ng");LAB.toast(G.exp?"損失":"ざんねん…",false,800);anim(t.cell,"shake");
+  updCount();refresh();
+  if(!G.trees.some(alive)){end(true);}
+}
+function tick(left){
+  if(!G||G.over)return;
+  const now=GAME_SEC-left;G.now=now;
+  if(now>=G.nextSpawn)trySpawn(now);
+  G.trees.forEach(t=>{
+    if(G.over)return;
+    let regrown=false;
+    t.pears.forEach(p=>{if(p.st==="picked"&&now>=p.regrow){p.st="ok";regrown=true;}});
+    if(regrown)renderPears(t);
+    let r=1;
+    for(const is of t.issues.slice()){
+      if(now>=is.until){failIssue(t,is);if(G.over)return;}
+    }
+    t.issues.forEach(is=>{r=Math.min(r,Math.max(0,(is.until-now)/G.cfg.grace));});
+    if(t.issues.length&&t.barb){
+      t.barb.style.width=(r*100)+"%";
+      t.barb.style.background=r>.5?"#43a047":(r>.25?"#fb8c00":"#e53935");
+      t.bub.classList.toggle("urgent",r<=.25);
+    }
+    const c=t.cell.classList,has=ty=>t.issues.some(q=>q.type===ty),sup=G.sup;
+    c.toggle("has",!sup&&t.issues.length>0);
+    c.toggle("heat",!sup&&has("heat"));c.toggle("dry",!sup&&has("dry"));c.toggle("weak",!sup&&has("weak"));c.toggle("ripe",has("ripe"));
+    c.toggle("mist",t.mistUntil>now);c.toggle("wet",t.wetUntil>now);c.toggle("fert",t.fertUntil>now);c.toggle("wilt",t.wiltUntil>now);
+    if(sup&&t.nd&&t.nd.length===3){
+      const w=Math.sin(now*.5+t.i*1.7)*.15;
+      t.nd[0].style.left=((has("heat")?.88:.38+w)*100)+"%";
+      t.nd[1].style.left=((has("dry")?.1:.6+w)*100)+"%";
+      t.nd[2].style.left=((has("weak")?.12:.62-w)*100)+"%";
+    }
+  });
+  const temp=Math.round(34+Math.min(4,now/20)+Math.sin(now*.7)*.4);
+  if(temp!==G.lastTemp){G.lastTemp=temp;G.tmpEl.textContent=temp;G.thEl.style.width=Math.max(10,Math.min(100,(temp-30)*10))+"%";}
+}
+function end(early){
+  if(!G||G.over)return;
+  G.over=true;const g=G;
+  const tot=g.ok+g.fail,rate=tot?g.ok/tot:0;
+  let stars=rate>=.85?3:rate>=.65?2:rate>=.4?1:0;
+  if(g.ok===0)stars=0;
+  const message=(g.exp?["もう一度、挑戦しよう","よくがんばった","見事！ 果実をよく守れた","高温対策の達人！"]:["つぎは もっと まもろう！","よく がんばったね！","すごい！ なしを たくさん まもれたね","なしの まもりびと めいじん！"])[stars];
+  const detail=g.exp?`守った果実 <b>${healthy()}</b> 個 ／ 収穫 <b>${g.harvested}</b> 個 ／ 処置成功 <b>${g.ok}</b> 回`+(early?"<br>果実がすべて傷んでしまった…":""):`まもった なし <b>${healthy()}</b> こ ／ しゅうかく <b>${g.harvested}</b> こ ／ てあて せいこう <b>${g.ok}</b> かい`+
+    (early?"<br>なしが ぜんぶ いたんで しまったよ…":"");
+  const go=()=>{if(g===G)LAB.finish({score:g.score,stars,message,detail});};
+  if(early)setTimeout(go,1500);else go();
+}
+
+LAB.init({
+  id:"fruit",title:"なしを あつさから まもれ！",lab:"果樹研究室",icon:"🍐",color:"#ef6c00",
+  how:["きに「こまりごと」が でるよ。<b>きを タッチ</b>して、あう <b>どうぐ</b>を タッチ！",
+       "ほうっておくと、なしが いたむよ。90びょうで たくさん まもろう！",
+       "どうぐ：フォガー（きり）・みずやり・ついひ（ひりょう）・しゅうかく"],
+  tips:["なつが あつすぎると、なしは ひやけしたり、なかみが いたんだり するよ。",
+        "こまかい きりを だす『フォガー』で、きおんと みの おんどを さげたり、みずやりや ついひで、きを げんきに たもつんだ。",
+        "とちぎの なし『にっこり』は、とても おおきくて、ながもちする なしだよ。",
+        "あつさに まけない そだてかたを、じっさいの なしの きで ためして いるよ。"],
+  booth:"いちごと なしの クイズ・とうど しらべに ちょうせん！",
+  onStart
+});
+</script></body></html>

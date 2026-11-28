@@ -1,0 +1,555 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DNAたんてい</title><style>
+/* とちぎ農研セ 研究室ゲーム 共通スタイル（タブレット・パソコン両対応、タッチ操作） */
+:root{
+  --green:#2e7d32; --lgreen:#7cb342; --cream:#fffde7; --orange:#f57c00; --brown:#5d4037;
+  --red:#d32f2f; --blue:#1976d2; --ink:#33291f; --accent:var(--green);
+  --u:min(1vw,1.6vh);           /* 画面に合わせた基準の長さ */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);
+  font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+body{display:flex;flex-direction:column;font-size:calc(var(--u)*2.2)}
+button{font-family:inherit;color:inherit}
+/* 上のバー */
+#labbar{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);
+  background:var(--accent);color:#fff;padding:calc(var(--u)*.8) calc(var(--u)*1.5);min-height:calc(var(--u)*7)}
+#labbar .ttl{flex:1;font-weight:900;font-size:calc(var(--u)*2.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labbar .ttl small{font-weight:700;font-size:.62em;opacity:.9;margin-right:.8em}
+@media (max-width:1150px){#labbar .ttl{font-size:calc(var(--u)*2.3)} #labbar .ttl small{display:none} #labbar .pill{font-size:calc(var(--u)*2.1)}}
+#labbar .pill{background:rgba(255,255,255,.2);border-radius:99px;padding:.25em .9em;font-weight:900;font-size:calc(var(--u)*2.4);white-space:nowrap}
+#labbar .back{background:#fff;color:var(--accent);border:0;border-radius:99px;font-weight:900;
+  font-size:calc(var(--u)*2.1);padding:.45em 1em;min-height:48px;cursor:pointer}
+/* ゲームの場所 */
+#stage{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+/* ボタン・カード */
+.btn{background:var(--accent);color:#fff;border:0;border-radius:calc(var(--u)*1.6);font-weight:900;
+  font-size:calc(var(--u)*2.6);padding:.6em 1.2em;min-height:56px;min-width:56px;cursor:pointer;
+  box-shadow:0 .25em 0 rgba(0,0,0,.22);transition:transform .06s}
+.btn:active{transform:translateY(.2em);box-shadow:0 .05em 0 rgba(0,0,0,.22)}
+.btn.sub{background:#fff;color:var(--accent);border:3px solid var(--accent)}
+.btn.orange{background:var(--orange)} .btn.red{background:var(--red)} .btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.card{background:#fff;border:3px solid var(--lgreen);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.5)}
+.big{font-size:calc(var(--u)*3.4);font-weight:900} .small{font-size:calc(var(--u)*1.9)}
+.center{display:flex;align-items:center;justify-content:center;text-align:center}
+/* かさねる画面（タイトル・結果） */
+.overlay{position:absolute;inset:0;z-index:50;background:rgba(255,253,231,.97);display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:calc(var(--u)*1.3);padding:calc(var(--u)*2);text-align:center;overflow:auto;-webkit-overflow-scrolling:touch}
+/* 中身が画面より長いときも上が切れないよう、上下の余白で中央よせにする */
+.overlay>:first-child{margin-top:auto}
+.overlay>:last-child{margin-bottom:auto}
+.overlay h1{margin:0;font-size:calc(var(--u)*4.2);color:var(--accent);line-height:1.2}
+.overlay .icon{font-size:calc(var(--u)*5.5);line-height:1}
+.overlay .lab{background:var(--accent);color:#fff;border-radius:99px;padding:.2em 1.1em;font-weight:900;font-size:calc(var(--u)*2.2)}
+.overlay .how{max-width:min(92%,60em);background:#fff;border:3px solid var(--lgreen);border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*1.4) calc(var(--u)*2.4);text-align:left;line-height:1.45;font-size:calc(var(--u)*2.05);font-weight:700}
+.overlay .how li{margin:.15em 0}
+.overlay .levels{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center}
+.overlay .levels .btn{font-size:calc(var(--u)*2.4);line-height:1.15;padding:.45em .8em}
+.overlay .levels .btn small{display:block;font-size:.5em;font-weight:700;opacity:.95;margin-top:.25em}
+.overlay .score{font-size:calc(var(--u)*6.5);font-weight:900;color:var(--orange);line-height:1}
+.overlay .stars{font-size:calc(var(--u)*5);letter-spacing:.1em;line-height:1}
+.overlay .tips{max-width:min(92%,56em);background:#fff8e1;border:3px solid var(--orange);border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*1) calc(var(--u)*2.2);text-align:left;line-height:1.5;font-size:calc(var(--u)*2);font-weight:700}
+.overlay .tips b{color:var(--orange)} .overlay .tips p{margin:.3em 0}
+.overlay .booth{color:var(--green);font-weight:900;font-size:calc(var(--u)*2.2)}
+.overlay .row{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center}
+/* ひとことメッセージ */
+#labtoast{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:40;pointer-events:none;
+  font-weight:900;font-size:calc(var(--u)*3.4);padding:.35em 1.1em;border-radius:99px;color:#fff;background:var(--green);
+  opacity:0;transition:opacity .15s;white-space:nowrap;box-shadow:0 .2em .6em rgba(0,0,0,.25)}
+#labtoast.show{opacity:1} #labtoast.ng{background:var(--red)}
+@keyframes labpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:labpop .28s ease-out}
+@keyframes labshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:labshake .25s}
+
+</style><style>
+#game{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1) calc(var(--u)*1.6);overflow:auto}
+.req{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.4) calc(var(--u)*2);flex:0 0 auto;border-color:var(--accent)}
+.req .crop svg{display:block;width:clamp(56px,calc(var(--u)*7),96px);height:clamp(56px,calc(var(--u)*7),96px)}
+.req .ask{flex:1 1 min(100%,380px);min-width:0}
+.req .q{font-weight:900;font-size:clamp(18px,calc(var(--u)*2.6),34px);line-height:1.35}
+.req .traits{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.35em}
+.trait{display:inline-block;background:#e0f2f1;color:#00695c;border:2px solid #00897b;border-radius:99px;padding:.05em .75em;font-weight:900;font-size:clamp(15px,calc(var(--u)*1.9),24px)}
+.mkwrap{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:flex-end}
+.mkg .mklabel{font-weight:900;font-size:clamp(14px,calc(var(--u)*1.8),22px);color:#00695c;margin-bottom:.2em}
+.mk{display:flex;gap:6px}
+.mk .nt{width:clamp(40px,calc(var(--u)*4.4),64px);height:clamp(42px,calc(var(--u)*4.6),68px);font-size:clamp(22px,calc(var(--u)*2.9),40px)}
+.nt{display:flex;align-items:center;justify-content:center;font-weight:900;color:#1b1b1b;border-radius:6px;border:2px solid rgba(0,0,0,.28);line-height:1}
+.nt.A{background:#e53935}.nt.T{background:#1e88e5}.nt.G{background:#43a047}.nt.C{background:#fbc02d}
+.nt.q{background:#cfd8dc;color:#607d8b}
+.ctl{display:flex;flex-direction:column;gap:8px;margin-left:auto}
+.ctl .btn{font-size:calc(var(--u)*2.3);padding:.5em 1em}
+.hint{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);flex-wrap:wrap;font-weight:900;font-size:clamp(15px,calc(var(--u)*2),26px);color:#00695c}
+.tb{flex:1 1 12em;height:calc(var(--u)*1.6);min-height:12px;background:#cfd8dc;border-radius:99px;overflow:hidden;border:2px solid #90a4ae}
+#tbar{height:100%;width:100%;background:#00897b;transition:width .1s linear}
+#tbar.low{background:#f57c00}
+.plants{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(var(--u)*1.2);align-content:start}
+@media (orientation:portrait){.plants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plant{position:relative;background:#fff;border:3px solid #80cbc4;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.6);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);cursor:pointer;min-height:56px}
+.plant:active{transform:scale(.98)}
+.plant .pn{position:absolute;left:8px;top:4px;font-weight:900;font-size:clamp(20px,calc(var(--u)*2.4),34px);color:#00695c}
+.plant svg.seed{width:calc(var(--u)*5.4);height:calc(var(--u)*4.8)}
+.band{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;width:100%}
+.band .nt{height:clamp(28px,calc(var(--u)*3.1),44px);font-size:clamp(16px,calc(var(--u)*2.1),28px)}
+.band .nt.hit{position:relative;z-index:1;box-shadow:0 0 0 3px #ff9800,0 0 12px 4px #ffeb3b;animation:dnaglow .8s infinite alternate}
+.band .nt.diff{outline:3px dashed #d32f2f;outline-offset:1px}
+.gene{display:flex;align-items:center;justify-content:center;border-radius:6px;background:#fff8e1;border:3px solid #ff9800;font-size:clamp(14px,calc(var(--u)*1.9),24px);height:clamp(28px,calc(var(--u)*3.1),44px);animation:labpop .35s ease-out}
+@keyframes dnaglow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
+.plant.good{border-color:#2e7d32;background:#f1f8e9}
+.plant.bad{border-color:#d32f2f;background:#ffebee}
+.plant.dim{opacity:.85}
+.plant.done{cursor:default}
+.st{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);line-height:1.35;text-align:center}
+.st.ok{color:#2e7d32}.st.no{color:#b71c1c}
+.glabel{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.8),22px);background:#fff8e1;border:2px solid #ff9800;border-radius:10px;padding:.15em .6em;text-align:center}
+.wait{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:calc(var(--u)*3.2);color:#00695c}
+.fb{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.2) calc(var(--u)*2);background:#fffde7;border:3px solid var(--accent);border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*1.1) calc(var(--u)*1.6)}
+.fb .txt{flex:1 1 min(100%,360px);min-width:0}
+.fb .res{font-weight:900;font-size:clamp(18px,calc(var(--u)*2.5),34px)}
+.fb .why{font-weight:700;font-size:clamp(14px,calc(var(--u)*1.9),26px);line-height:1.5;margin-top:.15em}
+.fb .btn{margin-left:auto}
+.pairs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-top:.5em;align-items:center}
+.pairs .pl{font-weight:900;font-size:clamp(13px,calc(var(--u)*1.7),22px);color:#00695c}
+.pr .r{display:flex;gap:3px}
+.pr .nt{width:clamp(24px,calc(var(--u)*2.9),40px);height:clamp(26px,calc(var(--u)*3),42px);font-size:clamp(14px,calc(var(--u)*1.9),26px)}
+.pr .bond{width:clamp(24px,calc(var(--u)*2.9),40px);text-align:center;font-weight:900;color:#00695c;line-height:1}
+.plants.dense .plant svg.seed{width:calc(var(--u)*3.4);height:calc(var(--u)*3)}
+.plants.dense .plant{gap:calc(var(--u)*.2);padding:calc(var(--u)*.4)}
+.plants.dense .band .nt{height:clamp(24px,calc(var(--u)*2.6),38px)}
+.plants.dense .band .nt{font-size:clamp(13px,calc(var(--u)*1.9),26px)}
+</style></head>
+<body><main id="stage"></main>
+<script>
+// とちぎ農研セ 研究室ゲーム 共通部品
+// 使い方は LABS_SPEC.md の「共通部品」を参照。<script src="labs_common.js"> を body の最後（ゲームの script の前）で読み込む。
+"use strict";
+const LAB = (() => {
+  const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+  let opt = null, bar, stage, toastEl, toastT = 0, scoreEl, timeEl, curLevel = "normal", timerObj = null;
+  // 4だんかい。key は "easy" | "normal" | "hard" | "super"
+  const LEVELS = [["easy", "イージー", "#2e9e44", "しょうがく 1〜3ねん"], ["normal", "ノーマル", "#f57c00", "しょうがく 4ねん〜ちゅうがく"],
+                  ["hard", "ハード", "#d32f2f", "高校・農大生"], ["super", "スーパーハード", "#8e24aa", "おとなも てこずる"]];
+  const LEVEL_NAME = { easy: "イージー", normal: "ノーマル", hard: "ハード", super: "スーパーハード" };
+
+  // ---- 音（かんたんな合成音） ----
+  let actx = null;
+  function tone(freq, dur, type = "triangle", vol = 0.18, when = 0) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  const SFX = {
+    tap: () => tone(660, 0.06, "square", 0.08),
+    ok: () => { tone(784, 0.1); tone(1175, 0.16, "sine", 0.16, 0.07); },
+    ng: () => { tone(196, 0.22, "sawtooth", 0.16); tone(175, 0.25, "sawtooth", 0.12, 0.08); },
+    tick: () => tone(880, 0.05, "square", 0.07),
+    clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "square", 0.11, i * 0.09)),
+    start: () => [659, 880].forEach((f, i) => tone(f, 0.14, "square", 0.1, i * 0.1))
+  };
+  function sfx(n) { (SFX[n] || SFX.tap)(); }
+
+  // ---- べんり ----
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rand(a, b + 1));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const best = () => { try { return Number(localStorage.getItem("labs_best_" + opt.id) || 0); } catch (e) { return 0; } };
+  const saveBest = (s) => { try { if (s > best()) localStorage.setItem("labs_best_" + opt.id, String(s)); } catch (e) {} };
+  function goMenu() { showTitle(); }
+
+  // ---- 画面 ----
+  function init(o) {
+    opt = o;
+    document.documentElement.style.setProperty("--accent", o.color || "#2e7d32");
+    document.title = o.title;
+    bar = $(`<header id="labbar"><button class="back">◀ メニュー</button>
+      <div class="ttl"><small>${o.lab}</small>${o.icon || ""} ${o.title}</div>
+      <div class="pill" id="labtime" style="display:none"></div><div class="pill" id="labscore">0 てん</div></header>`);
+    stage = document.getElementById("stage") || $(`<main id="stage"></main>`);
+    document.body.prepend(bar); if (!stage.parentNode) document.body.append(stage);
+    toastEl = $(`<div id="labtoast"></div>`); stage.append(toastEl);
+    scoreEl = bar.querySelector("#labscore"); timeEl = bar.querySelector("#labtime");
+    bar.querySelector(".back").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    // 画面の拡大・スクロールをふせぐ
+    document.addEventListener("gesturestart", e => e.preventDefault());
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    showTitle();
+  }
+  function clearOverlays() { stage.querySelectorAll(".overlay").forEach(e => e.remove()); }
+  function showTitle() {
+    stopTimer(); clearOverlays(); setScore(0); timeEl.style.display = "none";
+    const b = best();
+    const ov = $(`<div class="overlay">
+      <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
+      <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
+      <div class="levels"></div>
+      ${b ? `<div class="small">これまでの さいこう：<b>${b}</b> てん</div>` : ""}</div>`);
+    const lv = ov.querySelector(".levels");
+    const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
+    list.forEach(([key, name, col, who]) => {
+      const bt = $(`<button class="btn lvbtn" style="background:${col}">${name}${who ? `<small>${who}</small>` : ""}</button>`);
+      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); opt.onStart(key); });
+      lv.append(bt);
+    });
+    stage.append(ov);
+    fitOverlay(ov);
+  }
+  // 中身が画面より長いときは、全体を少し縮めて 1 画面に収める（それでも足りなければスクロール）
+  function fitOverlay(ov) {
+    try {
+      ov.style.zoom = "";
+      const need = ov.scrollHeight, have = ov.clientHeight;
+      if (need > have + 2) ov.style.zoom = String(Math.max(0.6, (have / need) * 0.98));
+    } catch (e) {}
+  }
+  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + " てん"; }
+  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = "のこり " + Math.max(0, Math.ceil(sec)) + " びょう"; }
+  function setInfo(text) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = text; }   // 例：「3 / 5 もんめ」
+  function stopTimer() { if (timerObj) { clearInterval(timerObj.h); timerObj = null; } }
+  // seconds 秒のカウントダウン。onTick(のこり秒) を0.1秒ごと、onEnd() を最後に1回
+  function timer(seconds, onTick, onEnd) {
+    stopTimer();
+    const t0 = performance.now(); let lastWhole = Math.ceil(seconds), paused = 0, pauseAt = 0;
+    const me = { h: 0, pause() { if (!pauseAt) pauseAt = performance.now(); }, resume() { if (pauseAt) { paused += performance.now() - pauseAt; pauseAt = 0; } }, stop() { clearInterval(me.h); if (timerObj === me) timerObj = null; } };
+    me.h = setInterval(() => {
+      if (pauseAt) return;
+      const left = seconds - (performance.now() - t0 - paused) / 1000;
+      setTime(left);
+      const w = Math.ceil(left); if (w !== lastWhole) { lastWhole = w; if (w <= 5 && w > 0) sfx("tick"); }
+      if (onTick) onTick(Math.max(0, left));
+      if (left <= 0) { me.stop(); if (onEnd) onEnd(); }
+    }, 100);
+    timerObj = me; setTime(seconds); return me;
+  }
+  function toast(text, good = true, ms = 900) {
+    toastEl.textContent = text; toastEl.className = "show" + (good ? "" : " ng");
+    clearTimeout(toastT); toastT = setTimeout(() => { toastEl.className = ""; }, ms);
+  }
+  // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
+  function finish(r) {
+    stopTimer(); clearOverlays();
+    const score = Math.max(0, Math.round(r.score || 0)); setScore(score); saveBest(score);
+    const stars = Math.max(0, Math.min(3, r.stars == null ? 0 : r.stars));
+    const tips = (r.tips || shuffle(opt.tips || []).slice(0, 2));
+    sfx("clear");
+    const ov = $(`<div class="overlay">
+      <div class="lab">${opt.lab}｜${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
+      <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <div class="score pop">${score} てん</div>
+      <div class="big">${r.message || ""}</div>
+      ${r.detail ? `<div>${r.detail}</div>` : ""}
+      ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
+      ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
+      <div class="row"><button class="btn orange" id="again">もういちど</button><button class="btn sub" id="menu">メニューへ</button></div></div>`);
+    ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
+    ov.querySelector("#menu").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    stage.append(ov);
+    fitOverlay(ov);
+  }
+  return { init, sfx, setScore, setTime, setInfo, timer, stopTimer, toast, finish, showTitle, rand, randInt, pick, shuffle, goMenu,
+           get level() { return curLevel; }, get levelName() { return LEVEL_NAME[curLevel]; },
+           /* ハード以上＝ヒントを出さない・漢字と専門用語を使ってよい */
+           get expert() { return curLevel === "hard" || curLevel === "super"; }, get stage() { return stage; }, el: $ };
+})();
+
+</script>
+<script>
+"use strict";
+const NT = ["A","T","G","C"];
+const CIRC = ["①","②","③","④","⑤"];
+/* x* は hard / super 用（漢字・専門用語） */
+const DATA = [
+  {crop:"strawberry", ask:"びょうきに つよい いちごの なえを さがして！", traits:[{n:"びょうきに つよい", i:"🛡️"}],
+    xask:"耐病性のイチゴの苗を探せ。", xt:["耐病性"]},
+  {crop:"strawberry", ask:"あまい いちごの なえを さがして！", traits:[{n:"あまい", i:"🍬"}],
+    xask:"高糖度のイチゴの苗を探せ。", xt:["高糖度"]},
+  {crop:"rice", ask:"あつさに つよい いねの なえを さがして！", traits:[{n:"あつさに つよい", i:"☀️"}],
+    xask:"高温耐性のイネの苗を探せ。", xt:["高温耐性"]},
+  {crop:"pear", ask:"おおきい みが なる なしの なえを さがして！", traits:[{n:"おおきい み", i:"🍐"}],
+    hard:{n:"ながもち する", i:"🕒"}, askHard:"おおきくて ながもち する なしの なえを さがして！",
+    xask:"大果のナシの苗を探せ。", xt:["大果"], xhard:"日持ち性", xaskHard:"大果で日持ち性のあるナシの苗を探せ。"},
+  {crop:"hydrangea", ask:"あおい はなが さく あじさいの なえを さがして！", traits:[{n:"あおい はな", i:"💠"}],
+    hard:{n:"びょうきに つよい", i:"🛡️"}, askHard:"あおい はなで びょうきに つよい あじさいの なえを さがして！",
+    xask:"青色花のアジサイの苗を探せ。", xt:["青色花"], xhard:"耐病性", xaskHard:"青色花で耐病性のアジサイの苗を探せ。"}
+];
+const CFG = {easy:{m:3,L:8,n:3,mem:0}, normal:{m:4,L:12,n:3,mem:5}, hard:{m:6,L:18,n:4,mem:4}, super:{m:6,L:20,n:5,mem:4}};
+const X = () => LAB.expert;
+const tx = (a, b) => X() ? b : a;
+const COMP = {A:"T", T:"A", G:"C", C:"G"};
+const comp = s => [...s].map(ch => COMP[ch]).join("");
+function whyText(){
+  if (!X()) return "めじるしの すぐ となりに いでんしが ある。だから めじるしが あれば、その とくちょうを もっているよ！";
+  return "DNAマーカーは、目的の遺伝子のすぐ近くにある目印の配列。マーカーの有無で、育てる前に形質の有無を判定できる（マーカー選抜）。" +
+    (G.level === "super" ? "PCRのプライマーは、対になる配列にくっつく。" : "");
+}
+let G = null;
+
+/* ---------- 絵（SVG） ---------- */
+function floret(cx, cy, r, col){
+  let s = "";
+  for (let a = 0; a < 4; a++) s += `<ellipse cx="${cx}" cy="${cy-r*.62}" rx="${r*.5}" ry="${r*.62}" fill="${col}" stroke="#fff" stroke-width="1" transform="rotate(${a*90} ${cx} ${cy})"/>`;
+  return s + `<circle cx="${cx}" cy="${cy}" r="${r*.2}" fill="#fff59d"/>`;
+}
+function cropSVG(c){
+  if (c === "strawberry") return `<svg viewBox="0 0 100 100"><path d="M50 94C30 82 12 58 19 40C24 27 38 25 50 31C62 25 76 27 81 40C88 58 70 82 50 94Z" fill="#e53935" stroke="#b71c1c" stroke-width="2"/>
+    ${[[36,46],[52,44],[66,48],[30,60],[46,60],[62,62],[40,74],[56,76],[50,88]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="2.4" ry="3.4" fill="#ffe082"/>`).join("")}
+    <path d="M50 34 L36 24 L45 32 L40 16 L50 28 L60 16 L55 32 L64 24Z" fill="#43a047" stroke="#2e7d32" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+  if (c === "pear") return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="33" ry="32" fill="#d9b04a" stroke="#8d6e2f" stroke-width="2"/>
+    ${[[38,46],[56,42],[68,56],[30,62],[48,60],[60,74],[40,78],[52,86],[70,70]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#8d6e2f"/>`).join("")}
+    <path d="M50 26 C50 18 52 12 56 8" stroke="#5d4037" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M54 12 C62 4 74 6 76 14 C68 18 58 18 54 12Z" fill="#558b2f"/></svg>`;
+  if (c === "rice") return `<svg viewBox="0 0 100 100"><path d="M26 96 C24 62 36 30 64 20" stroke="#7cb342" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M26 96 C20 70 10 56 4 48 C16 54 26 66 28 80Z" fill="#8bc34a"/><path d="M28 90 C40 74 56 68 72 70 C58 74 44 80 32 96Z" fill="#7cb342"/>
+    ${[[62,22,-30],[68,30,-10],[60,34,-35],[70,42,0],[60,46,-25],[68,54,5],[58,58,-20]].map(g=>`<ellipse cx="${g[0]}" cy="${g[1]}" rx="4.2" ry="9" fill="#e6b422" stroke="#a67c00" stroke-width="1" transform="rotate(${g[2]} ${g[0]} ${g[1]})"/>`).join("")}</svg>`;
+  /* hydrangea */
+  const pos = [[50,26],[30,38],[70,38],[50,46],[22,58],[40,62],[60,62],[78,58],[50,76],[32,78],[68,78]];
+  return `<svg viewBox="0 0 100 100"><path d="M10 80 L18 58 L26 70 L32 52 L40 72 L36 90Z" fill="#558b2f"/><path d="M90 80 L82 58 L74 70 L68 52 L60 72 L64 90Z" fill="#558b2f"/>
+    ${pos.map((p,i)=>floret(p[0],p[1],14,i%3===0?"#5c6bc0":"#42a5f5")).join("")}</svg>`;
+}
+function seedSVG(i){
+  const leaf = ["#66bb6a","#7cb342","#4caf50","#8bc34a"][i % 4];
+  return `<svg class="seed" viewBox="0 0 80 70"><path d="M40 46 V22" stroke="#558b2f" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M40 36 C27 37 19 29 17 19 C30 19 38 26 40 36Z" fill="${leaf}" stroke="#33691e" stroke-width="1.2"/>
+    <path d="M40 30 C52 31 60 23 62 13 C49 13 41 20 40 30Z" fill="${leaf}" stroke="#33691e" stroke-width="1.2"/>
+    <path d="M40 24 C36 18 36 12 40 6 C44 12 44 18 40 24Z" fill="${leaf}" stroke="#33691e" stroke-width="1.2"/>
+    <path d="M22 46h36l-4 20H26z" fill="#bf6b3a" stroke="#6d3b1c" stroke-width="2" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="18" ry="3.2" fill="#5d4037"/></svg>`;
+}
+
+/* ---------- DNAの自動生成 ---------- */
+const rnd = n => Math.floor(Math.random() * n);
+const randSeq = n => { let s = ""; for (let i = 0; i < n; i++) s += NT[rnd(4)]; return s; };
+function randMarker(m){ let s; do { s = randSeq(m); } while (new Set(s).size < Math.min(3, m - 1)); return s; }
+function mutate(m){ const i = rnd(m.length); let c; do { c = NT[rnd(4)]; } while (c === m[i]); return {seq: m.slice(0,i) + c + m.slice(i+1), diff: i}; }
+function buildBand(L, items){
+  const arr = randSeq(L).split(""), used = new Array(L).fill(false), starts = [];
+  for (const it of items){
+    let ok = false;
+    for (let t = 0; t < 60 && !ok; t++){
+      const s = rnd(L - it.seq.length + 1); let free = true;
+      for (let k = s; k < s + it.seq.length; k++) if (used[k]) { free = false; break; }
+      if (free){ for (let k = 0; k < it.seq.length; k++){ arr[s+k] = it.seq[k]; used[s+k] = true; } starts.push(s); ok = true; }
+    }
+    if (!ok) return null;
+  }
+  return {seq: arr.join(""), starts};
+}
+function makeQuestion(qi, level){
+  const c = CFG[level], two = (level === "hard" || level === "super") && qi >= 3;
+  for (let t = 0; t < 1000; t++){
+    const marks = [randMarker(c.m)];
+    if (two){ let s, k = 0; do { s = randMarker(c.m); k++; } while (k < 50 && (s === marks[0] || [...s].filter((ch,i)=>ch!==marks[0][i]).length < 2)); marks.push(s); }
+    const near = i => { const r = mutate(marks[i]); return {seq: r.seq, near: true, diff: r.diff, mi: i}; };
+    const ex = i => ({seq: marks[i], mi: i});
+    const specs = [{items: marks.map((_, i) => ex(i)), has: marks.map(() => true), correct: true}];
+    if (two){
+      specs.push({items:[ex(0), near(1)], has:[true,false]}, {items:[near(0), ex(1)], has:[false,true]}, {items:[near(0), near(1)], has:[false,false]});
+      if (c.n >= 5) specs.push({items:[], has:[false,false]});
+    } else if (level === "easy"){
+      for (let i = 1; i < c.n; i++) specs.push({items:[], has:[false]});
+    } else if (level === "normal"){
+      specs.push({items:[near(0)], has:[false]}, {items:[], has:[false]});
+    } else {
+      specs.push({items:[near(0)], has:[false]}, {items:[near(0)], has:[false]}, {items:[], has:[false]});
+      if (c.n >= 5) specs.push({items:[], has:[false]});
+    }
+    const plants = []; let bad = false;
+    for (const sp of specs){
+      const b = buildBand(c.L, sp.items); if (!b){ bad = true; break; }
+      const nears = sp.items.map((it, k) => it.near ? {start: b.starts[k], len: it.seq.length, diff: b.starts[k] + it.diff} : null).filter(Boolean);
+      plants.push({seq: b.seq, has: sp.has, correct: !!sp.correct, nears});
+    }
+    if (bad) continue;
+    /* 検証：期待どおりの株だけがめじるしをふくみ、全部ふくむのは正解の1株だけ */
+    let okAll = plants.every(p => marks.every((m, i) => p.seq.includes(m) === p.has[i]));
+    okAll = okAll && plants.filter(p => marks.every(m => p.seq.includes(m))).length === 1;
+    okAll = okAll && new Set(plants.map(p => p.seq)).size === plants.length;
+    if (!okAll) continue;
+    const order = LAB.shuffle(plants);
+    return {marks, shown: level === "super" ? marks.map(comp) : marks, two, plants: order, correctIdx: order.findIndex(p => p.correct), cols: c.L <= 8 ? c.L : Math.ceil(c.L / 2)};
+  }
+  throw new Error("question generation failed");
+}
+
+/* ---------- 画面 ---------- */
+function traitsOf(qi, two){
+  const d = DATA[qi];
+  if (X()){
+    const t = d.traits.map((o, i) => ({i: o.i, n: d.xt[i]}));
+    return two ? t.concat([{i: d.hard.i, n: d.xhard}]) : t;
+  }
+  return two ? d.traits.concat([d.hard]) : d.traits;
+}
+function markerHTML(){
+  const q = G.q, tr = G.traits, nm = G.level === "super" ? "示された配列" : tx("めじるし", "DNAマーカー");
+  return q.shown.map((m, i) => `<div class="mkg"><div class="mklabel">${nm}${q.two ? CIRC[i] : ""}${q.two ? "（" + tr[i].i + " " + tr[i].n + "）" : ""}</div>
+    <div class="mk">${[...m].map(ch => G.show ? `<span class="nt ${ch}">${ch}</span>` : `<span class="nt q">？</span>`).join("")}</div></div>`).join("");
+}
+function pairsHTML(){
+  const q = G.q;
+  return `<div class="pairs">${q.marks.map((m, k) => `<div class="pr"><div class="pl">${q.two ? CIRC[k] + " " : ""}示された配列（上）と 苗の配列（下）</div>
+    <div class="r">${[...q.shown[k]].map(ch => `<span class="nt ${ch}">${ch}</span>`).join("")}</div>
+    <div class="r">${[...m].map(() => `<span class="bond">│</span>`).join("")}</div>
+    <div class="r">${[...m].map(ch => `<span class="nt ${ch}">${ch}</span>`).join("")}</div></div>`).join("")}</div>`;
+}
+function bandHTML(p, reveal){
+  const q = G.q, tr = G.traits, cells = [...p.seq].map((ch, i) => ({ch, i, cls: "", gene: null}));
+  if (reveal && p.correct){
+    q.marks.forEach((m, k) => { const s = p.seq.indexOf(m); for (let j = 0; j < m.length; j++) cells[s+j].cls += " hit"; cells[s + m.length - 1].gene = tr[k].i; });
+  } else if (reveal){
+    p.nears.forEach(n => { cells[n.diff].cls += " diff"; });
+  }
+  return cells.map(c => `<span class="nt ${c.ch}${c.cls}">${c.ch}</span>${c.gene && !X() ? `<span class="gene">${c.gene}</span>` : ""}`).join("");
+}
+function statusText(p){
+  if (X()){
+    const w = G.level === "super" ? "対になる配列" : "マーカー";
+    if (p.correct) return {t: `⭕ ${w}あり`, c: "ok"};
+    const have = p.has.filter(Boolean).length;
+    if (G.q.two && have === 1) return {t: `${w}が片方のみ。両方が必要`, c: "no"};
+    if (p.nears.length) return {t: `1塩基違い。${w}と不一致のため、この形質は持たない`, c: "no"};
+    return {t: `${w}なし。この形質は持たない`, c: "no"};
+  }
+  if (p.correct) return {t: "⭕ めじるしが ある！", c: "ok"};
+  const have = p.has.filter(Boolean).length;
+  if (G.q.two && have === 1) return {t: "めじるしが 1つ しか ない。ふたつ ひつよう！", c: "no"};
+  if (p.nears.length) return {t: "1もじ ちがう！ めじるしが ないので、この とくちょうは もっていない", c: "no"};
+  return {t: "めじるしが ないので、この とくちょうは もっていない", c: "no"};
+}
+function draw(){
+  const q = G.q, d = DATA[G.qi], P = G.phase, reveal = P === "reveal", cfg = CFG[G.level];
+  let g = document.getElementById("game");
+  if (!g){ g = document.createElement("div"); g.id = "game"; LAB.stage.insertBefore(g, LAB.stage.firstChild); }
+  const ask = X() ? (q.two ? d.xaskHard : d.xask) : (q.two ? d.askHard : d.ask);
+  const sup = G.level === "super", np = q.plants.length;
+  let mid = "";
+  if (P === "mem") mid = `<div class="hint"><span>${sup ? "⏱ 示された配列を記憶せよ" : tx("⏱ めじるしを よく みて おぼえよう！", "⏱ DNAマーカーを記憶せよ")}</span><div class="tb"><div id="tbar"></div></div></div>`;
+  else if (P === "choose") mid = `<div class="hint"><span>${sup ? (q.two ? "2つの配列それぞれと対になる並びを、両方もつ苗をタッチ" : "示された配列と対になる並びをもつ苗をタッチ")
+    : X() ? (q.two ? "2つのマーカーを両方もつ苗をタッチ" : "マーカーと同じ配列をもつ苗をタッチ")
+    : (q.two ? "ふたつの めじるしが りょうほう ある なえを タッチ！" : "めじるしと おなじ ならびが ある なえを タッチ！")}</span><div class="tb"><div id="tbar"></div></div><span class="small">${tx("はやいほど ボーナス", "速いほど加点")}</span></div>`;
+  let body;
+  if (P === "mem") body = `<div class="wait">${X() ? `${CFG[G.level].mem}秒で${sup ? "配列" : "マーカー"}が隠れる。<br>${sup ? "隠れたら、対になる並びをもつ苗を探せ。" : "隠れたら、同じ配列をもつ苗を探せ。"}`
+    : `${G.level === "normal" ? "5" : "4"}びょうで めじるしが かくれるよ。<br>かくれたら、おなじ ならびの なえを さがそう！`}</div>`;
+  else body = `<div class="plants${np >= 4 ? " dense" : ""}" style="--n:${np <= 3 ? np : np === 4 ? 2 : 3}">${q.plants.map((p, i) => {
+    let cls = "plant", extra = "";
+    if (reveal){
+      cls += " done " + (p.correct ? "good" : (i === G.pickedIdx ? "bad" : "dim"));
+      const s = statusText(p);
+      extra = `<div class="st ${s.c}">${i === G.pickedIdx && !p.correct ? tx("✖ えらんだ なえ：", "✖ 選択した苗：") : ""}${s.t}</div>` +
+        (p.correct ? `<div class="glabel">▲ ${G.traits.map(t => t.i + " " + t.n).join("　＋　")} ${tx("の いでんし", "の遺伝子")}</div>` : "");
+    }
+    return `<div class="${cls}" role="button" tabindex="0" data-i="${i}"><div class="pn">${CIRC[i]}</div>${seedSVG(i)}<div class="band" style="--cols:${q.cols}">${bandHTML(p, reveal)}</div>${extra}</div>`;
+  }).join("")}</div>`;
+  let fb = "";
+  if (reveal){
+    const last = G.qi === 4;
+    const res = X() ? (G.lastOk ? `⭕ 正解！ ＋${G.lastPts}点（速度ボーナス ＋${G.lastBonus}）` : `✖ 不正解。正解は ${CIRC[q.correctIdx]} の苗`)
+      : (G.lastOk ? `⭕ せいかい！ ＋${G.lastPts}てん（はやさボーナス ＋${G.lastBonus}）` : `✖ ざんねん！ ただしい なえは ${CIRC[q.correctIdx]} だよ`);
+    fb = `<div class="fb"><div class="txt"><div class="res">${res}</div>
+      <div class="why">${whyText()}</div>${sup ? pairsHTML() : ""}</div><button class="btn orange" id="bNext">${tx(last ? "けっかを みる ▶" : "つぎへ ▶", last ? "結果を見る ▶" : "次へ ▶")}</button></div>`;
+  }
+  const ctl = P === "mem" ? `<button class="btn" id="bOk">${tx("おぼえた！", "記憶した")}</button>`
+    : (P === "choose" && G.level === "normal" ? `<button class="btn orange" id="bLook">👀 もういちど みる（−20）</button>` : "");
+  g.innerHTML = `<section class="req card"><div class="crop">${cropSVG(d.crop)}</div>
+    <div class="ask"><div class="q">${ask}</div><div class="traits">${G.traits.map(t => `<span class="trait">${t.i} ${t.n}</span>`).join("")}</div></div>
+    <div class="mkwrap" id="mkwrap">${markerHTML()}</div><div class="ctl">${ctl}</div>${sup ? `<div class="small" style="flex:1 1 100%;font-weight:900;color:#00695c">DNAは A と T、G と C が対になる。示された配列と<b>対になる並び</b>を探せ。</div>` : ""}</section>${mid}${body}${fb}`;
+  const run = G.run;
+  g.querySelectorAll(".plant").forEach(el => el.addEventListener("click", () => { if (run === G.run) pick(+el.dataset.i); }));
+  const bOk = g.querySelector("#bOk"); if (bOk) bOk.addEventListener("click", () => { LAB.sfx("tap"); if (run === G.run) endMem(); });
+  const bLook = g.querySelector("#bLook"); if (bLook) bLook.addEventListener("click", () => { if (run === G.run) relook(); });
+  const bNext = g.querySelector("#bNext"); if (bNext) bNext.addEventListener("click", () => { LAB.sfx("tap"); if (run === G.run) next(); });
+  if (bNext) bNext.scrollIntoView({block:"nearest"});
+}
+function setBar(f){
+  const b = document.getElementById("tbar"); if (!b) return;
+  b.style.width = Math.max(0, Math.min(1, f)) * 100 + "%"; b.classList.toggle("low", f < .25);
+}
+
+/* ---------- 進行 ---------- */
+function clearTimers(){ if (G){ clearInterval(G.tick); clearTimeout(G.lookT); } }
+function startQ(){
+  G.q = makeQuestion(G.qi, G.level); G.traits = traitsOf(G.qi, G.q.two);
+  LAB.setInfo(`${G.qi + 1} / 5 ${tx("もんめ", "問目")}`);
+  G.pickedIdx = -1; G.t0 = performance.now(); G.looking = false;
+  if (G.level === "easy"){ G.phase = "choose"; G.show = true; }
+  else { G.phase = "mem"; G.show = true; }
+  draw(); clearInterval(G.tick);
+  const run = G.run;
+  G.tick = setInterval(() => {
+    if (run !== G.run) return;
+    const now = performance.now();
+    if (G.phase === "mem"){ const f = (now - G.t0) / 1000 / CFG[G.level].mem; setBar(1 - f); if (f >= 1) endMem(); }
+    else if (G.phase === "choose") setBar(1 - (now - G.t0) / 20000);
+  }, 100);
+}
+function endMem(){
+  if (G.phase !== "mem") return;
+  G.phase = "choose"; G.show = false; G.t0 = performance.now(); draw();
+}
+function relook(){
+  if (G.phase !== "choose" || G.show) return;
+  G.show = true; G.looks++; G.score = Math.max(0, G.score - 20); LAB.setScore(G.score); LAB.sfx("tap");
+  document.getElementById("mkwrap").innerHTML = markerHTML();
+  const b = document.getElementById("bLook"); if (b) b.disabled = true;
+  const run = G.run; clearTimeout(G.lookT);
+  G.lookT = setTimeout(() => {
+    if (run !== G.run || G.phase !== "choose") return;
+    G.show = false; const w = document.getElementById("mkwrap"); if (w) w.innerHTML = markerHTML();
+    const b2 = document.getElementById("bLook"); if (b2) b2.disabled = false;
+  }, 2000);
+}
+function pick(i){
+  if (G.phase !== "choose") return;
+  clearTimeout(G.lookT); clearInterval(G.tick);
+  const el = (performance.now() - G.t0) / 1000, ok = G.q.plants[i].correct;
+  G.pickedIdx = i; G.lastOk = ok; G.lastBonus = 0; G.lastPts = 0;
+  if (ok){
+    G.lastBonus = Math.round(50 * Math.max(0, 1 - el / 20)); G.lastPts = 150 + G.lastBonus;
+    G.score += G.lastPts; G.right++; LAB.sfx("ok");
+  } else { LAB.sfx("ng"); }
+  LAB.setScore(G.score);
+  G.phase = "reveal"; G.show = true; draw();
+}
+function next(){
+  if (G.qi >= 4){ finishGame(); return; }
+  G.qi++; startQ();
+}
+function finishGame(){
+  clearTimers(); const g = document.getElementById("game"); if (g) g.remove();
+  const sc = Math.max(0, Math.round(G.score)), pct = sc / 1000;
+  const stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  const msg = X() ? ["再挑戦を！", "健闘！ マーカー選抜の基本は身についた", "見事！ マーカー選抜の達人", "DNA探偵博士！ 完璧"][stars]
+    : ["また ちょうせん してね！", "よく がんばったね！", "すごい！ めじるし めいじんだ！", "DNAたんてい はかせ！ かんぺき！"][stars];
+  LAB.finish({score: sc, stars, message: msg, detail: X() ? `5問中 <b>${G.right}</b>問 正解`
+    : `5もん中 <b>${G.right}</b>もん せいかい${G.looks ? `（もういちど みた：${G.looks}かい）` : ""}`});
+}
+
+LAB.init({
+  id:"dna", title:"DNAたんてい", lab:"生物工学研究室", icon:"🧬", color:"#00897b",
+  how:["めじるしで みつけろ！　「めじるし」は、A・T・G・C の ならび だよ。",
+       "めじるしを おぼえて、おなじ ならびが ある なえを 1つ タッチ！",
+       "はやく えらぶほど ボーナスてん。ぜんぶで 5もん！"],
+  tips:["DNAは、いきものの せっけいず。A・T・G・C の 4しゅるいの もじが ながく ならんで いるよ。",
+        "ほしい とくちょうの いでんしの ちかくに ある『めじるし』を、DNAマーカーと いうよ。",
+        "めじるしを しらべれば、そだてる まえの ちいさな なえでも、とくちょうが わかる。だから ひんしゅづくりが はやく なるんだ。",
+        "じっさいには、PCR（ピーシーアール）と いう ほうほうで めじるしの ぶぶんを ふやして、あるか どうかを しらべるよ。"],
+  booth:"DNAを とりだす じっけんも やってみよう！",
+  onStart(level){
+    const run = (G ? G.run : 0) + 1;
+    clearTimers();
+    const old = document.getElementById("game"); if (old) old.remove();
+    G = {run, level, qi: 0, score: 0, right: 0, looks: 0};
+    LAB.setScore(0); startQ();
+  }
+});
+</script></body></html>

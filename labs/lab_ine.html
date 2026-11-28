@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>たんぼの みずばん</title><link rel="stylesheet" href="labs_common.css"><style>
+.ine{position:absolute;inset:0;display:grid;gap:calc(var(--k)*1.1);padding:calc(var(--k)*1.1);
+  --k:var(--u);
+  grid-template-columns:calc(var(--k)*24) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"side season" "side scene" "side info"}
+@media (orientation:portrait){
+  .ine{--k:calc(var(--u)*1.35);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"season" "scene" "info" "side"}
+}
+/* 季節の帯 */
+.season{grid-area:season;display:flex;gap:calc(var(--k)*.6)}
+.season .seg{display:flex;align-items:center;justify-content:center;gap:calc(var(--k)*1);border-radius:99px;
+  background:#e3f2fd;color:#546e7a;font-weight:900;font-size:calc(var(--k)*2.3);padding:calc(var(--k)*.7) calc(var(--k)*1);
+  border:3px solid #b3d4ec;white-space:nowrap;min-height:calc(var(--k)*5)}
+.season .seg.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.season .dots{display:flex;gap:calc(var(--k)*.6)}
+.season .dot{width:calc(var(--k)*1.5);height:calc(var(--k)*1.5);border-radius:50%;background:rgba(0,0,0,.18)}
+.season .seg.on .dot{background:rgba(255,255,255,.45)}
+.season .dot.done{background:#8bc34a}.season .dot.cur{background:#ffeb3b;transform:scale(1.5);box-shadow:0 0 0 2px #fff}
+/* 絵 */
+.scene{grid-area:scene;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.scene svg{display:block;height:100%;width:auto;max-width:100%;aspect-ratio:2/1;border-radius:calc(var(--k)*1.6);
+  border:3px solid #5d4037;background:#cfe8f7}
+@media (orientation:portrait){.scene svg{width:100%;height:auto}}
+#wave path{animation:wavemove 2.4s linear infinite}
+@keyframes wavemove{to{transform:translateX(40px)}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway .9s ease-in-out 2}
+@keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.6deg)}70%{transform:rotate(1.6deg)}}
+.grow{animation:grow .5s ease-out}
+@keyframes grow{from{opacity:0}to{opacity:1}}
+/* ボタン */
+.side{grid-area:side;display:flex;flex-direction:column;gap:calc(var(--k)*1.1);min-height:0}
+.side .lbl{font-weight:900;font-size:calc(var(--k)*2.3);color:var(--accent);text-align:center}
+.wbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--k)*.8);
+  font-size:calc(var(--k)*2.9);line-height:1.2;padding:calc(var(--k)*.8);min-height:calc(var(--k)*8)}
+.wbtn svg{width:calc(var(--k)*6.5);height:calc(var(--k)*6.5);flex:none}
+.wbtn.locked{pointer-events:none}
+.side.five{gap:calc(var(--k)*.7)}
+.side.five .wbtn{font-size:calc(var(--k)*2.5);min-height:calc(var(--k)*6.2);padding:calc(var(--k)*.4);gap:calc(var(--k)*.3)}
+.side.five .wbtn svg{width:calc(var(--k)*4.6);height:calc(var(--k)*4.6)}
+@media (orientation:portrait){.side.five .wbtn{font-size:calc(var(--k)*2);min-height:calc(var(--k)*11)}.side.five .wbtn svg{width:calc(var(--k)*5);height:calc(var(--k)*5)}}
+.flowa{animation:flowmove 1.2s linear infinite}
+@keyframes flowmove{to{transform:translateX(56px)}}
+
+.wbtn.right{outline:calc(var(--k)*.7) solid #43a047;outline-offset:3px}
+.wbtn.wrong{outline:calc(var(--k)*.7) solid #d32f2f;outline-offset:3px;opacity:.75}
+.wbtn.glow{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 .25em 0 rgba(0,0,0,.22),0 0 0 0 rgba(255,214,0,0)}
+  50%{box-shadow:0 .25em 0 rgba(0,0,0,.22),0 0 0 calc(var(--k)*.9) rgba(255,214,0,.85)}}
+@media (orientation:portrait){
+  .side{flex-direction:row}.side .lbl{display:none}
+  .wbtn{font-size:calc(var(--k)*2.6);min-height:calc(var(--k)*13)}
+}
+/* せつめいカード */
+.info{grid-area:info;display:flex;flex-direction:column;gap:calc(var(--k)*.7);position:relative;overflow:hidden;
+  min-height:calc(var(--k)*21)}
+@media (orientation:portrait){.info{min-height:0}}
+@media (orientation:landscape){.info.answered .desc{display:none}}
+.info .irow{display:flex;align-items:center;gap:calc(var(--k)*1.2);flex-wrap:wrap}
+.info .no{background:var(--accent);color:#fff;border-radius:99px;padding:.1em .8em;font-size:calc(var(--k)*2.2);font-weight:900;white-space:nowrap}
+.info .ttl{font-size:calc(var(--k)*2.8);font-weight:900;color:var(--brown)}
+.info .desc{font-size:calc(var(--k)*3.1);font-weight:900;line-height:1.4}
+.info .bot{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--k)*1.5);margin-top:auto}
+.info .hint{font-size:calc(var(--k)*2.3);font-weight:700;color:#e65100;background:#fff3e0;border-radius:calc(var(--k)*1);padding:.25em .8em}
+.info .fb{flex:1;min-width:0}
+.info .badge{font-size:calc(var(--k)*2.9);font-weight:900}
+.info .badge.full{color:#2e7d32}.info .badge.half{color:#ef6c00}.info .badge.ng{color:#d32f2f}
+.info .why{font-size:calc(var(--k)*2.3);line-height:1.5;font-weight:700}
+.info .next{flex:0 0 auto;font-size:calc(var(--k)*2.8)}
+.tbar{position:absolute;left:0;right:0;top:0;height:calc(var(--k)*.9);background:#eee}
+.tbar i{display:block;height:100%;width:100%;background:#d32f2f}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+/* ---------- データ ---------- */
+const SOIL = 300;                       // 土の上の線（絵の座標）
+const LV = { deep: 52, shallow: 22, drain: 0, alt: 0, flow: 34 };
+const NAME = { deep: "ふかく いれる", shallow: "あさく いれる", drain: "みずを ぬく" };
+const NAMEK = { deep: "深水", shallow: "浅水", alt: "間断かんがい", drain: "落水", flow: "かけ流し" };
+const SCENES = [
+  { stage:1, sky:0, season:0, title:"たうえの すぐ あと", desc:"ちいさな なえ。まだ さむい ひも あるよ", hint:"さむさから まもるには？",
+    correct:"deep", why:"みずの ふとんで、なえを さむさから まもるよ",
+    wrong:{ shallow:"あさい みずでは、さむい ひに なえが さむさに まけて しまうよ。", drain:"みずを ぬくと、なえを さむさから まもれなく なるよ。" } },
+  { stage:2, sky:1, season:0, title:"かぶが ふえる とき（ぶんげつ）", desc:"ねもとから くきが ふえて きた！", hint:"あたためると くきが ふえるよ",
+    correct:"shallow", why:"あさい みずで あたためると、くきが よく ふえるよ",
+    wrong:{ deep:"ふかい みずだと あたたまりにくく、くきが ふえにくく なるよ。", drain:"いまは くきを ふやしたい とき。みずを ぬくのは もう すこし あとだよ。" } },
+  { stage:3, sky:2, season:1, boost:true, title:"くきが じゅうぶん ふえた", desc:"これ いじょう ふえすぎると こまるな…", hint:"つちを かわかして ねを きたえよう",
+    correct:"drain", why:"「なかぼし」。つちを かわかして、ねを じょうぶに するよ",
+    wrong:{ deep:"いまは みずを いれる ときでは ないよ。", shallow:"いまは みずを いれる ときでは ないよ。" } },
+  { stage:4, sky:3, season:1, title:"ほが でて、はなが さく", desc:"いちばん みずが ほしい とき！", hint:"みずを きらさない ことが だいじ",
+    correct:"shallow", half:["deep"], why:"ほが でる ころは、みずを きらさない ことが だいじ",
+    wrong:{ drain:"みずを ぬくと、いちばん みずが ほしい ときに たりなく なって しまうよ。" } },
+  { stage:5, sky:4, season:1, title:"あつい なつ", desc:"ひるも よるも あつい…", hint:"たんぼを ひやしたいね",
+    correct:"deep", half:["shallow"], why:"あたらしい みずを いれて、たんぼを ひやすよ",
+    wrong:{ drain:"あつい ときに みずを ぬくと、たんぼを ひやせなく なるよ。" } },
+  { stage:6, sky:5, season:2, title:"しゅうかくの まえ", desc:"こがねいろに みのった！ コンバインが はいるよ", hint:"きかいが はいれる つちに するには？",
+    correct:"drain", why:"つちを かためて、きかいが はいれるように するよ",
+    wrong:{ deep:"みずが あると つちが やわらかくて、コンバインが はいれないよ。", shallow:"みずが あると つちが やわらかくて、コンバインが はいれないよ。" } }
+];
+/* ハード・スーパー用（漢字・専門用語、ヒントなし）。ハードは 0,1,2,4,5,7 の 6 場面・3 択、スーパーは 8 場面・5 択 */
+const NOWATER = "水があると田面が軟らかく、コンバインが入れない。";
+const SUP = [
+  { stage:1, sky:0, season:0, title:"活着期", desc:"田植え直後。低温の日もある",
+    correct:"deep", why:"深水で保温し、苗を低温から守る。",
+    wrong:{ shallow:"浅水では保温力が弱く、低温に負ける。", drain:"落水すると保温できず、苗を低温から守れない。", alt:"水を切る時間があると保温できない。", flow:"水を入れかえ続けると保温できない。" } },
+  { stage:2, sky:1, season:0, title:"分げつ期", desc:"株元から茎が増えてきた",
+    correct:"shallow", why:"浅水で水温を上げ、分げつを促す。",
+    wrong:{ deep:"深水は水温が上がりにくく、分げつが進みにくい。", drain:"今は茎を増やしたい時期。落水はまだ早い。", alt:"水を切る時間があると水温を上げられない。分げつを促したい時期。", flow:"水を入れかえ続けると水温が上がらない。" } },
+  { stage:3, sky:2, season:1, boost:true, title:"茎数確保後", desc:"茎数が確保できた",
+    correct:"drain", why:"中干し。落水して根を健全にし、無効分げつを抑える。",
+    wrong:{ deep:"今は水を入れる時期ではない。", shallow:"今は水を入れる時期ではない。", alt:"水を入れたり切ったりする管理は中干しのあと。今は落水して中干しを行う。", flow:"今は水を入れる時期ではない。" } },
+  { stage:3, sky:3, season:1, title:"中干し後〜幼穂形成期", desc:"中干しのあと。穂ができはじめる頃",
+    correct:"alt", why:"水を入れたり切ったりして、根に酸素を送る。",
+    wrong:{ deep:"深水のままでは根に酸素が届きにくい。", shallow:"水を張り続けると根に酸素を送れない。", drain:"落水し続けるのではなく、水を入れたり切ったりして根に酸素を送る。", flow:"水を入れ続けるのではなく、水を切る時間も作る。" } },
+  { stage:4, sky:3, season:1, title:"出穂・開花期", desc:"出穂・開花期に入った",
+    correct:"shallow", half:["deep","alt"], why:"水を切らさないことが大切。浅水で水を保つ。",
+    wrong:{ drain:"落水すると、水が最も必要な時期に不足する。", flow:"かけ流しは高温時に水を入れかえる管理。この時期は水を切らさないことが大切。" } },
+  { stage:5, sky:4, season:1, title:"出穂後・高温", desc:"出穂後、高温が続く",
+    correct:"flow", half:["deep"], why:"かけ流しで水を入れかえ、地温を下げる。",
+    wrong:{ shallow:"水を入れかえないと地温を下げにくい。", drain:"高温時に落水すると、地温を下げられない。", alt:"水を切る時間があると地温が下がらない。" } },
+  { stage:5, sky:2, season:2, title:"登熟期", desc:"登熟期。実が太る頃",
+    correct:"alt", why:"水を入れたり切ったりして、根に酸素を送る。",
+    wrong:{ deep:"深水のままでは根に酸素が届きにくい。", shallow:"水を張り続けると根に酸素を送れない。", drain:"落水は収穫前に行う。登熟期はまだ早い。", flow:"かけ流しは高温時の管理。登熟期は間断かんがい。" } },
+  { stage:6, sky:5, season:2, title:"収穫前", desc:"収穫前。コンバインが入る予定",
+    correct:"drain", why:"落水して田面を固め、機械が入れるようにする。",
+    wrong:{ deep:NOWATER, shallow:NOWATER, alt:NOWATER, flow:NOWATER } }
+];
+const HARD_PICK = [0,1,2,4,5,7], HARD_OV = { 2:{ title:"中干し" }, 4:{ half:["deep"] }, 5:{ title:"高温時", correct:"deep", half:["shallow"], why:"水を入れかえて深水にし、地温を下げる。" } };
+const SKY = [["#bfe0f2","#e6f3fa"],["#a5dcf5","#e1f4fb"],["#86d0f3","#d6f0fb"],["#6ec6f2","#d0eefb"],["#ffb74d","#ffe8b0"],["#ffd966","#fff1c1"]];
+const SEASON = [{ n:"たうえ", k:"田植", ic:"🌱" }, { n:"なつ", k:"夏", ic:"☀️" }, { n:"あき", k:"秋", ic:"🌾" }];
+/* いねの育ち（段階ごとの形） */
+const STAGE = [
+  { n:4, h:96,  sp:.34, w:3.4, lean:.12, col:"#4fa83a" },
+  { n:6, h:112, sp:.55, w:3.4, lean:.22, col:"#5cae3b" },
+  { n:9, h:150, sp:.55, w:4.0, lean:.25, col:"#3f9a35" },
+  { n:7, h:150, sp:.50, w:4.0, lean:.28, col:"#2f8a30", ears:1, eh:190, d:.12, grain:"#9ccc55", es:14 },
+  { n:7, h:158, sp:.50, w:4.0, lean:.30, col:"#2f8a30", ears:1, eh:200, d:.50, grain:"#a8d05a", es:16 },
+  { n:7, h:150, sp:.50, w:3.8, lean:.32, col:"#a6a53a", ears:1, eh:190, d:1.0, grain:"#e8b422", es:18 }
+];
+const BACK = [125,230,335,440,545,650], FRONT = [175,285,390,495,600];
+
+/* ---------- 絵をつくる関数 ---------- */
+const f = n => n.toFixed(1);
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+function leaf(bx, by, tx, ty, w, col) {
+  const cx = bx + (tx - bx) * .12, cy = by + (ty - by) * .62;
+  return `<path d="M${f(bx-w)} ${f(by)}Q${f(cx-w*.5)} ${f(cy)} ${f(tx)} ${f(ty)}Q${f(cx+w*.5)} ${f(cy)} ${f(bx+w)} ${f(by)}Z" fill="${col}"/>`;
+}
+function ear(x0, y0, dir, d, L, s, grain, flower) {      // 穂（たくさんの粒がカーブにそってならぶ）
+  const P0 = [x0, y0], P1 = [x0 + dir * L * .3 * d, y0 - L * .7], P2 = [x0 + dir * L * .62 * d, y0 + L * (-.55 + 1.1 * d)];
+  let o = `<path d="M${f(P0[0])} ${f(P0[1])}Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}" stroke="${flower?"#7cb342":"#a07a10"}" stroke-width="${f(1.3*s)}" fill="none"/>`;
+  const M = 12;
+  for (let j = 0; j < M; j++) {
+    const t = (j + 1) / (M + 1), u = 1 - t;
+    const x = u*u*P0[0] + 2*u*t*P1[0] + t*t*P2[0], y = u*u*P0[1] + 2*u*t*P1[1] + t*t*P2[1];
+    const tx = 2*u*(P1[0]-P0[0]) + 2*t*(P2[0]-P1[0]), ty = 2*u*(P1[1]-P0[1]) + 2*t*(P2[1]-P1[1]);
+    const ang = Math.atan2(ty, tx), deg = ang * 180 / Math.PI, off = (j % 2 ? 2.4 : -2.4) * s;
+    const gx = x - Math.sin(ang) * off, gy = y + Math.cos(ang) * off;
+    const rx = (flower ? 3.6 : 4.4) * s * (1 - .3 * t), ry = (flower ? 1.9 : 2.5) * s * (1 - .2 * t);
+    const fill = flower && j % 3 === 1 ? "#fafaf2" : grain;
+    o += `<ellipse cx="${f(gx)}" cy="${f(gy)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(deg)} ${f(gx)} ${f(gy)})" fill="${fill}"${flower?"":` stroke="#b88a0c" stroke-width=".6"`}/>`;
+  }
+  return o;
+}
+function clump(cx, by, s, stage, bad, seed) {
+  const P = STAGE[stage - 1];
+  const col = bad ? (stage === 1 ? "#8fb9a6" : "#b9be62") : P.col;
+  let o = "";
+  const n = (bad && stage === 2) ? P.n - 2 : P.n;
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? i / (n - 1) * 2 - 1 : 0;
+    const a = t * P.sp + (hash(seed + i) - .5) * .14;
+    const hh = P.h * s * (.72 + .28 * hash(seed + i * 3)) * (1 - .1 * Math.abs(t));
+    const bx = cx + t * 7 * s, sg = t >= 0 ? 1 : -1;
+    let tx = bx + Math.sin(a) * hh * .85 + t * hh * P.lean, ty = by - Math.cos(a) * hh * .95;
+    if (bad) { tx += sg * hh * .3; ty += hh * .24; }
+    o += leaf(bx, by, tx, ty, P.w * s, col);
+  }
+  if (P.ears) {
+    for (let k = 0; k < 5; k++) {
+      const u = k / 4 * 2 - 1, dir = u === 0 ? 1 : (u > 0 ? 1 : -1);
+      const bx = cx + u * 6 * s;
+      let tx = cx + u * P.es * s, ty = by - P.eh * s * (.88 + .12 * hash(seed + k * 7));
+      let d = P.d;
+      if (bad) { d = Math.min(1, d + .3); ty += 22 * s; tx += dir * 8 * s; }
+      const cul = stage === 6 ? "#c2b23a" : "#4a9a38";
+      o += `<path d="M${f(bx)} ${f(by)}Q${f(bx)} ${f(by-(by-ty)*.7)} ${f(tx)} ${f(ty)}" stroke="${cul}" stroke-width="${f(2.6*s)}" fill="none" stroke-linecap="round"/>`;
+      o += ear(tx, ty, dir, d, 46 * s, s, bad ? "#c9b27a" : P.grain, stage === 4);
+    }
+  }
+  return o;
+}
+function roots(cx, s, stage, bad, boost) {
+  const RL = [18, 35, 55, 70, 80, 80][stage - 1] * (bad ? .6 : 1) * (boost ? 1.4 : 1) * s;
+  let o = "";
+  for (let r = 0; r < 6; r++) {
+    const off = (r - 2.5) * 7 * s, len = RL * (.7 + hash(cx + r) * .5);
+    o += `<path d="M${f(cx+off*.3)} ${SOIL}Q${f(cx+off*1.2)} ${f(SOIL+len*.5)} ${f(cx+off*1.7)} ${f(SOIL+len)}" stroke="#f1e3c0" stroke-width="1.6" fill="none" opacity=".9"/>`;
+  }
+  return o;
+}
+function sunSvg(i) {
+  if (i === 0) return `<circle cx="690" cy="70" r="22" fill="#fff6c2" opacity=".95"/>`;
+  const cfg = i === 4 ? { r:46, c:"#ffb300", rl:34, n:12 } : i === 5 ? { r:34, c:"#ffa726", rl:22, n:10 } : { r:30, c:"#ffd54f", rl:20, n:8 };
+  let o = "";
+  for (let k = 0; k < cfg.n; k++) {
+    const a = k / cfg.n * Math.PI * 2, r1 = cfg.r + 6, r2 = cfg.r + 6 + cfg.rl;
+    o += `<line x1="${f(690+Math.cos(a)*r1)}" y1="${f(70+Math.sin(a)*r1)}" x2="${f(690+Math.cos(a)*r2)}" y2="${f(70+Math.sin(a)*r2)}" stroke="${cfg.c}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  o += `<circle cx="690" cy="70" r="${cfg.r}" fill="${cfg.c}"/>`;
+  if (i === 4) o += [0,1,2].map(k => `<path d="M${100+k*200} ${200+k*12}q15 -10 30 0t30 0t30 0t30 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`).join("");
+  return o;
+}
+function cloudSvg(i) {
+  if (i === 4) return "";
+  const c = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${i===5?.55:.92}"><circle cx="0" cy="0" r="16"/><circle cx="20" cy="-8" r="20"/><circle cx="44" cy="0" r="15"/><rect x="-16" y="0" width="76" height="15" rx="7"/></g>`;
+  return c(120, 62, 1.2) + c(380, 42, .9) + (i === 0 ? c(560, 90, 1.1) : "");
+}
+function hillsSvg(i) {
+  const a = i === 5 ? ["#d9c96e","#c4b04a"] : i === 4 ? ["#9ccc65","#7cb342"] : ["#d2e8b4","#b9d98f"];
+  return `<path d="M0 300V262Q100 235 200 258T400 250T600 255T800 245V300Z" fill="${a[0]}"/>
+<path d="M0 300V280Q150 262 300 278T600 275T800 270V300Z" fill="${a[1]}"/>`;
+}
+const COMBINE = `<g transform="translate(704 196) scale(.64)">
+<rect x="10" y="56" width="112" height="14" rx="7" fill="#37474f"/>
+<circle cx="24" cy="63" r="7" fill="#78909c"/><circle cx="60" cy="63" r="7" fill="#78909c"/><circle cx="98" cy="63" r="7" fill="#78909c"/>
+<rect x="20" y="28" width="104" height="30" rx="4" fill="#e65100"/>
+<rect x="58" y="12" width="64" height="20" rx="3" fill="#f57c00"/>
+<rect x="116" y="2" width="8" height="30" rx="3" fill="#bf360c"/>
+<rect x="22" y="8" width="32" height="28" rx="4" fill="#bbdefb" stroke="#37474f" stroke-width="2"/>
+<polygon points="0,58 24,38 24,58" fill="#fdd835"/><circle cx="9" cy="47" r="8" fill="none" stroke="#f9a825" stroke-width="3"/>
+</g>`;
+const CRACKS = [150,230,310,400,480,560,640,700].map((x, i) =>
+  `<path d="M${x} ${SOIL}l${6+i%3*2} 14l-6 12l8 15" stroke="#2e1d12" stroke-width="2.6" fill="none" stroke-linejoin="round"/><path d="M${x+6} ${SOIL+14}l10 4" stroke="#2e1d12" stroke-width="2" fill="none"/>`).join("");
+const PEBBLES = [[60,330,5],[140,372,7],[230,345,4],[330,380,6],[420,338,5],[520,368,7],[610,342,4],[700,376,6],[770,350,5],[280,320,3],[570,325,3]]
+  .map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#8d6e4b"/>`).join("");
+const WAVE = "M-80 0q10 -4 20 0" + "t20 0".repeat(46);
+const SVG = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="たんぼの だんめんず">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk0" offset="0" stop-color="#bfe0f2"/><stop id="sk1" offset="1" stop-color="#e6f3fa"/></linearGradient>
+<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3e5fc" stop-opacity=".55"/><stop offset="1" stop-color="#0288d1" stop-opacity=".72"/></linearGradient>
+<linearGradient id="soilg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4c2f"/><stop offset="1" stop-color="#4a3022"/></linearGradient>
+<clipPath id="flowclip"><rect x="106" y="${SOIL-40}" width="588" height="40"/></clipPath>
+<clipPath id="clipall"><rect width="800" height="400"/></clipPath>
+</defs>
+<g clip-path="url(#clipall)">
+<rect width="800" height="400" fill="url(#sky)"/>
+<g id="sun"></g><g id="clouds"></g><g id="hills"></g>
+<rect y="${SOIL}" width="800" height="100" fill="url(#soilg)"/>
+<path d="M0 352q50 -6 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" stroke="#a1887f" stroke-width="2" stroke-dasharray="8 6" fill="none"/>
+${PEBBLES}
+<text x="400" y="392" font-size="17" font-weight="900" fill="#d7ccc8" text-anchor="middle" font-family="sans-serif">つち（ねが のびて いるよ）</text>
+<g id="cracks">${CRACKS}</g>
+<g id="roots"></g>
+<g id="plants"></g>
+<g id="water"><rect id="wrect" x="0" width="800" y="${SOIL}" height="0" fill="url(#wat)"/>
+<g id="wave" transform="translate(0 ${SOIL})"><path d="${WAVE}" stroke="#e1f5fe" stroke-width="3" fill="none" opacity=".95"/></g></g>
+<g id="alt" style="display:none">${[[112,206],[312,406],[512,606]].map(([a,b]) => `<rect x="${a}" y="${SOIL-13}" width="${b-a}" height="13" fill="url(#wat)"/><path d="M${a} ${SOIL-13}q10 -4 20 0t20 0t20 0t20 0t20 0" stroke="#e1f5fe" stroke-width="2.5" fill="none"/>`).join("")}${[[206,312],[406,512],[606,694]].map(([a,b]) => `<rect x="${a}" y="${SOIL-4}" width="${b-a}" height="6" fill="#3e2a1c"/><ellipse cx="${(a+b)/2}" cy="${SOIL-1}" rx="${(b-a)/3}" ry="1.6" fill="#7a5a40" opacity=".7"/>`).join("")}</g>
+<g id="flow" style="display:none"><g clip-path="url(#flowclip)"><g class="flowa">${[0,1,2,3,4,5,6,7,8,9,10,11].map(k => `<path d="M${64+k*56} ${SOIL-30}l12 8l-12 8M${64+k*56} ${SOIL-14}l12 8l-12 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`).join("")}</g></g>
+<rect x="30" y="218" width="64" height="18" rx="4" fill="#78909c"/><rect x="84" y="222" width="12" height="10" fill="#546e7a"/>
+<path d="M92 232Q104 240 110 ${SOIL-34}" stroke="#4fc3f7" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="706" y="${SOIL-40}" width="70" height="14" rx="4" fill="#78909c"/><path d="M706 ${SOIL-33}Q696 ${SOIL-30} 690 ${SOIL-26}" stroke="#4fc3f7" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M730 ${SOIL-26}v18M722 ${SOIL-14}l8 8l8 -8" stroke="#0277bd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<polygon points="0,240 70,240 106,300 0,300" fill="#6d4c2f"/><path d="M0 236H72L77 244H0Z" fill="#7cb342"/>
+<polygon points="800,240 730,240 694,300 800,300" fill="#6d4c2f"/><path d="M800 236H728L723 244H800Z" fill="#7cb342"/>
+<g id="combine"></g>
+</g></svg>`;
+const ICON = k => {
+  const water = k === "alt" ? `<rect x="4" y="30" width="14" height="8" fill="#29b6f6" opacity=".75"/><rect x="30" y="30" width="14" height="8" fill="#29b6f6" opacity=".75"/><rect x="18" y="35" width="12" height="3" fill="#5d4037"/>`
+    : k === "flow" ? `<rect y="26" width="48" height="12" fill="#29b6f6" opacity=".6"/><path d="M6 32h30M30 26l8 6l-8 6" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    : k === "deep" ? `<rect y="14" width="48" height="24" fill="#29b6f6" opacity=".65"/>` : k === "shallow" ? `<rect y="28" width="48" height="10" fill="#29b6f6" opacity=".65"/>`
+    : `<path d="M38 8v16M31 17l7 8l7-8" stroke="#0277bd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="8" fill="#fff"/>
+<path d="M24 38Q22 28 14 20M24 38Q24 24 24 10M24 38Q27 28 35 21" stroke="#43a047" stroke-width="3.2" fill="none" stroke-linecap="round"/>${water}
+<path d="M0 38H48V40a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#8d6e4b"/></svg>`;
+};
+
+/* ---------- ゲーム ---------- */
+let idx = 0, total = 0, fullN = 0, okN = 0, done = false, curLv = LV.shallow, raf = 0, token = 0, tm = null, level = "normal", scenes = SCENES, mode = null, exp = false, perQ = 160;
+let E = {};
+
+function setWater(v) {
+  v = Math.max(0, v); curLv = v;
+  E.wrect.setAttribute("y", SOIL - v); E.wrect.setAttribute("height", v);
+  E.wave.setAttribute("transform", `translate(0 ${SOIL - v})`);
+  E.wave.style.opacity = v > .6 ? 1 : 0;
+  E.cracks.style.opacity = mode === "alt" ? 0 : Math.max(0, Math.min(1, 1 - v / 10));
+}
+function setMode(k) {          // かん水の絵：間断かんがい（水と湿った土が交互）／かけ流し（流れる矢印）
+  mode = k; E.alt.style.display = k === "alt" ? "" : "none"; E.flow.style.display = k === "flow" ? "" : "none";
+  if (k === "alt") E.cracks.style.opacity = 0;
+}
+function tweenWater(to, ms) {
+  cancelAnimationFrame(raf); const from = curLv, t0 = performance.now(), my = ++token;
+  const step = now => {
+    if (my !== token) return;
+    let p = Math.min(1, (now - t0) / ms); p = 1 - Math.pow(1 - p, 3);
+    setWater(from + (to - from) * p);
+    if (p < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+function drawPlants(stage, bad, boost, anim) {
+  let o = `<g opacity=".92">`, r = "";
+  BACK.forEach((cx, i) => { o += clump(cx, SOIL - 6, .82, stage, bad, i * 11 + 1); r += roots(cx, .82, stage, bad, boost); });
+  o += `</g>`;
+  FRONT.forEach((cx, i) => { o += clump(cx, SOIL, 1, stage, bad, i * 17 + 50); r += roots(cx, 1, stage, bad, boost); });
+  E.plants.innerHTML = o; E.roots.innerHTML = r;
+  E.plants.setAttribute("class", ""); E.roots.setAttribute("class", "");
+  void E.plants.getBoundingClientRect();
+  if (anim) E.plants.setAttribute("class", bad ? "" : "sway");
+}
+function backdrop(i) {
+  E.sk0.setAttribute("stop-color", SKY[i][0]); E.sk1.setAttribute("stop-color", SKY[i][1]);
+  E.sun.innerHTML = sunSvg(i); E.clouds.innerHTML = cloudSvg(i); E.hills.innerHTML = hillsSvg(i);
+  E.combine.innerHTML = i === 5 ? COMBINE : "";
+}
+function drawSeason(i) {
+  E.season.innerHTML = SEASON.map((s, si) => {
+    const sc = scenes.map((x, k) => x.season === si ? k : -1).filter(k => k >= 0);
+    return `<div class="seg${sc.includes(i) ? " on" : ""}" style="flex:${sc.length+1}"><span>${s.ic} ${exp ? s.k : s.n}</span><span class="dots">${
+      sc.map(k => `<i class="dot${k < i ? " done" : ""}${k === i ? " cur" : ""}"></i>`).join("")}</span></div>`;
+  }).join("");
+}
+function qLabel(n) { return exp ? `第${n}問 / ${scenes.length}問` : `${n} / ${scenes.length} もんめ`; }
+function showScene() {
+  const S = scenes[idx]; done = false; E.info.classList.remove("answered");
+  setMode(null); backdrop(S.sky); drawPlants(S.stage, false, false, false); setWater(curLv);
+  E.plants.setAttribute("class", "grow");
+  drawSeason(idx);
+  const hint = (level === "easy" || level === "normal") ? `<div class="hint">ヒント：${S.hint}</div>` : "";
+  E.info.querySelector(".cont").innerHTML = `<div class="irow"><span class="no">${qLabel(idx + 1)}</span><span class="ttl">${S.title}</span></div>
+<div class="desc">「${S.desc}」</div><div class="bot">${hint}</div>`;
+  E.btns.forEach(b => { b.className = "btn wbtn"; if (level === "easy" && b.dataset.k === S.correct) b.classList.add("glow"); });
+  if (exp) {
+    const T = level === "super" ? 10 : 12;
+    E.tbar.style.display = ""; E.tbar.firstChild.style.width = "100%";
+    LAB.setInfo(qLabel(idx + 1));
+    tm = LAB.timer(T, left => { E.tbar.firstChild.style.width = (left / T * 100) + "%"; }, () => answer(null));
+  } else { E.tbar.style.display = "none"; LAB.setInfo(qLabel(idx + 1)); }
+}
+const nm = k => exp ? NAMEK[k] : NAME[k];
+function answer(choice) {
+  if (done) return; done = true;
+  if (tm) { tm.stop(); tm = null; }
+  const S = scenes[idx], half = S.half || [];
+  const kind = choice === S.correct ? "full" : (choice && half.includes(choice)) ? "half" : choice ? "ng" : "time";
+  const pts = kind === "full" ? perQ : kind === "half" ? perQ / 2 : 0;
+  total += pts; if (kind === "full") fullN++; if (pts) okN++;
+  LAB.setScore(total);
+  if (choice) { setMode(choice === "alt" || choice === "flow" ? choice : null); tweenWater(LV[choice], 900); }
+  const bad = kind === "ng" || kind === "time";
+  drawPlants(S.stage, bad, kind === "full" && S.boost, true);
+  E.btns.forEach(b => {
+    b.classList.remove("glow"); b.classList.add("locked");
+    if (b.dataset.k === S.correct) b.classList.add("right"); else if (b.dataset.k === choice) b.classList.add("wrong");
+  });
+  let badge, why;
+  if (exp) {
+    if (kind === "full") { badge = `⭕ 正解！ +${pts}点`; why = S.why; LAB.sfx("ok"); LAB.toast("正解！", true); }
+    else if (kind === "half") {
+      badge = `🔺 部分点 +${pts}点`;
+      why = `水を入れる方向は適切。ただし最適は「${nm(S.correct)}」。${S.why}`; LAB.sfx("ok"); LAB.toast("惜しい！", true);
+    } else {
+      badge = kind === "time" ? "⏰ 時間切れ！" : "❌ 不正解";
+      why = (kind === "ng" ? S.wrong[choice] + " " : "") + `正解は「${nm(S.correct)}」。${S.why}`;
+      LAB.sfx("ng"); LAB.toast(kind === "time" ? "時間切れ" : "不正解", false);
+    }
+  } else if (kind === "full") { badge = `⭕ せいかい！ +${pts}てん`; why = S.why; LAB.sfx("ok"); LAB.toast("せいかい！", true); }
+  else if (kind === "half") {
+    badge = `🔺 おしい！ +${pts}てん`;
+    why = `みずを いれるのは あっているよ。でも ベストは「${nm(S.correct)}」。${S.why}`; LAB.sfx("ok"); LAB.toast("おしい！", true);
+  } else {
+    badge = kind === "time" ? "⏰ じかんぎれ！" : "❌ ざんねん…";
+    why = (kind === "ng" ? S.wrong[choice] + " " : "") + `ただしくは「${nm(S.correct)}」。${S.why}`;
+    LAB.sfx("ng"); LAB.toast(kind === "time" ? "じかんぎれ" : "ざんねん…", false);
+  }
+  const last = idx === scenes.length - 1;
+  E.info.classList.add("answered");
+  const bot = E.info.querySelector(".bot");
+  bot.innerHTML = `<div class="fb pop"><div class="badge ${kind === "time" ? "ng" : kind}">${badge}</div><div class="why">${why}</div></div>
+<button class="btn orange next">${exp ? (last ? "結果を見る" : "次へ") : (last ? "けっかを みる" : "つぎへ")}</button>`;
+  bot.querySelector(".next").addEventListener("click", () => { LAB.sfx("tap"); next(); });
+}
+function next() {
+  idx++;
+  if (idx >= scenes.length) return end();
+  showScene();
+}
+function end() {
+  const N = scenes.length, all = fullN === N, bonus = all ? 40 : 0, score = Math.min(1000, total + bonus);
+  const pct = score / 1000, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  LAB.finish(exp ? { score, stars,
+    message: ["再挑戦しよう！", "いい調子！ もう一度！", "よくできました！", "水管理マスター！"][stars],
+    detail: all ? "全問正解！ 全問正解ボーナス <b>+40</b>" : `${N}問中 <b>${okN}</b>問 正解（うち完全正解 ${fullN}問）` }
+  : { score, stars,
+    message: ["また ちょうせん してね！", "いい ちょうし！ もういちど！", "よく できました！", "たんぼの みずばん めいじん！"][stars],
+    detail: all ? "ぜんぶ せいかい！ ぜんもんせいかい ボーナス <b>+40</b>" : `${N}もんちゅう <b>${okN}</b>もん せいかい（うち ぴったり ${fullN}もん）` });
+}
+function build() {
+  cancelAnimationFrame(raf); token++; LAB.stopTimer(); tm = null;
+  const st = LAB.stage, keys = level === "super" ? ["deep","shallow","alt","drain","flow"] : ["deep","shallow","drain"];
+  [...st.children].forEach(c => { if (!c.classList.contains("overlay") && c.id !== "labtoast") c.remove(); });
+  const root = LAB.el(`<div class="ine"><div class="season" id="season"></div>
+<div class="scene">${SVG}</div>
+<div class="side${keys.length > 3 ? " five" : ""}"><div class="lbl">${exp ? "水管理は？" : "みずを どうする？"}</div>
+${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${nm(k)}</span></button>`).join("")}</div>
+<div class="card info"><div class="tbar"><i></i></div><div class="cont" style="display:contents"></div></div></div>`);
+  st.insertBefore(root, st.firstChild);
+  const q = s => root.querySelector(s);
+  E = { season: q("#season"), info: q(".info"), tbar: q(".tbar"), btns: [...root.querySelectorAll(".wbtn")],
+    sk0: q("#sk0"), sk1: q("#sk1"), sun: q("#sun"), clouds: q("#clouds"), hills: q("#hills"), combine: q("#combine"),
+    cracks: q("#cracks"), roots: q("#roots"), plants: q("#plants"), wrect: q("#wrect"), wave: q("#wave"), alt: q("#alt"), flow: q("#flow") };
+  E.btns.forEach(b => b.addEventListener("click", () => { LAB.sfx("tap"); answer(b.dataset.k); }));
+  // .info の中身は .cont に入れる（display:contents でレイアウトは .info のまま）
+}
+LAB.init({
+  id:"ine", title:"たんぼの みずばん", lab:"水稲研究室", icon:"🌾", color:"#0288d1",
+  how:["いねの そだち ぐあいを よく みてね。","たんぼの みずを「ふかく いれる」「あさく いれる」「みずを ぬく」などから えらぼう。","ぜんぶで 6〜8つの ばめん！ いねが げんきに そだつ ように みずを かえよう。"],
+  tips:["たんぼの みずは、いねの そだちに あわせて、ふかく したり、ぬいたり するよ。",
+        "なつに いちど みずを ぬく ことを『なかぼし』と いうよ。ねが じょうぶに なるんだ。",
+        "『とちぎの星』は、とちぎで うまれた おおつぶの おこめ。あつさにも つよいよ。",
+        "おこめは、いねの『ほ』に みのるよ。1つぶの たねから、たくさんの おこめが とれるんだ。"],
+  booth:"もみすり・せいまい たいけんに ちょうせん！",
+  onStart(lv) {
+    level = lv; exp = lv === "hard" || lv === "super"; idx = 0; total = 0; fullN = 0; okN = 0; curLv = LV.shallow; done = false; mode = null;
+    scenes = lv === "super" ? SUP : lv === "hard" ? HARD_PICK.map(i => ({ ...SUP[i], ...(HARD_OV[i] || {}) })) : SCENES;
+    perQ = (1000 - 40) / scenes.length;
+    build(); showScene();
+  }
+});
+</script></body></html>

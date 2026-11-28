@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>むしの よほうし ＆ けんさかん</title><link rel="stylesheet" href="labs_common.css"><style>
+#game{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);padding:calc(var(--u)*1.1)}
+.qhead{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*1.5);font-weight:900;font-size:calc(var(--u)*2.6);line-height:1.35;padding:calc(var(--u)*.8) calc(var(--u)*1.5)}
+.qhead b{color:var(--red)}
+.qhead svg{flex:0 0 auto;width:calc(var(--u)*8);height:calc(var(--u)*8)}
+.qhead .sub{display:block;font-size:.72em;color:var(--blue);margin-top:.15em}
+.body{flex:1 1 auto;min-height:0;display:flex;gap:calc(var(--u)*1.1)}
+.art{flex:1 1 0;min-width:0;min-height:0;display:flex;padding:calc(var(--u)*.8);background:#fff}
+.art>svg{flex:1;width:100%;height:100%;min-height:0;display:block}
+.side{flex:0 0 calc(var(--u)*34);min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1);justify-content:center;align-items:stretch;text-align:center;overflow:auto}
+.side .btn{width:100%;font-size:calc(var(--u)*2.4)}
+.side .cnt{font-size:calc(var(--u)*6);font-weight:900;color:var(--red);line-height:1}
+.side .cnt small{font-size:.38em;color:var(--ink)}
+.side .note{font-size:calc(var(--u)*1.9);font-weight:700;line-height:1.5}
+.msg{border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.9) calc(var(--u)*1.2);font-weight:900;font-size:calc(var(--u)*2.3);line-height:1.5;text-align:left}
+.msg.ok{background:#e8f5e9;border:3px solid #2e7d32;color:#1b5e20}
+.msg.ng{background:#ffebee;border:3px solid #d32f2f;color:#b71c1c}
+.msg.info{background:#e3f2fd;border:3px solid #1976d2;color:#0d47a1}
+.btn.ok{background:#2e7d32} .btn.bad{background:#d32f2f}
+.btn.pick-ok{outline:6px solid #2e7d32} .btn.pick-ng{outline:6px solid #d32f2f}
+.bug .hit{cursor:pointer}
+/* タイトル画面：4つのレベルボタンを 1920×1080 でも画面内に収める */
+.overlay{gap:calc(var(--u)*.9)} .overlay .icon{font-size:calc(var(--u)*6)} .overlay h1{font-size:calc(var(--u)*4.4)}
+.overlay .how{font-size:calc(var(--u)*1.95);line-height:1.55;padding:calc(var(--u)*1) calc(var(--u)*2.2)}
+.mk{pointer-events:none}
+.mk circle{fill:rgba(229,57,53,.12);stroke:#e53935;stroke-width:6}
+.mk.miss circle{fill:none;stroke:#ef6c00;stroke-width:5;stroke-dasharray:10 8}
+.mk.s1 circle{fill:rgba(21,101,192,.14);stroke:#1565c0}
+.mk.wrong circle{fill:rgba(106,27,154,.15);stroke:#6a1b9a;stroke-width:6}
+.mk .x{display:none;fill:none} .mk.wrong .x{display:block;stroke:#6a1b9a;stroke-width:7;stroke-linecap:round}
+.btn.sel{outline:calc(var(--u)*.6) solid #263238;outline-offset:2px}
+.btn.selb:not(.sel){opacity:.7}
+.stat{margin:auto;display:flex;flex-direction:column;gap:calc(var(--u)*1.2);font-weight:900;font-size:calc(var(--u)*3);line-height:1.2}
+.stat.one{font-size:calc(var(--u)*5)}
+.stat b{font-size:1.8em;color:#546e7a} .stat b.now{color:var(--red)}
+.stat .lb{display:inline-block;min-width:3.3em} .stat .nm{display:inline-block;min-width:6.5em}
+.stat .gap{display:inline-block;width:1.2em}
+.stat .srow{display:flex;align-items:baseline;gap:.3em;flex-wrap:wrap}
+.body.col{flex-direction:column} .body.col .art{flex:0 0 auto}
+.side.rows{flex:1 1 auto;width:100%;justify-content:flex-start;overflow:auto;padding:calc(var(--u)*.8)}
+.side.rows .grp{display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;align-items:center;justify-content:center}
+.side.rows .gl{font-weight:900;font-size:calc(var(--u)*2.4);min-width:7em;text-align:left}
+.side.rows .grp .btn{width:auto;flex:1 1 0;font-size:calc(var(--u)*2.1);padding:.4em .5em}
+.side.wide{flex-basis:calc(var(--u)*44)}
+.plabel table.dz{font-size:.85em} .plabel table.dz th,.plabel table.dz td{white-space:nowrap}
+.btn.rec{background:#fff;color:#263238;border:3px solid #455a64;text-align:left;font-size:calc(var(--u)*2);font-weight:700;line-height:1.4;padding:.45em .7em}
+.btn.rec b{color:#0d47a1;font-size:1.2em}
+table.ana{border-collapse:collapse;width:100%;background:#fff;font-size:calc(var(--u)*2.4);font-weight:700}
+table.ana th,table.ana td{border:3px solid #78909c;padding:.2em .4em;text-align:center}
+table.ana th{background:#eceff1}
+.hlbox{animation:hlp 1.1s ease-in-out infinite}
+@keyframes hlp{50%{opacity:.35}}
+.glow{animation:glw 1.1s ease-in-out infinite}
+@keyframes glw{50%{box-shadow:0 0 0 calc(var(--u)*.7) rgba(255,193,7,.9)}}
+/* ラベル（のうやく） */
+.plabel{flex:1;min-width:0;min-height:0;overflow:auto;border:calc(var(--u)*.45) solid #455a64;border-radius:calc(var(--u)*1.4);background:#fff;display:flex;flex-direction:column}
+.plabel .ph{background:#455a64;color:#fff;padding:calc(var(--u)*.8) calc(var(--u)*1.5);font-weight:900;font-size:calc(var(--u)*2.8)}
+.plabel .ph small{font-size:.6em;font-weight:700;opacity:.9;margin-left:.8em}
+.plabel .pr{padding:calc(var(--u)*.7) calc(var(--u)*1.5);font-size:calc(var(--u)*2.1);font-weight:700;line-height:1.5;border-bottom:2px dashed #b0bec5}
+.plabel .sec{margin:calc(var(--u)*.8) calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border:3px solid #78909c;border-radius:calc(var(--u)*1.2);font-size:calc(var(--u)*2.2);font-weight:700}
+.plabel .sec>b{display:block;font-size:1.05em;color:#0d47a1;margin-bottom:.15em}
+.plabel .sec .no{font-size:1.45em;font-weight:900;letter-spacing:.04em}
+.plabel .sec .sm{font-size:.75em;color:#546e7a}
+.plabel table{border-collapse:collapse;width:100%;font-size:.95em}
+.plabel th,.plabel td{border:2px solid #90a4ae;padding:.15em .4em;text-align:center}
+.plabel th{background:#eceff1}
+@media (orientation:portrait){
+  .body{flex-direction:column}
+  .side{flex:0 0 auto;overflow:visible}
+  .side .btn{font-size:calc(var(--u)*2.9)}
+  .qhead{font-size:calc(var(--u)*2.9)}
+  .qhead svg{width:calc(var(--u)*10);height:calc(var(--u)*10)}
+  .msg{font-size:calc(var(--u)*2.6)}
+  .side .note{font-size:calc(var(--u)*2.2)}
+  .plabel .ph{font-size:calc(var(--u)*3.2)} .plabel .pr{font-size:calc(var(--u)*2.4)} .plabel .sec{font-size:calc(var(--u)*2.5)}
+}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+/* ============ 虫の絵（SVG・中心が原点、頭が上） ============ */
+const BUG = {
+  kame: `<path d="M-5,-32 L-13,-47 M5,-32 L13,-47" stroke="#4e3a1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M-21,-8 L-35,-13 M-23,5 L-38,9 M-18,19 L-31,30 M21,-8 L35,-13 M23,5 L38,9 M18,19 L31,30" stroke="#3e2d14" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-18,-16 L-28,-6 L-24,14 Q-14,31 0,34 Q14,31 24,14 L28,-6 L18,-16 Q0,-22 -18,-16Z" fill="#a1823f" stroke="#4e3a1c" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M-11,-12 L11,-12 L13,8 L0,27 L-13,8Z" fill="#7d6030" opacity=".75"/>
+    <circle cx="-17" cy="-5" r="1.8" fill="#4e3a1c"/><circle cx="17" cy="-5" r="1.8" fill="#4e3a1c"/><circle cx="-8" cy="6" r="1.6" fill="#e6d79b"/><circle cx="8" cy="3" r="1.6" fill="#e6d79b"/><circle cx="0" cy="14" r="1.6" fill="#e6d79b"/>
+    <ellipse cx="0" cy="-26" rx="8.5" ry="9.5" fill="#6b4f26" stroke="#4e3a1c" stroke-width="2.2"/>
+    <circle cx="-4.5" cy="-28" r="2" fill="#111"/><circle cx="4.5" cy="-28" r="2" fill="#111"/>`,
+  hae: `<path d="M-9,-2 L-22,-6 M-9,8 L-23,14 M-8,16 L-18,28 M9,-2 L22,-6 M9,8 L23,14 M8,16 L18,28" stroke="#263238" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-14" cy="8" rx="7.5" ry="20" transform="rotate(-18 -14 8)" fill="#cfe8f5" fill-opacity=".75" stroke="#78909c" stroke-width="1.6"/>
+    <ellipse cx="14" cy="8" rx="7.5" ry="20" transform="rotate(18 14 8)" fill="#cfe8f5" fill-opacity=".75" stroke="#78909c" stroke-width="1.6"/>
+    <ellipse cx="0" cy="6" rx="10" ry="17" fill="#37474f" stroke="#102027" stroke-width="2"/>
+    <path d="M-8,4 L8,4 M-8,12 L8,12" stroke="#78909c" stroke-width="1.8"/>
+    <circle cx="0" cy="-14" r="8" fill="#263238" stroke="#102027" stroke-width="2"/>
+    <circle cx="-5.5" cy="-15" r="4.2" fill="#c62828"/><circle cx="5.5" cy="-15" r="4.2" fill="#c62828"/>`,
+  ga: `<path d="M-2,-20 L-11,-34 M2,-20 L11,-34" stroke="#6d4c2f" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M0,-6 L-31,10 Q-27,27 -5,17 L0,13 L5,17 Q27,27 31,10Z" fill="#dcc193" stroke="#8d6e43" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-8,0 L-22,12 M8,0 L22,12 M-4,6 L-10,16 M4,6 L10,16" stroke="#a98254" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="4.5" ry="16" fill="#8d6e43" stroke="#5d4326" stroke-width="1.6"/>
+    <circle cx="0" cy="-17" r="4.5" fill="#6d4c2f"/>`,
+  hachi: `<path d="M-6,-20 L-12,-32 M6,-20 L12,-32" stroke="#212121" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M-7,-4 L-20,-8 M-7,3 L-21,8 M7,-4 L20,-8 M7,3 L21,8" stroke="#212121" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-16" cy="-6" rx="8" ry="19" transform="rotate(-38 -16 -6)" fill="#e3f2fd" fill-opacity=".8" stroke="#78909c" stroke-width="1.6"/>
+    <ellipse cx="16" cy="-6" rx="8" ry="19" transform="rotate(38 16 -6)" fill="#e3f2fd" fill-opacity=".8" stroke="#78909c" stroke-width="1.6"/>
+    <ellipse cx="0" cy="13" rx="9.5" ry="17" fill="#fbc02d" stroke="#212121" stroke-width="2"/>
+    <path d="M-8,7 L8,7 M-9,13 L9,13 M-8,19 L8,19" stroke="#212121" stroke-width="4"/>
+    <path d="M-2,28 L0,36 L2,28Z" fill="#212121"/>
+    <circle cx="0" cy="-5" r="8" fill="#5d4037" stroke="#212121" stroke-width="2"/>
+    <circle cx="0" cy="-16" r="6" fill="#212121"/>`,
+  kogane: `<path d="M-5,-30 L-10,-40 M5,-30 L10,-40" stroke="#26361a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M-16,-8 L-30,-12 M-17,4 L-32,8 M-14,16 L-26,26 M16,-8 L30,-12 M17,4 L32,8 M14,16 L26,26" stroke="#26361a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="4" rx="17" ry="23" fill="#556b2f" stroke="#26361a" stroke-width="2.4"/>
+    <ellipse cx="-6" cy="-6" rx="5" ry="10" fill="#9bb55a" opacity=".6"/>
+    <path d="M0,-18 L0,26" stroke="#26361a" stroke-width="1.8"/>
+    <ellipse cx="0" cy="-24" rx="9" ry="6.5" fill="#2b3a17" stroke="#16200c" stroke-width="2"/>`,
+  tento: `<path d="M-6,-16 L-11,-26 M6,-16 L11,-26" stroke="#212121" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M-14,-4 L-26,-8 M-15,6 L-28,12 M14,-4 L26,-8 M15,6 L28,12" stroke="#212121" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="3" r="19" fill="#e53935" stroke="#212121" stroke-width="2.4"/>
+    <path d="M0,-16 L0,22" stroke="#212121" stroke-width="2"/>
+    <path d="M-10,-14 Q0,-24 10,-14 Q0,-10 -10,-14Z" fill="#212121"/>
+    <circle cx="-8" cy="-2" r="3.3" fill="#212121"/><circle cx="8" cy="-2" r="3.3" fill="#212121"/><circle cx="-9" cy="10" r="3.3" fill="#212121"/><circle cx="9" cy="10" r="3.3" fill="#212121"/><circle cx="0" cy="17" r="2.6" fill="#212121"/>`
+};
+function recolor(s, m) { return s.replace(/#[0-9a-fA-F]{6}/g, c => m[c.toLowerCase()] || c); }
+/* 似た虫：形は同じで、色と大きさがちがう */
+BUG.kame2 = recolor(BUG.kame, {"#a1823f":"#7e8aa3","#7d6030":"#5c6985","#6b4f26":"#44506b","#4e3a1c":"#2b3347","#3e2d14":"#262c3d","#e6d79b":"#d8e0f0"});
+BUG.kogane2 = recolor(BUG.kogane, {"#556b2f":"#8a4b2b","#9bb55a":"#d9a07a","#2b3a17":"#4a2410","#26361a":"#3b1f10","#16200c":"#2a1408"});
+const NAME = { kame:"カメムシ", hae:"ハエ", ga:"ガ", hachi:"ハチ", kogane:"コガネムシ", tento:"テントウムシ" };
+
+/* ============ むし のわな ============ */
+const SC = { easy:{tg:1.5, ot:.85, d:104}, normal:{tg:1.28, ot:.97, d:88}, hard:{tg:1.0, ot:1.0, d:72}, super:{tg:.9, ot:.92, d:62} };
+function place(n, minD) {
+  const pts = []; let tries = 0, d = minD;
+  while (pts.length < n) {
+    const x = LAB.rand(62, 738), y = LAB.rand(62, 438);
+    if (pts.every(p => Math.hypot(p.x - x, p.y - y) >= d)) pts.push({ x, y });
+    if (++tries > 500) { tries = 0; d *= .92; }
+  }
+  return pts;
+}
+function trapBg() {
+  let g = `<defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffee58"/><stop offset="1" stop-color="#fdd835"/></linearGradient></defs>
+    <rect x="6" y="6" width="788" height="488" rx="26" fill="url(#tg)" stroke="#f9a825" stroke-width="8"/>`;
+  for (let i = 1; i < 8; i++) g += `<path d="M${i * 100},14 V486" stroke="#fbc02d" stroke-width="2" opacity=".5"/>`;
+  for (let j = 1; j < 5; j++) g += `<path d="M14,${j * 100} H786" stroke="#fbc02d" stroke-width="2" opacity=".5"/>`;
+  g += `<circle cx="400" cy="22" r="7" fill="#fff8e1" stroke="#a1887f" stroke-width="3"/>`;
+  return g;
+}
+function sampleSVG() { return `<svg viewBox="-48 -52 96 96"><circle cx="0" cy="-4" r="44" fill="#fdd835" stroke="#f9a825" stroke-width="3"/><g transform="scale(1.05)">${BUG.kame}</g></svg>`; }
+
+/* ============ 状態 ============ */
+let S = null;
+function mount(html) {
+  const old = document.getElementById("game"); if (old) old.remove();
+  const g = LAB.el('<div id="game">' + html + '</div>');
+  LAB.stage.insertBefore(g, LAB.stage.firstChild);
+  return g;
+}
+const add = (n) => { S.score += n; LAB.setScore(S.score); };
+
+/* ---- 文言の切りかえ：やさしい文（イージー・ノーマル）／ 漢字・専門用語（ハード以上） ---- */
+const tx = (a, b) => LAB.expert ? b : a;
+const CROPS = [["キャベツ", 1000, 3], ["トマト", 1500, 2], ["キュウリ", 2000, 3], ["梨", 1000, 2], ["ネギ", 2000, 2]];
+const CN = { "キュウリ": "きゅうり", "梨": "なし", "ネギ": "ねぎ" };
+const cn = c => LAB.expert ? c : (CN[c] || c);
+const fmtDil = n => LAB.expert ? n + "倍" : n + "ばい";
+const fmtTimes = n => LAB.expert ? n + "回以内" : n + "かい いない";
+
+function genOne(cat, maxN) {
+  const ok = (N, H) => cat === "few" ? N <= H * 0.34 : cat === "many" ? N >= H * 2.5 : (N >= H * 0.75 && N <= H * 1.35);
+  const cand = [];
+  for (let N = 1; N <= maxN; N++) for (let H = 2; H <= 12; H++) if (ok(N, H)) cand.push([N, H]);
+  return cand.length ? LAB.pick(cand) : null;
+}
+/* 1問ぶんの出題。sp＝数える虫のリスト（スーパーは 2 種類）。N＝今年、H＝平年 */
+function genYo(level, i, cats) {
+  const rng = { easy:[6,10], normal:[10,16], hard:[16,24], super:[20,30] }[level];
+  const keys = level === "super" ? ["kame", "kogane"] : ["kame"];
+  for (let k = 0; k < 400; k++) {
+    const T = LAB.randInt(rng[0], rng[1]);
+    const budget = (level === "hard" || level === "super") ? Math.floor(T * .72) : T - 2;
+    let used = 0; const sp = [];
+    for (let j = 0; j < keys.length; j++) {
+      const cat = cats[(i + j) % 3], g = genOne(cat, budget - used - (keys.length - 1 - j));
+      if (!g) break;
+      sp.push({ k: keys[j], cat, N: g[0], H: g[1] }); used += g[0];
+    }
+    if (sp.length === keys.length) return { T, sp };
+  }
+  return { T: 10, sp: [{ k: "kame", cat: "same", N: 4, H: 4 }] };
+}
+function onStart(level) {
+  const cats = LAB.shuffle(["few", "same", "many"]);
+  const types = level === "super" ? ["diary", "diary", "diary", "diary"]
+    : level === "hard" ? ["fert", "both", "both", LAB.pick(["fert", "both"])] : ["fert", "reg", "use", LAB.pick(["fert", "reg", "use"])];
+  const pass = level === "super" ? LAB.shuffle([true, false, false, false]) : LAB.shuffle([true, true, false, false]);
+  S = { level, score: 0, yoI: 0, kI: 0, yoOK: 0, yoTot: level === "super" ? 6 : 3, cntOK: 0, kOK: 0, lock: false,
+        yo: [0, 1, 2].map(i => genYo(level, i, cats)), ks: LAB.shuffle(types).map((t, i) => genK(level, t, pass[i])) };
+  LAB.setScore(0); yoCount();
+}
+
+/* ============ 前半：かぞえる ============ */
+function yoCount() {
+  const me = S, q = S.yo[S.yoI], sc = SC[S.level], ex = LAB.expert, multi = q.sp.length > 1; S.lock = false;
+  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 3`, `発生予察 ${S.yoI + 1} / 3`));
+  const isT = k => q.sp.some(s => s.k === k);
+  let items = [];
+  q.sp.forEach(s => { for (let i = 0; i < s.N; i++) items.push(s.k); });
+  const nOt = q.T - items.length, ot = []; let base;
+  if (S.level === "hard") { for (let i = Math.min(nOt, LAB.randInt(3, 5)); i > 0; i--) ot.push("kame2"); base = ["hae", "ga", "hachi", "kogane", "tento"]; }
+  else if (S.level === "super") {
+    const a = Math.min(nOt, LAB.randInt(2, 3)), b = Math.min(nOt - a, LAB.randInt(2, 3));
+    for (let i = 0; i < a; i++) ot.push("kame2"); for (let i = 0; i < b; i++) ot.push("kogane2"); base = ["hae", "ga", "hachi", "tento"];
+  } else base = ["hae", "ga", "hachi"];
+  const bs = LAB.shuffle(base); for (let i = 0, n = nOt - ot.length; i < n; i++) ot.push(i < bs.length ? bs[i] : LAB.pick(base));
+  items = LAB.shuffle(items.concat(LAB.shuffle(ot)));
+  const scaleOf = k => isT(k) ? sc.tg : k.endsWith("2") ? sc.tg * .8 : sc.ot;
+  const pos = place(items.length, sc.d);
+  let bugs = "", marks = "";
+  items.forEach((k, i) => {
+    const s = scaleOf(k), p = pos[i], r = Math.round(LAB.rand(0, 360));
+    bugs += `<g class="bug" data-id="${i}" data-kind="${k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${r}) scale(${s})">${BUG[k]}<circle class="hit" r="46" fill="transparent"/></g>`;
+    marks += `<g class="mk" id="mk${i}" style="display:none" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="${Math.round(Math.max(36, 36 * s))}"/><path class="x" d="M-14,-14 L14,14 M14,-14 L-14,14"/></g>`;
+  });
+  const unit = tx("ひき", "頭");
+  const head = !ex ? `${sampleSVG()}<div>かぞえる むし：<b>カメムシ</b><span class="sub">🪤 きいろい ねんちゃくばんの わなに ついた カメムシだけ タッチ！</span></div>`
+    : multi ? `<div>🪤 計数する虫：<b>カメムシ</b> と <b style="color:#1565c0">コガネムシ</b>（別々に数える）<span class="sub">「選択中の虫」を切りかえながら、タッチした虫を計数する</span></div>`
+    : `<div>🪤 計数する虫：<b>カメムシ</b><span class="sub">黄色粘着板トラップにかかった対象種をタッチして計数する</span></div>`;
+  const side = multi
+    ? `<div class="note">選択中の虫<br>（タッチした虫を数える先）</div>
+       <button class="btn selb sel" data-s="0" style="background:#d32f2f">🔴 カメムシ　<b id="c0">0</b> 頭</button>
+       <button class="btn selb" data-s="1" style="background:#1565c0">🔵 コガネムシ　<b id="c1">0</b> 頭</button>
+       <button class="btn orange" id="done">計数完了</button>`
+    : `<div class="cnt"><span id="cn">0</span><small> ${unit}</small></div>
+       <div class="note">${tx("カメムシを タッチすると ○が つくよ。<br>もういちど タッチすると とりけし。", "タッチで○印。もう一度タッチで取り消し。")}</div>
+       <button class="btn orange" id="done">${tx("かぞえた！", "計数完了")}</button>`;
+  mount(`<div class="qhead card">${head}</div>
+    <div class="body"><div class="art card"><svg viewBox="0 0 800 500">${trapBg()}<g>${bugs}</g><g>${marks}</g></svg></div>
+    <div class="side">${side}</div></div>`);
+  const marked = new Map(), root = document.getElementById("game"); let cur = 0;
+  const counts = () => q.sp.map((s, j) => [...marked.values()].filter(v => v === j).length);
+  const refresh = () => { const c = counts(); if (multi) c.forEach((n, j) => { document.getElementById("c" + j).textContent = n; }); else document.getElementById("cn").textContent = c[0]; };
+  root.querySelectorAll(".selb").forEach(b => b.addEventListener("click", () => {
+    if (me !== S || S.lock) return; cur = +b.dataset.s; LAB.sfx("tap");
+    root.querySelectorAll(".selb").forEach(x => x.classList.toggle("sel", x === b));
+  }));
+  root.querySelectorAll(".bug").forEach(g => g.addEventListener("pointerdown", () => {
+    if (me !== S || S.lock) return;
+    const id = +g.dataset.id, kind = g.dataset.kind;
+    if (!ex && !isT(kind)) { LAB.sfx("ng"); LAB.toast("それは カメムシじゃ ないよ", false); return; }
+    if (marked.get(id) === cur) marked.delete(id); else marked.set(id, cur);
+    const m = document.getElementById("mk" + id);
+    m.setAttribute("class", "mk s" + (marked.get(id) || 0)); m.style.display = marked.has(id) ? "" : "none";
+    refresh(); LAB.sfx("tap");
+  }));
+  document.getElementById("done").addEventListener("click", () => {
+    if (me !== S || S.lock) return; S.lock = true;
+    let pts = 0, perfect = true, worst = 0; const lines = [];
+    q.sp.forEach((s, j) => {
+      const missed = items.filter((k, i) => k === s.k && marked.get(i) !== j).length;
+      const wrong = [...marked].filter(([i, sj]) => sj === j && items[i] !== s.k).length;
+      const err = missed + wrong, full = 80 / q.sp.length, p = err === 0 ? full : err === 1 ? full / 2 : 0;
+      pts += p; if (err) perfect = false; worst = Math.max(worst, err);
+      lines.push({ nm: NAME[s.k], c: counts()[j], N: s.N, missed, wrong, err, p });
+    });
+    add(pts); if (perfect) S.cntOK++;
+    items.forEach((k, i) => {
+      const m = document.getElementById("mk" + i), a = marked.get(i), jt = q.sp.findIndex(s => s.k === k);
+      if (a !== undefined && a !== jt) { m.setAttribute("class", "mk wrong"); m.style.display = ""; }
+      else if (a === undefined && jt >= 0) { m.setAttribute("class", "mk miss"); m.style.display = ""; }
+    });
+    LAB.sfx(perfect ? "ok" : worst === 1 ? "tap" : "ng");
+    const txt = L => {
+      const pre = multi ? `${L.nm}：` : "";
+      if (L.err === 0) return pre + tx(`ぴったり！ すごい！（+${L.p}てん）`, `正確に計数できた（+${L.p}点）`);
+      let t = pre + (L.err === 1 ? tx(`おしい！（+${L.p}てん）`, `誤差 1（+${L.p}点）`) : tx("おしくも なかった…", `誤差 ${L.err}（+0点）`));
+      if (L.missed) t += tx(` オレンジの ○ が かぞえもれ（${L.missed}ひき）。`, ` 数え漏れ ${L.missed}頭（橙の破線○）。`);
+      if (L.wrong) t += ` 別の虫を誤って計数 ${L.wrong}頭（紫の○）。`;
+      return t;
+    };
+    const msg = `<div class="msg ${perfect ? "ok" : worst <= 1 ? "info" : "ng"}">${lines.map(txt).join("<br>")}</div>`;
+    const note = multi ? "" : `<div class="note">${tx(`かぞえた かず <b>${lines[0].c}</b>、ほんとうは <b>${lines[0].N}</b> ひき`, `計数 <b>${lines[0].c}</b> 頭／実数 <b>${lines[0].N}</b> 頭`)}</div>`;
+    root.querySelector(".side").innerHTML = `${note}${msg}<button class="btn" id="nx">${tx("つぎへ ▶", "次へ ▶")}</button>`;
+    document.getElementById("nx").addEventListener("click", () => { if (me === S) { LAB.sfx("tap"); yoGraph(); } });
+  });
+}
+
+/* ============ 前半：よほう ============ */
+function barSVG(q, easy) {
+  const maxV = Math.max(q.N, q.H * (easy ? 2 : 1)) * 1.2, hs = 230 / maxV, base = 290;
+  const bar = (x, v, col, lab) => `<rect x="${x}" y="${base - v * hs}" width="110" height="${v * hs}" rx="8" fill="${col}" stroke="#263238" stroke-width="3"/>
+    <text x="${x + 55}" y="${base - v * hs - 10}" text-anchor="middle" font-size="30" font-weight="900" fill="#263238">${v} ひき</text>
+    <text x="${x + 55}" y="${base + 34}" text-anchor="middle" font-size="27" font-weight="900" fill="#263238">${lab}</text>`;
+  let g = `<path d="M30,${base} H440" stroke="#263238" stroke-width="4"/>`;
+  if (easy) {
+    [[q.H / 2, "はんぶん"], [q.H * 2, "2ばい"]].forEach(([v, t]) => {
+      const y = base - v * hs;
+      g += `<path d="M92,${y} H446" stroke="#d32f2f" stroke-width="2.5" stroke-dasharray="8 6"/><text x="6" y="${y + 6}" font-size="19" font-weight="900" fill="#d32f2f">${t}</text>`;
+    });
+  }
+  return `<svg viewBox="0 0 460 340">${g}${bar(100, q.H, "#90a4ae", "へいねん")}${bar(270, q.N, "#ef6c00", "ことし")}</svg>`;
+}
+function whyYo(s) {
+  const n = s.N, h = s.H;
+  if (!LAB.expert) return s.cat === "few" ? `ことし ${n}ひきは、へいねん ${h}ひきの はんぶん いか。だから「すくない」だよ。`
+    : s.cat === "many" ? `ことし ${n}ひきは、へいねん ${h}ひきの 2ばい いじょう。だから「おおい」。のうかさんに ちゅういを よびかける（ちゅういほう）よ。`
+    : `ことし ${n}ひきは、へいねん ${h}ひきの はんぶん〜2ばいの あいだ。だから「いつもと おなじ くらい」だよ。`;
+  return s.cat === "few" ? `今年 ${n}頭は平年値 ${h}頭の1/2以下。よって「平年より少ない」。`
+    : s.cat === "many" ? `今年 ${n}頭は平年値 ${h}頭の2倍以上。よって「平年より多い」。注意報を出し、農家に注意を呼びかける。`
+    : `今年 ${n}頭は平年値 ${h}頭の1/2〜2倍の範囲内。よって「平年並み」。`;
+}
+function yoGraph() {
+  const me = S, q = S.yo[S.yoI], ex = LAB.expert, multi = q.sp.length > 1; S.lock = false;
+  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 3`, `発生予察 ${S.yoI + 1} / 3`));
+  const opts = ex ? [["few", "平年より少ない"], ["same", "平年並み"], ["many", "平年より多い（注意報）"]]
+    : [["few", "すくない"], ["same", "いつもと おなじ くらい"], ["many", "おおい → ちゅういを よびかける"]];
+  const full = 80 / q.sp.length, s0 = q.sp[0];
+  const statRow = (s, lab) => `<div class="srow">${lab ? `<span class="nm">${lab}</span>` : ""}<span class="lb">平年値</span><b>${s.H}</b><span>頭</span><span class="gap"></span><span class="lb">今年</span><b class="now">${s.N}</b><span>頭</span></div>`;
+  let head, art, side;
+  if (!ex) {
+    head = `<div>📊 グラフを みて、<b>よほう</b>を だそう！<span class="sub">カメムシの かずは、いつもの としと くらべて どうかな？</span></div>`;
+    art = barSVG(s0, S.level === "easy");
+    side = `${opts.map(([k, t]) => `<button class="btn" data-k="${k}">${t}</button>`).join("")}
+      <div class="note">へいねんの <b>はんぶん いか</b>＝すくない<br><b>2ばい いじょう</b>＝おおい<br>そのあいだ＝おなじ くらい</div>`;
+  } else if (!multi) {
+    head = `<div>📋 トラップの誘殺数から<b>発生予察</b>を判断せよ<span class="sub">カメムシの発生量は、平年と比べてどうか</span></div>`;
+    art = `<div class="stat one"><div class="srow"><span class="lb">平年値</span><b>${s0.H}</b><span>頭</span></div><div class="srow"><span class="lb">今年</span><b class="now">${s0.N}</b><span>頭</span></div></div>`;
+    side = opts.map(([k, t]) => `<button class="btn" data-k="${k}">${t}</button>`).join("");
+  } else {
+    head = `<div>📋 2種類の害虫について、それぞれ<b>発生予察</b>を判断せよ<span class="sub">平年と比べた発生量を、虫ごとに選ぶ</span></div>`;
+    art = `<div class="stat two">${q.sp.map((s, j) => statRow(s, (j ? "🔵 " : "🔴 ") + NAME[s.k])).join("")}</div>`;
+    side = q.sp.map((s, j) => `<div class="grp" data-j="${j}"><span class="gl">${j ? "🔵" : "🔴"} ${NAME[s.k]}</span>${opts.map(([k, t]) => `<button class="btn" data-k="${k}">${t}</button>`).join("")}</div>`).join("")
+      + `<button class="btn orange" id="ans" disabled>回答する</button>`;
+  }
+  mount(`<div class="qhead card">${head}</div>
+    <div class="body${multi ? " col" : ""}"><div class="art card">${art}</div><div class="side${multi ? " rows" : ""}" id="side">${side}</div></div>`);
+  const judge = (picks) => {
+    if (me !== S || S.lock) return; S.lock = true;
+    let allOK = true; const lines = [];
+    q.sp.forEach((s, j) => {
+      const good = picks[j] === s.cat; if (good) { add(full); S.yoOK++; } else allOK = false;
+      lines.push(`${good ? "⭕" : "❌"} ${multi ? NAME[s.k] + "：" : ""}${whyYo(s)}${multi && good ? `（+${full}）` : ""}`);
+    });
+    if (allOK) { LAB.sfx("ok"); LAB.toast(tx(`せいかい！（+80）`, `正解（+80）`), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
+    const head2 = multi ? "" : `${allOK ? tx("⭕ せいかい！", "⭕ 正解") : tx("❌ ざんねん", "❌ 不正解")}<br>`;
+    document.getElementById("side").className = "side";
+    document.getElementById("side").innerHTML = `<div class="msg ${allOK ? "ok" : "ng"}">${head2}${lines.join("<br>")}</div><button class="btn" id="nx">${tx("つぎへ ▶", "次へ ▶")}</button>`;
+    document.getElementById("nx").addEventListener("click", () => {
+      if (me !== S) return; LAB.sfx("tap");
+      if (++S.yoI < 3) yoCount(); else kTransition();
+    });
+  };
+  if (!multi) document.querySelectorAll("#side .btn").forEach(b => b.addEventListener("click", () => judge([b.dataset.k])));
+  else {
+    const picks = [null, null], ans = document.getElementById("ans");
+    document.querySelectorAll("#side .grp").forEach(gr => gr.querySelectorAll(".btn").forEach(b => b.addEventListener("click", () => {
+      if (me !== S || S.lock) return; LAB.sfx("tap");
+      picks[+gr.dataset.j] = b.dataset.k; gr.querySelectorAll(".btn").forEach(x => x.classList.toggle("sel", x === b));
+      ans.disabled = picks.some(p => p === null);
+    })));
+    ans.addEventListener("click", () => judge(picks));
+  }
+}
+
+/* ============ 後半：けんさかん ============ */
+function kTransition() {
+  const me = S; LAB.setInfo(tx("けんさ はじまり", "検査 開始"));
+  const body = S.level === "super"
+    ? `農薬ラベルの<b style="color:var(--red)">使用基準</b>と、農家の<b style="color:var(--red)">使用記録</b>を照合する業務。<br>基準に合わない記録を<b>1つ</b>選ぶ。すべて適合なら「違反なし」。`
+    : tx(`のうやくや ひりょうが、<br><b style="color:var(--red)">きまりどおり・ひょうじどおり</b>か しらべる しごとだよ。<br>ラベルと けんさの けっかを みて、<b>ごうかく</b> か <b>ふごうかく</b> を えらぼう！`,
+         `農薬や肥料が、<br><b style="color:var(--red)">法令・表示どおり</b>かを検査する業務。<br>ラベルと分析結果を照合し、<b>合格</b>か<b>不合格</b>かを判定せよ。`);
+  const title = S.level === "super" ? "🔍 ここから「防除日誌チェック」" : tx("🔍 ここから「けんさかん」！", "🔍 ここから「検査官」パート");
+  mount(`<div class="center" style="flex:1;flex-direction:column;gap:calc(var(--u)*2)">
+    <div class="card" style="max-width:min(92%,46em)"><div class="big">${title}</div>
+    <p style="font-size:calc(var(--u)*2.6);font-weight:700;line-height:1.7;margin:.6em 0 0">${body}</p></div>
+    <button class="btn orange" id="go">${tx("はじめる ▶", "開始 ▶")}</button></div>`);
+  document.getElementById("go").addEventListener("click", () => { if (me === S) { LAB.sfx("tap"); kQuestion(); } });
+}
+const r1 = v => Math.round(v * 10) / 10;
+const PRODS = [["ムシとまれ", "さっちゅうざい", "殺虫剤"], ["ビョウキなおれ", "さっきんざい", "殺菌剤"], ["ヤサイまもるん", "さっちゅうざい", "殺虫剤"]];
+function genK(level, type, pass) {
+  const q = { type, pass };
+  if (type === "diary") return genDiary(q);
+  if (type === "fert" && level === "hard") {
+    const badJ = pass ? -1 : LAB.randInt(0, 1);
+    q.comps = LAB.shuffle(["窒素", "りん酸", "加里"]).slice(0, 2).map((nm, j) => {
+      const G = LAB.pick([5, 8, 10, 12, 15]);
+      return { nm, G, A: r1(j === badJ ? G - LAB.rand(1.3, 2.0) : G + LAB.rand(0, 0.5)) };
+    });
+  } else if (type === "fert") {
+    q.N = LAB.pick([8, 10, 12, 15]);
+    if (pass) q.R = r1(q.N + (level === "easy" ? LAB.rand(0.2, 0.5) : LAB.rand(0.1, 0.5)));
+    else { const d = level === "easy" ? LAB.rand(3.5, 5) : LAB.rand(2.2, 3.0); q.R = r1(q.N - d); }
+  } else {
+    q.hasReg = true; q.hasUse = true;
+    if (!pass) { if (type === "reg") q.hasReg = false; else if (type === "use") q.hasUse = false; else { if (LAB.pick([0, 1])) q.hasReg = false; else q.hasUse = false; } }
+    q.crops = LAB.shuffle(CROPS).slice(0, 2); q.no = LAB.randInt(10000, 29999);
+    q.prod = LAB.pick(PRODS);
+  }
+  return q;
+}
+/* スーパー：防除日誌チェック。ラベル（作物ごとの希釈倍数・使用時期・使用回数）と、使用記録 4 行 */
+function genDiary(q) {
+  q.lab = LAB.shuffle(CROPS).slice(0, 3).map(c => ({ crop: c[0], dil: LAB.pick([500, 1000, 1500, 2000]), pre: LAB.pick([3, 7, 14, 21]), max: LAB.pick([2, 3]) }));
+  q.prod = LAB.pick(PRODS);
+  q.badIdx = q.pass ? -1 : LAB.randInt(0, 3);
+  const kind = LAB.pick(["crop", "dil", "pre", "max"]), outside = CROPS.map(c => c[0]).filter(n => !q.lab.some(l => l.crop === n));
+  q.rows = [0, 1, 2, 3].map(i => {
+    const L = LAB.pick(q.lab), r = { crop: L.crop, dil: L.dil, n: LAB.randInt(1, L.max), gap: L.pre + LAB.randInt(0, 8), L, bad: null };
+    if (i === q.badIdx) {
+      r.bad = kind;
+      if (kind === "crop") { r.crop = LAB.pick(outside); r.L = null; r.gap = LAB.randInt(7, 15); }
+      else if (kind === "dil") r.dil = L.dil / 2;
+      else if (kind === "pre") r.gap = L.pre - LAB.randInt(1, 2);
+      else r.n = L.max + 1;
+    }
+    const hv = new Date(2026, 5, 1 + LAB.randInt(10, 100)), us = new Date(hv); us.setDate(us.getDate() - r.gap);
+    r.harv = `${hv.getMonth() + 1}月${hv.getDate()}日`; r.use = `${us.getMonth() + 1}月${us.getDate()}日`;
+    return r;
+  });
+  return q;
+}
+function bagSVG(q, hl) {
+  return `<svg viewBox="0 0 320 400"><path d="M46,42 Q160,12 274,42 L288,82 L278,362 Q160,388 42,362 L32,82Z" fill="#c8a977" stroke="#7a5a2b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M52,52 Q160,24 268,52" fill="none" stroke="#7a5a2b" stroke-width="3" stroke-dasharray="6 6"/>
+    <text x="160" y="92" text-anchor="middle" font-size="30" font-weight="900" fill="#4e342e">ひりょう</text>
+    <rect x="58" y="108" width="204" height="226" rx="14" fill="#fff" stroke="#8d6e3f" stroke-width="3"/>
+    <text x="160" y="146" text-anchor="middle" font-size="21" font-weight="900" fill="#37474f">ようせい ひりょう</text>
+    <text x="160" y="172" text-anchor="middle" font-size="17" font-weight="700" fill="#546e7a">ほしょう せいぶん</text>
+    <rect x="68" y="186" width="184" height="88" rx="10" fill="#e3f2fd" stroke="${hl ? "#ffa000" : "#1976d2"}" stroke-width="${hl ? 6 : 3}" ${hl ? 'class="hlbox"' : ""}/>
+    <text x="160" y="244" text-anchor="middle" font-size="32" font-weight="900" fill="#0d47a1">ちっそ ${q.N}％</text>
+    <text x="160" y="310" text-anchor="middle" font-size="17" font-weight="700" fill="#546e7a">20kg（みほん）</text></svg>`;
+}
+/* ハード：保証成分量が 2 成分ある袋 */
+function bagSVG2(q) {
+  const rows = q.comps.map((c, j) => `<text x="80" y="${228 + j * 44}" font-size="26" font-weight="900" fill="#0d47a1">${c.nm}</text><text x="244" y="${228 + j * 44}" text-anchor="end" font-size="30" font-weight="900" fill="#0d47a1">${c.G}％</text>`).join("");
+  return `<svg viewBox="0 0 320 400"><path d="M46,42 Q160,12 274,42 L288,82 L278,362 Q160,388 42,362 L32,82Z" fill="#c8a977" stroke="#7a5a2b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M52,52 Q160,24 268,52" fill="none" stroke="#7a5a2b" stroke-width="3" stroke-dasharray="6 6"/>
+    <text x="160" y="92" text-anchor="middle" font-size="30" font-weight="900" fill="#4e342e">肥料</text>
+    <rect x="58" y="108" width="204" height="226" rx="14" fill="#fff" stroke="#8d6e3f" stroke-width="3"/>
+    <text x="160" y="150" text-anchor="middle" font-size="26" font-weight="900" fill="#37474f">保証成分量</text>
+    <rect x="68" y="184" width="184" height="104" rx="10" fill="#e3f2fd" stroke="#1976d2" stroke-width="3"/>${rows}
+    <text x="160" y="318" text-anchor="middle" font-size="17" font-weight="700" fill="#546e7a">20kg（見本）</text></svg>`;
+}
+function anaHTML(q) {
+  return `<table class="ana"><tr><th colspan="2">分析結果</th></tr><tr><th>成分</th><th>分析値</th></tr>${q.comps.map(c => `<tr><td>${c.nm}</td><td><b>${c.A.toFixed(1)}％</b></td></tr>`).join("")}</table>`;
+}
+function meterSVG(q, hl) {
+  const X = v => 20 + v * 15.5, ly = X(q.N), ry = X(q.R);
+  let t = ""; for (let v = 0; v <= 20; v += 5) t += `<path d="M${X(v)},86 v12" stroke="#37474f" stroke-width="3"/><text x="${X(v)}" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#37474f">${v}</text>`;
+  return `<svg viewBox="0 0 350 190" style="width:100%;height:auto;flex:none;background:#fff;border:3px solid #78909c;border-radius:14px">
+    <text x="175" y="24" text-anchor="middle" font-size="22" font-weight="900" fill="#0d47a1">ぶんせき けっか（ちっそ）</text>
+    <rect x="20" y="66" width="310" height="20" rx="8" fill="#eceff1" stroke="#37474f" stroke-width="3"/>
+    <rect x="20" y="66" width="${ry - 20}" height="20" rx="8" fill="#42a5f5"/>${t}
+    <path d="M${ly},58 V98" stroke="${hl ? "#ffa000" : "#d32f2f"}" stroke-width="${hl ? 6 : 4}" stroke-dasharray="6 4"/>
+    <text x="${Math.min(Math.max(ly, 70), 270)}" y="54" text-anchor="middle" font-size="19" font-weight="900" fill="#d32f2f">ひょうじ ${q.N}％</text>
+    <path d="M${ry},96 l-9,16 h18z" fill="#1565c0" opacity="0"/>
+    <text x="175" y="166" text-anchor="middle" font-size="34" font-weight="900" fill="#0d47a1">けっか ${q.R.toFixed(1)}％</text></svg>`;
+}
+function pLabelHTML(q, hl) {
+  const ex = LAB.expert, g = hl ? "glow" : "";
+  const reg = !q.hasReg ? "" : ex ? `<div class="sec"><b>登録番号</b><div class="no">農林水産省登録 第${q.no}号</div></div>`
+    : `<div class="sec ${g}"><b>とうろく ばんごう</b><div class="no">のうりんすいさんしょう とうろく<br>だい ${q.no} ごう</div><div class="sm">（農林水産省登録 第${q.no}号）</div></div>`;
+  const use = !q.hasUse ? "" : `<div class="sec ${g}"><b>${tx("つかえる さくもつ・つかいかた", "適用作物・使用方法")}</b><table><tr><th>${tx("さくもつ", "作物")}</th><th>${tx("うすめかた", "希釈倍数")}</th><th>${tx("つかえる かいすう", "使用回数")}</th></tr>${q.crops.map(c => `<tr><td>${cn(c[0])}</td><td>${fmtDil(c[1])}</td><td>${fmtTimes(c[2])}</td></tr>`).join("")}</table></div>`;
+  return `<div class="plabel"><div class="ph">${q.prod[0]}<small>${ex ? q.prod[2] + "（見本）" : q.prod[1] + "（みほん）"}</small></div>
+    <div class="pr">${tx("こうか：むしや びょうきを ふせぐ ための くすり です。<br>ちゅうい：ラベルを よく よんで つかいましょう。", "効果：害虫や病気を防ぐための薬剤。<br>注意：ラベルをよく読んで使用すること。")}</div>${reg}${use}</div>`;
+}
+function diaryLabelHTML(q) {
+  return `<div class="plabel"><div class="ph">${q.prod[0]}<small>${q.prod[2]}（見本）</small></div><div class="pr">使用基準（ラベル記載）</div>
+    <div class="sec"><table class="dz"><tr><th>適用作物</th><th>希釈倍数</th><th>使用時期</th><th>使用回数</th></tr>${q.lab.map(l => `<tr><td>${l.crop}</td><td>${l.dil}倍</td><td>収穫${l.pre}日前まで</td><td>${l.max}回以内</td></tr>`).join("")}</table></div></div>`;
+}
+const NUM = ["①", "②", "③", "④"];
+function diaryWhy(r) {
+  if (r.bad === "crop") return `「${r.crop}」はラベルの適用作物にない。適用外の作物には使用できない。`;
+  if (r.bad === "dil") return `希釈倍数が${r.dil}倍。ラベルは${r.L.dil}倍で、基準より濃い。`;
+  if (r.bad === "pre") return `収穫${r.gap}日前の使用。ラベルは「収穫${r.L.pre}日前まで」で、使用時期が遅い。`;
+  return `${r.n}回目の使用。ラベルは${r.L.max}回以内で、使用回数が超過している。`;
+}
+function kDiary(me, q) {
+  const recs = q.rows.map((r, i) => `<button class="btn rec" data-i="${i}"><b>${NUM[i]}</b> ${r.crop}／${r.dil}倍／使用 ${r.use} → 収穫 ${r.harv}／${r.n}回目</button>`).join("");
+  mount(`<div class="qhead card"><div>📒 ラベルの使用基準と使用記録を照合し、<b>基準に合わない記録</b>を1つ選べ<span class="sub">すべて適合していれば「違反なし」</span></div></div>
+    <div class="body"><div class="art card" style="padding:calc(var(--u)*.6)">${diaryLabelHTML(q)}</div>
+    <div class="side wide" id="side"><div class="note">農家の使用記録（防除日誌）</div>${recs}<button class="btn ok" data-i="-1">⭕ 違反なし</button></div></div>`);
+  document.querySelectorAll("#side .btn").forEach(b => b.addEventListener("click", () => {
+    if (me !== S || S.lock) return; S.lock = true;
+    const pick = +b.dataset.i, good = pick === q.badIdx;
+    document.querySelectorAll("#side .btn").forEach(x => { if (+x.dataset.i === q.badIdx) x.classList.add("pick-ok"); });
+    if (!good) b.classList.add("pick-ng");
+    if (good) { add(130); S.kOK++; LAB.sfx("ok"); LAB.toast("正解（+130）", true); } else { LAB.sfx("ng"); LAB.toast("不正解", false); }
+    const ans = q.pass ? "違反なし" : `${NUM[q.badIdx]}の記録`;
+    const why = q.pass ? "すべての記録が、ラベルの適用作物・希釈倍数・使用時期・使用回数に適合している。"
+      : `${NUM[q.badIdx]}：${diaryWhy(q.rows[q.badIdx])}` + (!good && pick >= 0 ? `<br>選んだ${NUM[pick]}は基準に適合している。` : !good ? "<br>違反のある記録が含まれていた。" : "");
+    document.getElementById("side").className = "side";
+    document.getElementById("side").innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? "⭕ 正解" : "❌ 不正解"}　答えは「${ans}」<br>${why}</div><button class="btn" id="nx">${S.kI < 3 ? "次へ ▶" : "結果を見る ▶"}</button>`;
+    document.getElementById("nx").addEventListener("click", () => { if (me !== S) return; LAB.sfx("tap"); if (++S.kI < 4) kQuestion(); else end(); });
+  }));
+}
+function kQuestion() {
+  const me = S, q = S.ks[S.kI], ex = LAB.expert; S.lock = false;
+  LAB.setInfo(tx(`けんさ ${S.kI + 1} / 4`, `検査 ${S.kI + 1} / 4`));
+  if (q.type === "diary") return kDiary(me, q);
+  const hl = S.level === "easy";
+  let head, art, extra = "";
+  if (q.type === "fert") {
+    head = ex ? `⚖️ 肥料の<b>保証成分量</b>と<b>分析値</b>を照合し、合否を判定せよ`
+      : `⚖️ ひりょうの ひょうじ と ぶんせき けっかを くらべて、<b>ごうかく？</b>` + (hl ? `<span class="sub">👀 みる ところ：ふくろの「ちっそ」と、けっかの かず</span>` : "");
+    if (q.comps) { art = `<div class="art card">${bagSVG2(q)}</div>`; extra = anaHTML(q); }
+    else { art = `<div class="art card">${bagSVG(q, hl)}</div>`; extra = meterSVG(q, hl); }
+  } else {
+    head = ex ? (q.type === "reg" ? `📋 この農薬ラベルに<b>登録番号</b>の表示はあるか`
+        : q.type === "use" ? `📋 <b>適用作物・使用方法</b>の表示はあるか` : `📋 <b>登録番号</b>と<b>適用作物・使用方法</b>の表示は適正か`)
+      : q.type === "reg" ? `📋 このラベルに <b>とうろく ばんごう</b> は ある？`
+      : q.type === "use" ? `📋 <b>つかえる さくもつ・つかいかた</b> は かいて ある？`
+      : `📋 <b>とうろく ばんごう</b> と <b>つかいかた</b>、りょうほう ちゃんと ある？`;
+    if (hl) head += `<span class="sub">👀 みる ところ：${q.type === "reg" ? "とうろく ばんごう" : q.type === "use" ? "つかえる さくもつ・つかいかた" : "とうろく ばんごうと つかいかた"}</span>`;
+    art = `<div class="art card" style="padding:calc(var(--u)*.6)">${pLabelHTML(q, hl)}</div>`;
+  }
+  mount(`<div class="qhead card"><div>${head}</div></div><div class="body">${art}
+    <div class="side" id="side">${extra}<button class="btn ok" data-p="1">⭕ ${tx("ごうかく", "合格")}</button><button class="btn bad" data-p="0">❌ ${tx("ふごうかく", "不合格")}</button></div></div>`);
+  document.querySelectorAll("#side .btn").forEach(b => b.addEventListener("click", () => {
+    if (me !== S || S.lock) return; S.lock = true;
+    const good = (b.dataset.p === "1") === q.pass;
+    document.querySelectorAll("#side .btn").forEach(x => { x.disabled = x !== b && (x.dataset.p === "1") !== q.pass; if ((x.dataset.p === "1") === q.pass) x.classList.add("pick-ok"); });
+    if (!good) b.classList.add("pick-ng");
+    if (good) { add(130); S.kOK++; LAB.sfx("ok"); LAB.toast(tx("せいかい！（+130）", "正解（+130）"), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
+    const side = document.getElementById("side");
+    side.innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? tx("⭕ せいかい！", "⭕ 正解") : tx("❌ ざんねん", "❌ 不正解")}　${tx("こたえは", "答えは")}「${q.pass ? tx("ごうかく", "合格") : tx("ふごうかく", "不合格")}」<br>${kWhy(q)}</div><button class="btn" id="nx">${S.kI < 3 ? tx("つぎへ ▶", "次へ ▶") : tx("けっかを みる ▶", "結果を見る ▶")}</button>`;
+    document.getElementById("nx").addEventListener("click", () => {
+      if (me !== S) return; LAB.sfx("tap");
+      if (++S.kI < 4) kQuestion(); else end();
+    });
+  }));
+}
+function kWhy(q) {
+  const ex = LAB.expert;
+  if (q.type === "fert") {
+    if (q.comps) {
+      if (q.pass) return "すべての成分で、分析値が保証成分量以上。表示どおりの肥料である。";
+      const c = q.comps.find(c => c.A < c.G);
+      return `${c.nm}の保証成分量は${c.G}％だが、分析値は${c.A.toFixed(1)}％で下回っている。`;
+    }
+    return q.pass ? `ひょうじ ${q.N}％ に たいして けっかは ${q.R.toFixed(1)}％。ひょうじ いじょう はいって いるよ。` : `ひょうじより すくない！ ${q.N}％ と かいて あるのに、${q.R.toFixed(1)}％ しか ないよ。`;
+  }
+  const reg = tx("とうろく ばんごうの ない のうやくは、うったり つかったり できないよ。", "登録番号のない農薬は、販売も使用もできない。");
+  const use = tx("つかえる さくもつや つかいかたが かいて ないと、あんぜんに つかえないよ。", "適用作物・使用方法の表示がないと、安全に使用できない。");
+  if (q.pass) return q.type === "reg" ? tx("とうろく ばんごうが ある。くにに みとめられた のうやくだよ。", "登録番号の表示がある。国に登録された農薬である。")
+    : q.type === "use" ? tx("つかえる さくもつと つかいかたが かいて あるよ。", "適用作物・使用方法が表示されている。")
+    : tx("とうろく ばんごうも、つかいかたも ちゃんと かいて あるよ。", "登録番号も適用作物・使用方法も表示されている。");
+  return (!q.hasReg ? reg : "") + (!q.hasUse ? use : "");
+}
+function end() {
+  const g = document.getElementById("game"); if (g) g.remove();
+  const sc = Math.min(1000, S.score), p = sc / 1000, stars = p >= .85 ? 3 : p >= .65 ? 2 : p >= .4 ? 1 : 0;
+  LAB.finish({ score: sc, stars,
+    message: LAB.expert
+      ? (stars === 3 ? "完璧！ 立派な発生予察員＆検査官！" : stars === 2 ? "お見事！ よくできました！" : stars === 1 ? "いい調子！ また挑戦してね" : "次はもっとできる！ もう一度どうぞ")
+      : (stars === 3 ? "かんぺき！ りっぱな よほうし ＆ けんさかん！" : stars === 2 ? "すごい！ よく できました！" : stars === 1 ? "いい ちょうし！ また ちょうせん してね" : "つぎは もっと できるよ！ もういちど どうぞ"),
+    detail: tx(`よほう ${S.yoOK} / ${S.yoTot} もん せいかい、けんさ ${S.kOK} / 4 もん せいかい`, `発生予察 ${S.yoOK} / ${S.yoTot} 問正解、検査 ${S.kOK} / 4 問正解`) });
+}
+
+LAB.init({
+  id: "kankyo", title: "むしの よほうし ＆ けんさかん", lab: "環境指導部", icon: "🔍", color: "#1565c0",
+  how: ["まえはん：わなに ついた カメムシを タッチして かぞえて、「よほう」を だそう！",
+        "うしろはん：ラベルと けんさの けっかを みて、「ごうかく」か「ふごうかく」を えらぼう！",
+        "ぜんぶで 7もん。あたると てんが ふえるよ。"],
+  tips: ["がいちゅうや びょうきが どれくらい でているかを しらべて、のうかさんに しらせる しごとを『はっせい よさつ』と いうよ。",
+         "わなに ついた むしを かぞえて、いつもの としと くらべるんだ。おおい ときは『ちゅういほう』を だすよ。",
+         "のうやくには、くにの『とうろく ばんごう』が ついて いるよ。つかえる さくもつや つかいかたも きまって いるんだ。",
+         "ひりょうの ふくろに かいてある せいぶんが、ほんとうに はいって いるかも けんさ して いるよ。"],
+  booth: "かんきょう しどうぶの てんじを みに いこう！",
+  onStart
+});
+</script></body></html>

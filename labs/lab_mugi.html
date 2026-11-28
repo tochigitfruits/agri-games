@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>むぎの みわけ めいじん</title><link rel="stylesheet" href="labs_common.css"><style>
+/* 黄色い色なので、文字は こい茶色にして読みやすくする */
+#labbar{color:#3a2a08}
+#labbar .ttl{font-size:calc(var(--u)*2.3)}
+#labbar .pill{background:rgba(255,255,255,.6)}
+#labbar .back{color:#6b4700;border:2px solid #6b4700}
+.overlay .lab{color:#3a2a08}
+.overlay h1{color:#8a5a00}
+.btn.sub{color:#8a5a00;border-color:#c68400}
+.overlay .booth{color:#6b4700}
+
+#mg{position:absolute;inset:0;display:flex;flex-direction:column}
+/* ---- 最初の「みわけかた」画面 ---- */
+.intro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.2);overflow:auto;background:linear-gradient(#fffbe0,#fdeeb0);
+  --ih:min(calc(var(--u)*32),31vh)}
+.intro h2{margin:0;font-size:calc(var(--u)*3.4);color:#8a5a00;text-align:center;line-height:1.25}
+.icards{display:flex;gap:calc(var(--u)*1.6);width:min(100%,calc(var(--u)*110));justify-content:center}
+.icard{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);background:#fff;
+  border:3px solid #e0b030;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*.8);text-align:center}
+.icard svg{height:var(--ih);width:calc(var(--ih)/3);display:block;overflow:visible}
+.icard .nm{font-weight:900;font-size:calc(var(--u)*2.5);line-height:1.2}
+.icard .nm small{display:block;font-size:.62em;font-weight:700;opacity:.8}
+.icard .rw{font-weight:900;font-size:calc(var(--u)*3.2);color:#c25e00;line-height:1.2}
+.icard .ds,.icard .to{text-wrap:balance}
+.icard .ds{font-weight:700;font-size:calc(var(--u)*2);line-height:1.35}
+.icard .to{font-weight:900;font-size:calc(var(--u)*2.1);background:#fff3c4;border-radius:1.2em;padding:.15em .8em;line-height:1.3}
+
+/* ---- あそぶ画面 ---- */
+.field{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#fffdf0 0%,#fdf0b8 60%,#f6dc86 100%)}
+.hud{position:absolute;left:calc(var(--u)*1.5);top:calc(var(--u)*1.2);display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;z-index:5}
+.hud span{background:#fff;border:3px solid #e0b030;border-radius:99px;padding:.1em .8em;font-weight:900;font-size:calc(var(--u)*2.2)}
+.guide{position:absolute;right:calc(var(--u)*1.5);top:calc(var(--u)*1.2);z-index:5;max-width:36%;text-align:right;font-weight:900;
+  font-size:calc(var(--u)*2);color:#8a5a00;line-height:1.4}
+.earwrap{position:relative;flex:0 0 auto;height:var(--eh,300px);width:calc(var(--eh,300px)/3);touch-action:none;cursor:grab;z-index:10;
+  transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--rot,0deg)) scale(var(--sc,1));transform-origin:50% 50%}
+.earwrap.zoom{width:calc(var(--eh,300px)*.78);aspect-ratio:80/54;height:auto}
+.earwrap.node{width:calc(var(--eh,300px)*.8);aspect-ratio:200/160;height:auto}
+.earwrap.zoom .earin,.earwrap.node .earin{background:#fffdf4;border:calc(var(--u)*.5) solid #c68400;border-radius:calc(var(--u)*1.6);overflow:hidden;box-sizing:border-box}
+.earwrap.zoom .earin svg{border-radius:calc(var(--u)*1.1)}
+.earwrap.settle{transition:transform .25s ease-out}
+.earwrap.fly{transition:transform .38s ease-in,opacity .38s;opacity:0;pointer-events:none}
+.earwrap.drag{cursor:grabbing;filter:drop-shadow(0 .6em .5em rgba(0,0,0,.28))}
+.earin{width:100%;height:100%;animation:earIn .45s cubic-bezier(.2,.9,.3,1.15)}
+.earin.shake{animation:labshake .3s 2}
+.earin svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+@keyframes earIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+.baskets{flex:0 0 auto;display:flex;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.3) calc(var(--u)*1.6) calc(var(--u)*1.6);
+  background:#d3a65c;border-top:calc(var(--u)*.6) solid #a1722a}
+.bk{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.6);
+  background:#fff6d6;border:4px solid #7a5416;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.9) calc(var(--u)*.8);
+  cursor:pointer;min-height:calc(var(--u)*11);font-family:inherit;color:#3a2a08;transition:transform .1s,box-shadow .1s,background .1s;
+  box-shadow:0 .3em 0 #7a5416}
+.bk .top{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.8)}
+.bk .em{font-size:calc(var(--u)*4.6);line-height:1}
+.bk .nm{font-weight:900;font-size:calc(var(--u)*2.1);line-height:1.2;text-wrap:balance}
+.bk .hint{display:flex;align-items:center;gap:calc(var(--u)*1);font-weight:900;font-size:calc(var(--u)*2.8);color:#b25e00;line-height:1.1}
+.mini{height:calc(var(--u)*10);width:calc(var(--u)*10*.4237);display:block;overflow:visible;flex:0 0 auto}
+.bk.hot{transform:scale(1.05);background:#fff;box-shadow:0 0 0 .4em rgba(245,124,0,.55),0 .3em 0 #7a5416}
+.bk.glow{animation:bkglow .45s ease-in-out infinite alternate}
+@keyframes bkglow{from{background:#fff6d6;box-shadow:0 0 0 .2em rgba(67,160,71,.5),0 .3em 0 #7a5416}
+  to{background:#d7f5d0;box-shadow:0 0 0 .7em rgba(67,160,71,.85),0 .3em 0 #7a5416}}
+.fb{position:absolute;z-index:20;right:calc(var(--u)*2);top:50%;transform:translateY(-50%);width:min(38%,calc(var(--u)*42));
+  display:flex;flex-direction:column;gap:calc(var(--u)*1);align-items:stretch;background:#fff;border-color:#e57373;text-align:left}
+.fb .fbt{font-weight:900;font-size:calc(var(--u)*2.5);line-height:1.5}
+.fb .fbt b{color:#c25e00}
+.fb .fbu{font-weight:700;font-size:calc(var(--u)*2.2);line-height:1.5;color:#5d4037}
+@media (max-aspect-ratio:1/1){.bk .top{flex-direction:column;gap:calc(var(--u)*.2)}.bk .nm{text-align:center}}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+
+/* ================= 穂の絵（SVG） =================
+   drawEar(kind, {seed, awnless, stem})  kind = "two" 二条大麦 / "six" 六条大麦 / "wheat" 小麦
+   viewBox は 100 x 300（stem:false のときは 100 x 236）。乱数は seed で固定なので ちらつかない。 */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const f1=n=>Math.round(n*10)/10;
+function drawEar(kind,o){
+  o=o||{}; const R=mulberry(o.seed||7); const stem=o.stem!==false; const H=stem?300:236;
+  const AW="#a87410", KS="#8f5f0c";
+  let a="",k="";
+  const awn=(x0,y0,x1,y1,cx,cy,w)=>`<path d="M${f1(x0)} ${f1(y0)} Q${f1(cx)} ${f1(cy)} ${f1(x1)} ${f1(y1)}" stroke-width="${w||1.1}"/>`;
+  const kern=(cx,cy,rx,ry,rot,fill)=>
+    `<g transform="rotate(${f1(rot)} ${f1(cx)} ${f1(cy)})"><ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${KS}" stroke-width="1"/>`+
+    `<path d="M${f1(cx)} ${f1(cy-ry+2)} L${f1(cx)} ${f1(cy+ry-2)}" stroke="#c48a1a" stroke-width=".9" fill="none"/>`+
+    `<ellipse cx="${f1(cx-rx*.35)}" cy="${f1(cy-ry*.25)}" rx="${f1(rx*.22)}" ry="${f1(ry*.45)}" fill="#fbe08a" opacity=".8"/></g>`;
+  let bodyBottom=222;
+  if(kind==="two"){
+    /* 二条大麦：左右に1列ずつ＝2列。ほそい。ながい のぎ。まん中に すきま */
+    const n=9,y0=212,st=14.5; bodyBottom=y0+11;
+    for(let i=0;i<n;i++){
+      const y=y0-i*st+(R()-.5)*.8;
+      for(const s of [-1,1]){
+        const cx=50+s*9.6;
+        const fan=(n-1-i)*2.5, ex=50+s*(11+fan+R()*3), ey=5+R()*9;
+        a+=awn(cx+s*1.2,y-9.5,ex,ey,cx+s*(1+fan*.35),(y+ey)/2+8);
+        k+=kern(cx,y,6.2,10.6,s*6,"#f2bf3a");
+      }
+    }
+    k+=kern(50,y0-n*st+10,4.6,9,0,"#f2bf3a");
+    a+=awn(50,y0-n*st+1,50+R()*4,8,50,60);
+  } else if(kind==="six"){
+    /* 六条大麦：6列。ぎっしり ふとい。ながい のぎが ふさふさ */
+    const n=10,y0=214,st=12; bodyBottom=y0+10;
+    const edge=[[21,-1,-20],[79,1,20]], side=[[30,-1,-10],[70,1,10]];
+    let ke="",ks="",kc="";
+    for(let i=0;i<n;i++){
+      const y=y0-i*st, fan=(n-1-i)*2;
+      ke+=edge.map(([x,s,r])=>kern(x,y-3,7,9,r,"#d49a26")).join("");
+      for(const [x,s,r] of side){
+        ks+=kern(x,y,9.6,10,r,"#f2c13e");
+        a+=awn(x+s*3,y-9,x+s*(6+fan)+(R()-.5)*3,4+R()*9,x+s*(3+fan*.3),(y+8)/2);
+      }
+      kc+=kern(50,y-6,10.2,10,0,"#f6cb4a");
+      const sg=i%2?1:-1;
+      a+=awn(50+sg*2,y-15,50+sg*(3+fan*.5)+(R()-.5)*3,3+R()*8,50+sg*(2+fan*.2),(y+6)/2);
+    }
+    k=ke+ks+kc;
+    k+=kern(50,y0-n*st-2,9,9,0,"#f6cb4a");
+  } else {
+    /* 小麦：丸くふっくらした つぶが たがいちがいに かさなる。のぎは みじかい（または ない） */
+    const n=11,y0=208,st=12.2; bodyBottom=y0+12;
+    const awnless=!!o.awnless;
+    k+=`<path d="M50 ${y0+8} L50 ${y0-n*st+6}" stroke="#b98a24" stroke-width="3" fill="none"/>`;
+    for(let i=n-1;i>=0;i--){
+      const s=i%2?1:-1, y=y0-i*st, cx=50+s*14;
+      k+=`<ellipse cx="${cx}" cy="${f1(y)}" rx="17" ry="11.6" fill="#eab444" stroke="${KS}" stroke-width="1"/>`;
+      for(const dx of [-8.4,0,8.4]){
+        k+=`<circle cx="${f1(cx+dx)}" cy="${f1(y+(dx===0?-1.2:1))}" r="5.9" fill="#f8dc8c" stroke="#b58420" stroke-width=".9"/>`;
+      }
+      if(!awnless) a+=awn(cx+s*10,y-10,cx+s*15+R()*2,y-23,cx+s*13,y-16,2);
+    }
+    const ty=y0-n*st+1;
+    k+=`<ellipse cx="50" cy="${f1(ty-4)}" rx="10" ry="13" fill="#eab444" stroke="${KS}" stroke-width="1"/>`+
+       `<circle cx="50" cy="${f1(ty-9)}" r="5.2" fill="#f8dc8c" stroke="#b58420" stroke-width=".9"/>`+
+       `<circle cx="50" cy="${f1(ty+0.5)}" r="5.2" fill="#f8dc8c" stroke="#b58420" stroke-width=".9"/>`;
+    if(!awnless) a+=awn(50,ty-15,51,ty-27,50,ty-21,1.6);
+  }
+  let st="";
+  if(stem){
+    st=`<path d="M50 ${bodyBottom-6} L50 300" stroke="#c99a2e" stroke-width="4.6" fill="none"/>`+
+       `<path d="M50 268 C60 264 78 252 90 232 C76 250 62 256 50 260 Z" fill="#dcc574" stroke="#a58a2a" stroke-width="1"/>`+
+       `<ellipse cx="50" cy="262" rx="3.6" ry="2.2" fill="#a9801f"/>`;
+  }
+  return `<svg class="ear" viewBox="0 0 100 ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+    st+`<g fill="none" stroke="${AW}" stroke-linecap="round">${a}</g>${k}</svg>`;
+}
+
+/* 穂の中ほど 1/3 だけを切り取った拡大図（super） */
+function drawZoom(kind,o){
+  const cy={two:156,six:160,wheat:148}[kind];
+  return drawEar(kind,o).replace('class="ear" viewBox="0 0 100 300"','class="ear" preserveAspectRatio="xMidYMid slice" viewBox="10 '+(cy-27)+' 80 54"');
+}
+/* 穂の 1 節の模式図（super）。文字なし。実る小穂は黄金色、実らない小穂は小さく白っぽい */
+function drawNode(kind){
+  const GOLD="#f2bf3a",KS="#8f5f0c",WH="#f6f1e2",WS="#c9c0a4";
+  const kn=(cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#f8dc8c" stroke="#b58420" stroke-width="1.4"/>`;
+  let b="";
+  const stem=(x,y)=>`<path d="M100 132 Q${(100+x)/2} ${(132+y)/2+8} ${x} ${y}" stroke="#a9801f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const fert=(x,rx,ry)=>stem(x,100-ry*0)+`<ellipse cx="${x}" cy="${100-ry}" rx="${rx}" ry="${ry}" fill="${GOLD}" stroke="${KS}" stroke-width="2"/>`+kn(x,100-ry,rx*.5,ry*.55,0);
+  const bare=(x)=>stem(x,98)+`<ellipse cx="${x}" cy="84" rx="9" ry="15" fill="${WH}" stroke="${WS}" stroke-width="1.6"/>`;
+  if(kind==="two") b=bare(46)+bare(154)+fert(100,22,40);
+  else if(kind==="six") b=fert(44,19,38)+fert(156,19,38)+fert(100,22,40);
+  else{
+    b=stem(100,100)+`<ellipse cx="100" cy="56" rx="30" ry="52" fill="${GOLD}" stroke="${KS}" stroke-width="2"/>`
+      +kn(88,30,9,11,-20)+kn(112,38,9,11,20)+kn(88,60,9,11,-20)+kn(112,68,9,11,20)+kn(100,88,9,11,0);
+  }
+  return `<svg class="ear" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    +`<rect x="8" y="132" width="184" height="12" rx="6" fill="#c99a2e" stroke="#8f6a14" stroke-width="2"/>`
+    +b+`<circle cx="100" cy="134" r="9" fill="#a9801f" stroke="#7a5416" stroke-width="2"/></svg>`;
+}
+
+/* ================= データ ================= */
+const KINDS={
+  two:  {name:"二条大麦",yomi:"にじょうおおむぎ",hint:"2れつ",emoji:"🍺",basket:"ビール",
+         rw:"つぶが 2れつ",ds:"ほそくて、ながい はり（のぎ）が ある",to:"🍺 ビール",
+         why:"つぶが 2れつ！ ほそくて、のぎが ながいよ。",use:"ビールの ざいりょうに なるよ。",
+         bx:"ビール",why2:"粒が 2 列。細身で、芒（のぎ）が長い。",use2:"用途：ビール。",node:"1 つの節に小穂が 3 つ、まん中の 1 つだけが実る ＝ 二条大麦。"},
+  six:  {name:"六条大麦",yomi:"ろくじょうおおむぎ",hint:"6れつ",emoji:"🍵",basket:"むぎちゃ・むぎごはん",
+         rw:"つぶが 6れつ",ds:"ぎっしり ふとい。のぎも ながい",to:"🍵 むぎちゃ・むぎごはん",
+         why:"つぶが 6れつ！ ぎっしり ふといよ。",use:"むぎちゃや むぎごはんに なるよ。",
+         bx:"麦茶・麦ごはん",why2:"粒が 6 列。太くて密で、芒も長い。",use2:"用途：麦茶・麦ごはん。",node:"1 つの節に小穂が 3 つ、3 つとも実る ＝ 六条大麦。"},
+  wheat:{name:"小麦",yomi:"こむぎ",hint:"まるい つぶ",emoji:"🍞",basket:"パン・うどん",
+         rw:"つぶが まるい",ds:"ふっくら まるい つぶ。のぎは みじかい（ない ことも）",to:"🍞 パン・うどん",
+         why:"つぶが まるくて、のぎが みじかいよ（ない ことも あるよ）。",use:"こなに して、パンや うどんに なるよ。",
+         bx:"パン・うどん",why2:"粒が丸く、互い違いに重なる。芒は短い（無い場合もある）。",use2:"用途：粉にしてパン・うどん。",node:"1 つの節に小穂が 1 つ、その中に粒が数個 ＝ 小麦。"}
+};
+const ORDER=["two","six","wheat"];
+/* レベルごとの設定。点は 1000 点満点（正解の加点 base＋れんぞく step×連続数（最大 cap）の合計。1000 で頭打ち） */
+const CFG={
+  easy:  {time:60,base:34,step:3,cap:20,pen:0, tilt:0, awnless:0,  intro:true, hint:"mini"},
+  normal:{time:60,base:24,step:2,cap:16,pen:10,tilt:1, awnless:.25,intro:true, hint:"text"},
+  hard:  {time:45,base:30,step:3,cap:20,pen:15,tilt:2, awnless:.4, intro:false,hint:""},
+  super: {time:45,base:30,step:3,cap:20,pen:20,tilt:2, awnless:.4, intro:false,hint:""}
+};
+
+/* ================= ゲーム本体 ================= */
+let gen=0,tms=[],S=null,timerObj=null;
+const later=(fn,ms)=>{const g=gen;const id=setTimeout(()=>{if(g===gen)fn();},ms);tms.push(id);return id;};
+const clearAll=()=>{tms.forEach(clearTimeout);tms=[];};
+const qs=(s)=>LAB.stage.querySelector(s);
+
+function addScore(d){S.score=Math.max(0,Math.min(1000,S.score+d));LAB.setScore(S.score);}
+
+function showIntro(){
+  const box=document.createElement("div"); box.className="intro";
+  box.innerHTML=`<h2>むぎの ほは、<span style="color:#c25e00">つぶの ならびかた</span>で みわけよう！</h2>
+    <div class="icards">${ORDER.map((k,i)=>{const K=KINDS[k];return `<div class="icard">${drawEar(k,{seed:11+i*5})}
+      <div class="nm">${K.name}<small>（${K.yomi}）</small></div><div class="rw">${K.rw}</div>
+      <div class="ds">${K.ds}</div><div class="to">${K.to}</div></div>`;}).join("")}</div>
+    <button class="btn orange" id="go">わかった！</button>`;
+  LAB.stage.append(box);
+  box.querySelector("#go").addEventListener("click",()=>{LAB.sfx("start");box.remove();startPlay();});
+}
+
+function startPlay(){
+  const lv=S.level, C=CFG[lv], X=LAB.expert;
+  const root=document.createElement("div"); root.id="mg";
+  root.innerHTML=`<div class="field"><div class="hud"><span id="hCount">${X?"仕分け 0 個":"しわけた 0こ"}</span><span id="hStreak">${X?"連続 0":"れんぞく 0"}</span></div>
+      <div class="guide">${X?"穂をかごへドラッグ<br>（かごのタップも可）":"ほを ドラッグして、かごへ！<br>（かごを タッチでも OK）"}</div></div>
+    <div class="baskets">${ORDER.map(k=>{const K=KINDS[k];
+      return `<button class="bk" data-k="${k}" type="button"><div class="top"><span class="em">${K.emoji}</span><span class="nm">${X?K.bx:K.basket}</span></div>`+
+        (C.hint?`<div class="hint">${C.hint==="mini"?drawEar(k,{seed:3,stem:false}).replace('class="ear"','class="mini"'):""}<span>${K.hint}</span></div>`:"")+`</button>`;}).join("")}</div>`;
+  LAB.stage.append(root);
+  root.querySelectorAll(".bk").forEach(b=>{
+    const go=()=>{ if(S&&!S.busy&&!S.over){LAB.sfx("tap");answer(b.dataset.k);} };
+    let down=false;
+    b.addEventListener("pointerdown",()=>{down=true;});
+    b.addEventListener("pointerleave",()=>{down=false;});
+    b.addEventListener("pointerup",()=>{ if(down){down=false;go();} });   // タッチでもマウスでも確実に反応
+    b.addEventListener("click",e=>{ if(e.detail===0)go(); });            // キーボード（Enter）用
+  });
+  layout();
+  S.busy=true; S.started=true;
+  timerObj=LAB.timer(C.time,null,end);
+  nextEar();
+}
+
+function layout(){
+  const f=qs(".field"); if(!f)return;
+  const h=Math.max(120,Math.min(f.clientHeight*0.95,f.clientWidth*1.2));
+  f.style.setProperty("--eh",Math.round(h)+"px");
+}
+window.addEventListener("resize",layout);
+
+function nextEar(){
+  if(!S||S.over)return;
+  const field=qs(".field"); if(!field)return;
+  if(!S.bag.length) S.bag=LAB.shuffle(ORDER);
+  const kind=S.bag.pop(), lv=S.level;
+  const seed=LAB.randInt(1,99999);
+  const C=CFG[lv];
+  const awnless=kind==="wheat"&&Math.random()<C.awnless;
+  const rot=C.tilt===2?LAB.rand(-16,16):C.tilt===1?LAB.rand(-7,7):0, sc=C.tilt===2?LAB.rand(.78,1.08):C.tilt===1?LAB.rand(.88,1.04):1;
+  let type="ear"; if(lv==="super"){const r=Math.random(); type=r<.4?"ear":r<.7?"zoom":"node";}
+  const ew=document.createElement("div"); ew.className="earwrap"+(type==="ear"?"":" "+type);
+  ew.style.setProperty("--rot",f1(rot)+"deg"); ew.style.setProperty("--sc",f1(sc*100)/100);
+  ew.innerHTML=`<div class="earin">${type==="zoom"?drawZoom(kind,{seed,awnless}):type==="node"?drawNode(kind):drawEar(kind,{seed,awnless})}</div>`;
+  field.append(ew);
+  S.cur={kind,ew,type}; S.busy=false;
+  bindDrag(ew);
+}
+
+function basketAt(x,y){
+  const bs=[...LAB.stage.querySelectorAll(".bk")]; if(!bs.length)return null;
+  for(const b of bs){const r=b.getBoundingClientRect(); if(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6)return b;}
+  const top=bs[0].getBoundingClientRect().top;
+  if(y>top-40){let best=null,bd=1e9;for(const b of bs){const r=b.getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=b;}}return best;}
+  return null;
+}
+function setHot(b){LAB.stage.querySelectorAll(".bk.hot").forEach(e=>{if(e!==b)e.classList.remove("hot");});if(b)b.classList.add("hot");}
+
+function bindDrag(ew){
+  let d=null;
+  ew.addEventListener("pointerdown",e=>{
+    if(!S||S.busy||S.over||d)return;
+    try{ew.setPointerCapture(e.pointerId);}catch(_){}
+    d={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};
+    ew.classList.remove("settle");ew.classList.add("drag");LAB.sfx("tap");
+    e.preventDefault();
+  });
+  ew.addEventListener("pointermove",e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.sx,dy=e.clientY-d.sy;
+    if(Math.hypot(dx,dy)>8)d.moved=true;
+    ew.style.setProperty("--dx",dx+"px");ew.style.setProperty("--dy",dy+"px");
+    setHot(basketAt(e.clientX,e.clientY));
+  });
+  const up=(e,cancel)=>{
+    if(!d||e.pointerId!==d.id)return;
+    const x=e.clientX,y=e.clientY,moved=d.moved; d=null;
+    ew.classList.remove("drag");setHot(null);
+    const b=(!cancel&&moved)?basketAt(x,y):null;
+    if(b&&S&&!S.busy&&!S.over){answer(b.dataset.k);}
+    else{ew.classList.add("settle");ew.style.setProperty("--dx","0px");ew.style.setProperty("--dy","0px");}
+  };
+  ew.addEventListener("pointerup",e=>up(e,false));
+  ew.addEventListener("pointercancel",e=>up(e,true));
+  ew.addEventListener("lostpointercapture",e=>{if(d&&e.pointerId===d.id)up(e,true);});
+}
+
+function flyTo(ew,b){
+  const r=ew.getBoundingClientRect(), br=b.getBoundingClientRect();
+  const cdx=parseFloat(ew.style.getPropertyValue("--dx"))||0, cdy=parseFloat(ew.style.getPropertyValue("--dy"))||0;
+  ew.classList.remove("drag","settle");
+  ew.classList.add("fly");
+  ew.style.setProperty("--dx",f1(cdx+(br.left+br.width/2)-(r.left+r.width/2))+"px");
+  ew.style.setProperty("--dy",f1(cdy+(br.top+br.height*.35)-(r.top+r.height/2))+"px");
+  ew.style.setProperty("--sc",".2");
+}
+
+function updateHud(){
+  const c=qs("#hCount"),s=qs("#hStreak");
+  if(c)c.textContent=LAB.expert?"仕分け "+S.count+" 個":"しわけた "+S.count+"こ"; if(s)s.textContent=(LAB.expert?"連続 ":"れんぞく ")+S.streak;
+}
+
+function answer(kind){
+  if(!S||S.busy||S.over||!S.cur)return;
+  S.busy=true;
+  const cur=S.cur, ew=cur.ew, ok=(kind===cur.kind), C=CFG[S.level], X=LAB.expert;
+  const bEl=qs('.bk[data-k="'+kind+'"]');
+  if(ok){
+    const gain=C.base+Math.min(S.streak*C.step,C.cap);
+    S.streak++; S.maxStreak=Math.max(S.maxStreak,S.streak); S.count++;
+    addScore(gain); updateHud();
+    LAB.sfx("ok"); LAB.toast((X?"正解 +":"せいかい！ +")+gain,true,700);
+    flyTo(ew,bEl);
+    bEl.classList.remove("pop"); void bEl.offsetWidth; bEl.classList.add("pop");
+    later(()=>{ew.remove();nextEar();},380);
+  }else{
+    S.streak=0; S.miss++;
+    const pen=C.pen>0;
+    if(pen)addScore(-C.pen);
+    updateHud();
+    LAB.sfx("ng"); LAB.toast(X?"不正解 −"+C.pen:pen?"ちがうよ −"+C.pen:"ちがうよ",false,1000);
+    ew.classList.remove("drag"); ew.classList.add("settle");
+    ew.style.setProperty("--dx","0px"); ew.style.setProperty("--dy","0px");
+    const inner=ew.querySelector(".earin"); inner.classList.remove("shake"); void inner.offsetWidth; inner.classList.add("shake");
+    const right=qs('.bk[data-k="'+cur.kind+'"]'); right.classList.add("glow");
+    const K=KINDS[cur.kind];
+    const fb=document.createElement("div"); fb.className="fb card pop";
+    fb.innerHTML=X?`<div class="fbt">これは <b>${K.name}</b>。<br>${K.why2}</div><div class="fbu">${K.use2}</div>`+
+      (S.level==="super"?`<div class="fbu">節のしくみ：${K.node}</div>`:"")+`<button class="btn orange" type="button">次へ ▶</button>`:
+      `<div class="fbt">これは <b>${K.name}</b>（${K.yomi}）。<br>${K.why}</div><div class="fbu">${K.use}</div><button class="btn orange" type="button">つぎへ ▶</button>`;
+    qs(".field").append(fb); S.fb=fb;
+    if(timerObj)timerObj.pause();
+    const done=()=>{
+      if(S.fb!==fb)return; S.fb=null; fb.remove(); right.classList.remove("glow");
+      if(timerObj)timerObj.resume();
+      ew.classList.remove("settle"); ew.classList.add("fly"); ew.style.setProperty("--dy","40px");
+      later(()=>{ew.remove();nextEar();},320);
+    };
+    fb.querySelector("button").addEventListener("click",()=>{LAB.sfx("tap");done();});
+    later(done,6000);
+  }
+}
+
+function end(){
+  if(!S||S.over)return;
+  S.over=true; clearAll();
+  const sc=Math.round(Math.min(1000,S.score));
+  const stars=sc>=850?3:sc>=650?2:sc>=400?1:0;
+  const msg=["つぎは もっと みわけられるよ！","いいぞ！ もういっかい やってみよう","すごい！ よく みわけられたね","むぎの みわけ めいじん！"][stars];
+  LAB.finish({score:sc,stars,message:msg,
+    detail:LAB.expert?`<b>${S.count}</b> 本を仕分け（最長連続：${S.maxStreak} 本・誤答 ${S.miss}）`:`<b>${S.count}</b>ほん しわけたよ！（いちばん ながい れんぞく：${S.maxStreak}ほん）`});
+}
+
+LAB.init({
+  id:"mugi", title:"むぎの みわけ めいじん", lab:"麦類研究室", icon:"🌾", color:"#f9a825",
+  how:["むぎの ほ（つぶの ふさ）が 1ほんずつ でてくるよ。","つぶの ならびかたを みて、ほを ドラッグして かごに いれよう！（かごを タッチしても OK）",
+       "2れつ → 🍺 ビール　／　6れつ → 🍵 むぎちゃ・むぎごはん　／　まるい つぶ → 🍞 パン・うどん","じかんいっぱいで いくつ しわけられるかな？（ハードいじょうは 45びょう）"],
+  tips:["二条大麦（にじょうおおむぎ）は つぶが 2れつ。ビールの ざいりょうに なるよ。とちぎは ぜんこくでも ゆうめいな さんち！",
+        "六条大麦（ろくじょうおおむぎ）は つぶが 6れつ。むぎちゃや むぎごはんに なるよ。",
+        "こむぎは こなに して、パンや うどんに なるよ。",
+        "むぎは あきに たねを まいて、ふゆを こして、はつなつに しゅうかく するよ。"],
+  booth:"六条大麦（ろくじょうおおむぎ）を いって、むぎちゃの かおりを たいけん しよう！",
+  onStart(level){
+    gen++; clearAll();
+    if(timerObj){timerObj.stop();timerObj=null;} LAB.stopTimer();
+    [...LAB.stage.children].forEach(e=>{if(!e.classList.contains("overlay")&&e.id!=="labtoast")e.remove();});
+    S={level,score:0,streak:0,maxStreak:0,count:0,miss:0,cur:null,busy:true,over:false,bag:[],fb:null,started:false};
+    LAB.setScore(0); LAB.setTime(CFG[level].time);
+    if(CFG[level].intro) showIntro(); else startPlay();
+  }
+});
+</script></body></html>
