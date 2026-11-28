@@ -61,13 +61,13 @@
 .info .irow{display:flex;align-items:center;gap:calc(var(--k)*1.2);flex-wrap:wrap}
 .info .no{background:var(--accent);color:#fff;border-radius:99px;padding:.1em .8em;font-size:calc(var(--k)*2.2);font-weight:900;white-space:nowrap}
 .info .ttl{font-size:calc(var(--k)*2.8);font-weight:900;color:var(--brown)}
-.info .desc{font-size:calc(var(--k)*3.1);font-weight:900;line-height:1.4}
+.info .desc{font-size:calc(var(--k)*3.1);font-weight:900;line-height:1.7}
 .info .bot{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--k)*1.5);margin-top:auto}
 .info .hint{font-size:calc(var(--k)*2.3);font-weight:700;color:#e65100;background:#fff3e0;border-radius:calc(var(--k)*1);padding:.25em .8em}
 .info .fb{flex:1;min-width:0}
-.info .badge{font-size:calc(var(--k)*2.9);font-weight:900}
+.info .badge{font-size:calc(var(--k)*2.9);font-weight:900;line-height:1.8}
 .info .badge.full{color:#2e7d32}.info .badge.half{color:#ef6c00}.info .badge.ng{color:#d32f2f}
-.info .why{font-size:calc(var(--k)*2.3);line-height:1.5;font-weight:700}
+.info .why{font-size:calc(var(--k)*2.3);line-height:1.9;font-weight:700}
 .info .next{flex:0 0 auto;font-size:calc(var(--k)*2.8)}
 .tbar{position:absolute;left:0;right:0;top:0;height:calc(var(--k)*.9);background:#eee}
 .tbar i{display:block;height:100%;width:100%;background:#d32f2f}
@@ -76,6 +76,17 @@
 <script src="labs_common.js"></script>
 <script>
 "use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));   // {漢字|よみ} → ruby
+// ハード・スーパー用：専門用語・習っていない漢字に自動でふりがなを付ける（長いことばから順に）
+const AR_DIC = { "活着期":"かっちゃくき","田植":"たうえ","直後":"ちょくご","低温":"ていおん","深水":"しんすい","浅水":"せんすい","落水":"らくすい","保温":"ほおん","保温力":"ほおんりょく",
+  "苗":"なえ","守":"まも","分げつ":"ぶんげつ","株元":"かぶもと","茎数":"けいすう","茎":"くき","増":"ふ","促":"うなが","水温":"すいおん","進":"すす","時期":"じき","確保":"かくほ",
+  "中干":"なかぼ","根":"ね","健全":"けんぜん","無効":"むこう","抑":"おさ","管理":"かんり","行":"おこな","幼穂形成期":"ようすいけいせいき","穂":"ほ","頃":"ころ","酸素":"さんそ","送":"おく","届":"とど","張":"は","続":"つづ",
+  "間断":"かんだん","出穂":"しゅっすい","開花期":"かいかき","開花":"かいか","最":"もっと","必要":"ひつよう","不足":"ふそく","大切":"たいせつ","保":"たも","高温":"こうおん","地温":"ちおん","登熟期":"とうじゅくき","太":"ふと","実":"み",
+  "収穫前":"しゅうかくまえ","収穫":"しゅうかく","機械":"きかい","固":"かた","田面":"たづら","軟":"やわ","予定":"よてい","水管理":"みずかんり","問":"もん","第":"だい","時間切":"じかんぎ","不正解":"ふせいかい","正解":"せいかい","惜":"お",
+  "部分点":"ぶぶんてん","方向":"ほうこう","適切":"てきせつ","最適":"さいてき","結果":"けっか","次":"つぎ","全問":"ぜんもん","完全":"かんぜん","再挑戦":"さいちょうせん","調子":"ちょうし","一度":"いちど","点":"てん","時間":"じかん","入":"" };
+delete AR_DIC["入"];
+const AR_RE = new RegExp(Object.keys(AR_DIC).sort((a, b) => b.length - a.length).join("|"), "g");
+const AR = t => t.replace(AR_RE, m => LAB.r(m, AR_DIC[m]));
 /* ---------- データ ---------- */
 const SOIL = 300;                       // 土の上の線（絵の座標）
 const LV = { deep: 52, shallow: 22, drain: 0, alt: 0, flow: 34 };
@@ -130,8 +141,25 @@ const SUP = [
     wrong:{ deep:NOWATER, shallow:NOWATER, alt:NOWATER, flow:NOWATER } }
 ];
 const EASY_PICK = [0,1,2,5], SUPER_PICK = [0,1,2,3,5,7], HARD_PICK = [0,1,2,4,7], HARD_OV = { 2:{ title:"中干し" }, 4:{ half:["deep"] }, 5:{ title:"高温時", correct:"deep", half:["shallow"], why:"水を入れかえて深水にし、地温を下げる。" } };
+/* ノーマル用（漢字かなまじり＋ふりがな）。場面の中身は SCENES と同じ */
+const N_TXT = [
+  { title:"{田植|たう}えのすぐ{後|あと}", desc:"小さな{苗|なえ}。まだ{寒|さむ}い日もあるよ", hint:"{寒|さむ}さから{守|まも}るには？",
+    why:"水のふとんで、{苗|なえ}を{寒|さむ}さから{守|まも}るよ",
+    wrong:{ shallow:"{浅|あさ}い水では、{寒|さむ}い日に{苗|なえ}が{寒|さむ}さに{負|ま}けてしまうよ。", drain:"水を{抜|ぬ}くと、{苗|なえ}を{寒|さむ}さから{守|まも}れなくなるよ。" } },
+  { title:"{株|かぶ}が{増|ふ}える時（{分|ぶん}げつ）", desc:"{根元|ねもと}から{茎|くき}が{増|ふ}えてきた！", hint:"{温|あたた}めると{茎|くき}が{増|ふ}えるよ",
+    why:"{浅|あさ}い水で{温|あたた}めると、{茎|くき}がよく{増|ふ}えるよ",
+    wrong:{ deep:"{深|ふか}い水だと{温|あたた}まりにくく、{茎|くき}が{増|ふ}えにくくなるよ。", drain:"今は{茎|くき}を{増|ふ}やしたい時。水を{抜|ぬ}くのはもう少し{後|あと}だよ。" } },
+  { title:"{茎|くき}が十分{増|ふ}えた", desc:"これ{以上|いじょう}{増|ふ}えすぎると{困|こま}るな…", hint:"{土|つち}を{乾|かわ}かして{根|ね}を{鍛|きた}えよう",
+    why:"「{中干|なかぼ}し」。{土|つち}を{乾|かわ}かして、{根|ね}を{丈夫|じょうぶ}にするよ",
+    wrong:{ deep:"今は水を入れる時ではないよ。", shallow:"今は水を入れる時ではないよ。" } },
+  null, null,
+  { title:"{収穫|しゅうかく}の{前|まえ}", desc:"{黄金色|こがねいろ}に{実|みの}った！ コンバインが入るよ", hint:"{機械|きかい}が入れる{土|つち}にするには？",
+    why:"土を{固|かた}めて、{機械|きかい}が入れるようにするよ",
+    wrong:{ deep:"水があると土が{軟|やわ}らかくて、コンバインが入れないよ。", shallow:"水があると土が{軟|やわ}らかくて、コンバインが入れないよ。" } }
+];
+const NAMEN = { deep: "{深|ふか}く入れる", shallow: "{浅|あさ}く入れる", drain: "水を{抜|ぬ}く" };
 const SKY = [["#bfe0f2","#e6f3fa"],["#a5dcf5","#e1f4fb"],["#86d0f3","#d6f0fb"],["#6ec6f2","#d0eefb"],["#ffb74d","#ffe8b0"],["#ffd966","#fff1c1"]];
-const SEASON = [{ n:"たうえ", k:"田植", ic:"🌱" }, { n:"なつ", k:"夏", ic:"☀️" }, { n:"あき", k:"秋", ic:"🌾" }];
+const SEASON = [{ n:"たうえ", k:"田植", kn:"{田植|たう}え", ic:"🌱" }, { n:"なつ", k:"夏", kn:"夏", ic:"☀️" }, { n:"あき", k:"秋", kn:"秋", ic:"🌾" }];
 /* いねの育ち（段階ごとの形） */
 const STAGE = [
   { n:4, h:96,  sp:.34, w:3.4, lean:.12, col:"#4fa83a" },
@@ -280,7 +308,8 @@ const ICON = k => {
 };
 
 /* ---------- ゲーム ---------- */
-let idx = 0, total = 0, fullN = 0, okN = 0, done = false, curLv = LV.shallow, raf = 0, token = 0, tm = null, level = "normal", scenes = SCENES, mode = null, exp = false, perQ = 160;
+let idx = 0, total = 0, fullN = 0, okN = 0, done = false, curLv = LV.shallow, raf = 0, token = 0, tm = null, level = "normal", scenes = SCENES, mode = null, exp = false, kj = false, perQ = 160;
+const T = t => exp ? R_(AR(t)) : R_(t);   // 表示用：ハード以上は自動ふりがな、ノーマルは {漢字|よみ}
 let E = {};
 
 function setWater(v) {
@@ -322,19 +351,20 @@ function backdrop(i) {
 function drawSeason(i) {
   E.season.innerHTML = SEASON.map((s, si) => {
     const sc = scenes.map((x, k) => x.season === si ? k : -1).filter(k => k >= 0);
-    return `<div class="seg${sc.includes(i) ? " on" : ""}" style="flex:${sc.length+1}"><span>${s.ic} ${exp ? s.k : s.n}</span><span class="dots">${
+    return `<div class="seg${sc.includes(i) ? " on" : ""}" style="flex:${sc.length+1}"><span>${s.ic} ${exp ? T(s.k) : kj ? R_(s.kn) : s.n}</span><span class="dots">${
       sc.map(k => `<i class="dot${k < i ? " done" : ""}${k === i ? " cur" : ""}"></i>`).join("")}</span></div>`;
   }).join("");
 }
-function qLabel(n) { return exp ? `第${n}問 / ${scenes.length}問` : `${n} / ${scenes.length} もんめ`; }
+function qLabel(n) { return exp ? `第${n}問 / ${scenes.length}問` : kj ? `${n} / ${scenes.length} 問目` : `${n} / ${scenes.length} もんめ`; }   // 上のバー用（ふりがななし）
+function qLabelR(n) { return exp ? T(qLabel(n)) : kj ? R_(`${n} / ${scenes.length} {問目|もんめ}`) : qLabel(n); }
 function showScene() {
   const S = scenes[idx]; done = false; E.info.classList.remove("answered");
   setMode(null); backdrop(S.sky); drawPlants(S.stage, false, false, false); setWater(curLv);
   E.plants.setAttribute("class", "grow");
   drawSeason(idx);
-  const hint = (level === "easy" || level === "normal") ? `<div class="hint">ヒント：${S.hint}</div>` : "";
-  E.info.querySelector(".cont").innerHTML = `<div class="irow"><span class="no">${qLabel(idx + 1)}</span><span class="ttl">${S.title}</span></div>
-<div class="desc">「${S.desc}」</div><div class="bot">${hint}</div>`;
+  const hint = (level === "easy" || level === "normal") ? `<div class="hint">${kj ? "ヒント：" : "ヒント："}${T(S.hint)}</div>` : "";
+  E.info.querySelector(".cont").innerHTML = `<div class="irow"><span class="no">${qLabelR(idx + 1)}</span><span class="ttl">${T(S.title)}</span></div>
+<div class="desc">「${T(S.desc)}」</div><div class="bot">${hint}</div>`;
   E.btns.forEach(b => { b.className = "btn wbtn"; if (level === "easy" && b.dataset.k === S.correct) b.classList.add("glow"); });
   if (exp) {
     const T = level === "super" ? 10 : 12;
@@ -343,7 +373,7 @@ function showScene() {
     tm = LAB.timer(T, left => { E.tbar.firstChild.style.width = (left / T * 100) + "%"; }, () => answer(null));
   } else { E.tbar.style.display = "none"; LAB.setInfo(qLabel(idx + 1)); }
 }
-const nm = k => exp ? NAMEK[k] : NAME[k];
+const nm = k => exp ? NAMEK[k] : kj ? NAMEN[k] : NAME[k];
 function answer(choice) {
   if (done) return; done = true;
   if (tm) { tm.stop(); tm = null; }
@@ -361,14 +391,24 @@ function answer(choice) {
   });
   let badge, why;
   if (exp) {
-    if (kind === "full") { badge = `⭕ 正解！ +${pts}点`; why = S.why; LAB.sfx("ok"); LAB.toast("正解！", true); }
+    if (kind === "full") { badge = `⭕ 正解！ +${pts}点`; why = S.why; LAB.sfx("ok"); LAB.toast(T("正解！"), true); }
     else if (kind === "half") {
       badge = `🔺 部分点 +${pts}点`;
-      why = `水を入れる方向は適切。ただし最適は「${nm(S.correct)}」。${S.why}`; LAB.sfx("ok"); LAB.toast("惜しい！", true);
+      why = `水を入れる方向は適切。ただし最適は「${nm(S.correct)}」。${S.why}`; LAB.sfx("ok"); LAB.toast(T("惜しい！"), true);
     } else {
       badge = kind === "time" ? "⏰ 時間切れ！" : "❌ 不正解";
       why = (kind === "ng" ? S.wrong[choice] + " " : "") + `正解は「${nm(S.correct)}」。${S.why}`;
-      LAB.sfx("ng"); LAB.toast(kind === "time" ? "時間切れ" : "不正解", false);
+      LAB.sfx("ng"); LAB.toast(T(kind === "time" ? "時間切れ" : "不正解"), false);
+    }
+  } else if (kj) {
+    if (kind === "full") { badge = `⭕ {正解|せいかい}！ +${pts}{点|てん}`; why = S.why; LAB.sfx("ok"); LAB.toast(T("{正解|せいかい}！"), true); }
+    else if (kind === "half") {
+      badge = `🔺 おしい！ +${pts}{点|てん}`;
+      why = `水を入れるのは{合|あ}っているよ。でもベストは「${nm(S.correct)}」。${S.why}`; LAB.sfx("ok"); LAB.toast("おしい！", true);
+    } else {
+      badge = kind === "time" ? "⏰ {時間切|じかんぎ}れ！" : "❌ {残念|ざんねん}…";
+      why = (kind === "ng" ? S.wrong[choice] + " " : "") + `{正|ただ}しくは「${nm(S.correct)}」。${S.why}`;
+      LAB.sfx("ng"); LAB.toast(T(kind === "time" ? "{時間切|じかんぎ}れ" : "{残念|ざんねん}…"), false);
     }
   } else if (kind === "full") { badge = `⭕ せいかい！ +${pts}てん`; why = S.why; LAB.sfx("ok"); LAB.toast("せいかい！", true); }
   else if (kind === "half") {
@@ -382,8 +422,8 @@ function answer(choice) {
   const last = idx === scenes.length - 1;
   E.info.classList.add("answered");
   const bot = E.info.querySelector(".bot");
-  bot.innerHTML = `<div class="fb pop"><div class="badge ${kind === "time" ? "ng" : kind}">${badge}</div><div class="why">${why}</div></div>
-<button class="btn orange next">${exp ? (last ? "結果を見る" : "次へ") : (last ? "けっかを みる" : "つぎへ")}</button>`;
+  bot.innerHTML = `<div class="fb pop"><div class="badge ${kind === "time" ? "ng" : kind}">${T(badge)}</div><div class="why">${T(why)}</div></div>
+<button class="btn orange next">${exp ? T(last ? "結果を見る" : "次へ") : kj ? R_(last ? "{結果|けっか}を見る" : "{次|つぎ}へ") : (last ? "けっかを みる" : "つぎへ")}</button>`;
   bot.querySelector(".next").addEventListener("click", () => { LAB.sfx("tap"); next(); });
 }
 function next() {
@@ -394,12 +434,11 @@ function next() {
 function end() {
   const N = scenes.length, all = fullN === N, bonus = all ? 40 : 0, score = Math.min(1000, total + bonus);
   const pct = score / 1000, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
-  LAB.finish(exp ? { score, stars,
-    message: ["再挑戦しよう！", "いい調子！ もう一度！", "よくできました！", "水管理マスター！"][stars],
-    detail: all ? "全問正解！ 全問正解ボーナス <b>+40</b>" : `${N}問中 <b>${okN}</b>問 正解（うち完全正解 ${fullN}問）` }
-  : { score, stars,
-    message: ["また ちょうせん してね！", "いい ちょうし！ もういちど！", "よく できました！", "たんぼの みずばん めいじん！"][stars],
-    detail: all ? "ぜんぶ せいかい！ ぜんもんせいかい ボーナス <b>+40</b>" : `${N}もんちゅう <b>${okN}</b>もん せいかい（うち ぴったり ${fullN}もん）` });
+  LAB.finish({ score, stars,
+    message: R_(exp ? ["{再挑戦|さいちょうせん}しよう！", "いい{調子|ちょうし}！ もう{一度|いちど}！", "よくできました！", "{水管理|みずかんり}マスター！"][stars]
+      : ["また{挑戦|ちょうせん}してね！", "いい{調子|ちょうし}！ もう{一度|いちど}！", "よくできました！", "田んぼの{水番|みずばん}{名人|めいじん}！"][stars]),
+    detail: R_(exp ? (all ? "{全問正解|ぜんもんせいかい}！ {全問正解|ぜんもんせいかい}ボーナス <b>+40</b>" : `${N}{問中|もんちゅう} <b>${okN}</b>{問|もん} {正解|せいかい}（うち{完全正解|かんぜんせいかい} ${fullN}{問|もん}）`)
+      : (all ? "全部{正解|せいかい}！ {全問正解|ぜんもんせいかい}ボーナス <b>+40</b>" : `${N}{問中|もんちゅう} <b>${okN}</b>{問|もん} {正解|せいかい}（うちぴったり ${fullN}{問|もん}）`)) });
 }
 function build() {
   cancelAnimationFrame(raf); token++; LAB.stopTimer(); tm = null;
@@ -407,8 +446,8 @@ function build() {
   [...st.children].forEach(c => { if (!c.classList.contains("overlay") && c.id !== "labtoast") c.remove(); });
   const root = LAB.el(`<div class="ine"><div class="season" id="season"></div>
 <div class="scene">${SVG}</div>
-<div class="side${keys.length > 3 ? " five" : ""}"><div class="lbl">${exp ? "水管理は？" : "みずを どうする？"}</div>
-${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${nm(k)}</span></button>`).join("")}</div>
+<div class="side${keys.length > 3 ? " five" : ""}"><div class="lbl">${exp ? T("水管理は？") : kj ? "水をどうする？" : "みずを どうする？"}</div>
+${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${R_(exp ? AR(nm(k)) : nm(k))}</span></button>`).join("")}</div>
 <div class="card info"><div class="tbar"><i></i></div><div class="cont" style="display:contents"></div></div></div>`);
   st.insertBefore(root, st.firstChild);
   const q = s => root.querySelector(s);
@@ -420,15 +459,15 @@ ${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${nm(k)}
 }
 LAB.init({
   id:"ine", title:"たんぼの みずばん", lab:"水稲研究室", icon:"🌾", color:"#0288d1",
-  how:["いねの そだち ぐあいを よく みてね。","たんぼの みずを「ふかく いれる」「あさく いれる」「みずを ぬく」などから えらぼう。","ぜんぶで 4〜6つの ばめん！ いねが げんきに そだつ ように みずを かえよう。"],
-  tips:["たんぼの みずは、いねの そだちに あわせて、ふかく したり、ぬいたり するよ。",
-        "なつに いちど みずを ぬく ことを『なかぼし』と いうよ。ねが じょうぶに なるんだ。",
-        "『とちぎの星』は、とちぎで うまれた おおつぶの おこめ。あつさにも つよいよ。",
-        "おこめは、いねの『ほ』に みのるよ。1つぶの たねから、たくさんの おこめが とれるんだ。"],
-  booth:"もみすり・せいまい たいけんに ちょうせん！",
+  how:["{稲|いね}の{育|そだ}ち{具合|ぐあい}をよく見てね。","{田|た}んぼの水を「{深|ふか}く入れる」「{浅|あさ}く入れる」「水を{抜|ぬ}く」などから{選|えら}ぼう。","{全部|ぜんぶ}で4〜6つの{場面|ばめん}！ {稲|いね}が元気に{育|そだ}つように水を{変|か}えよう。"].map(R_),
+  tips:["田んぼの水は、{稲|いね}の{育|そだ}ちに{合|あ}わせて、{深|ふか}くしたり、{抜|ぬ}いたりするよ。",
+        "夏に{一度|いちど}水を{抜|ぬ}くことを『{中干|なかぼ}し』と言うよ。{根|ね}が{丈夫|じょうぶ}になるんだ。",
+        "『とちぎの星』は、{栃木|とちぎ}で生まれた{大粒|おおつぶ}のお米。{暑|あつ}さにも強いよ。",
+        "お米は、{稲|いね}の『{穂|ほ}』に{実|みの}るよ。1{粒|つぶ}の{種|たね}から、たくさんのお米が{採|と}れるんだ。"].map(R_),
+  booth:R_("{籾摺|もみす}り・{精米|せいまい}{体験|たいけん}に{挑戦|ちょうせん}！"),
   onStart(lv) {
-    level = lv; exp = lv === "hard" || lv === "super"; idx = 0; total = 0; fullN = 0; okN = 0; curLv = LV.shallow; done = false; mode = null;
-    scenes = lv === "super" ? SUPER_PICK.map(i => SUP[i]) : lv === "hard" ? HARD_PICK.map(i => ({ ...SUP[i], ...(HARD_OV[i] || {}) })) : EASY_PICK.map(i => SCENES[i]);
+    level = lv; exp = lv === "hard" || lv === "super"; kj = LAB.kanji && !exp; idx = 0; total = 0; fullN = 0; okN = 0; curLv = LV.shallow; done = false; mode = null;
+    scenes = lv === "super" ? SUPER_PICK.map(i => SUP[i]) : lv === "hard" ? HARD_PICK.map(i => ({ ...SUP[i], ...(HARD_OV[i] || {}) })) : EASY_PICK.map(i => kj ? { ...SCENES[i], ...N_TXT[i] } : SCENES[i]);
     perQ = (1000 - 40) / scenes.length;
     build(); showScene();
   }

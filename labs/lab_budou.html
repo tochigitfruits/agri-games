@@ -61,6 +61,7 @@
 <script src="labs_common.js"></script>
 <script>
 "use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));   // {漢字|よみ} → ruby
 /* ============ ぶどうの てきりゅう めいじん ============ */
 const GW = 1.0, GH = 3.0, TAPER = 0.6;     // 房の理想の形（単位長）：上が広く下が細い逆三角〜円筒
 const R0 = 0.08;                            // 若い粒の半径
@@ -193,13 +194,14 @@ function metrics(alive, cfg, C, R, fin) {
   return { n, fin, off, smallLeft, scarLeft, bad, act, bal, worst, worstDir, pairs, iso, holes, gaps, cg: pairs + gaps };
 }
 const GRADE = {
-  S: { name: "秀", pct: 1.00, col: "#2e9e44", w: "みごとな ふさ！", wE: "見事な房" },
-  A: { name: "優", pct: 0.75, col: "#1976d2", w: "いい ふさ！", wE: "上々の房" },
-  B: { name: "良", pct: 0.45, col: "#ef6c00", w: "もうすこし！", wE: "もう一息" },
-  C: { name: "等外", pct: 0.15, col: "#d32f2f", w: "ざんねん…", wE: "残念" },
-  X: { name: "みかんせい", pct: 0, col: "#757575", w: "", wE: "" }
+  S: { name: "秀", pct: 1.00, col: "#2e9e44", w: "みごとな ふさ！", wN: "{見事|みごと}な{房|ふさ}！", wE: "{見事|みごと}な{房|ふさ}" },
+  A: { name: "優", pct: 0.75, col: "#1976d2", w: "いい ふさ！", wN: "いい{房|ふさ}！", wE: "{上々|じょうじょう}の{房|ふさ}" },
+  B: { name: "良", pct: 0.45, col: "#ef6c00", w: "もうすこし！", wN: "もう{少|すこ}し！", wE: "もう{一息|ひといき}" },
+  C: { name: "等外", pct: 0.15, col: "#d32f2f", w: "ざんねん…", wN: "{残念|ざんねん}…", wE: "{残念|ざんねん}" },
+  X: { name: "みかんせい", pct: 0, col: "#757575", w: "", wN: "", wE: "" }
 };
 const BAND_K = ["うえ", "まんなか", "した"], BAND_E = ["上", "中", "下"];
+const nmFuse = k => k === "X" ? "{未完成|みかんせい}" : GRADE[k].name;
 function gradeOf(m, cfg) {
   if (m.off === 0 && m.bad === 0 && m.bal <= cfg.balTol + 1e-9 && m.cg <= cfg.cgTol) return "S";
   if (m.off <= 2 && m.bad <= 1 && m.bal <= cfg.balTol * 1.6 + 1e-9) return "A";
@@ -207,29 +209,29 @@ function gradeOf(m, cfg) {
   return "C";
 }
 // 理由（みじかい ことば）と ヒント（1 行）
-function reasonsOf(m, cfg, E) {
+function reasonsOf(m, cfg, E, X) {   // E＝漢字で書く / X＝ハード以上（ことばづかいがかたい）
   const r = [], hint = [];
   const bn = (E ? BAND_E : BAND_K)[m.worst];
-  if (m.bad > 0) { r.push(E ? (m.scarLeft ? "小粒・傷粒が残存" : "小粒が残存") : (m.scarLeft ? "小粒・きずが のこってる" : "小粒が のこってる")); hint.push("小粒や きずの つぶを ぜんぶ とろう"); }
+  if (m.bad > 0) { r.push(X ? (m.scarLeft ? "{小粒|こつぶ}・{傷粒|きずつぶ}が{残存|ざんぞん}" : "{小粒|こつぶ}が{残存|ざんぞん}") : E ? (m.scarLeft ? "{小粒|こつぶ}・{傷|きず}が{残|のこ}ってる" : "{小粒|こつぶ}が{残|のこ}ってる") : (m.scarLeft ? "小粒・きずが のこってる" : "小粒が のこってる")); hint.push(E ? "{小粒|こつぶ}や{傷|きず}の{粒|つぶ}を全部{取|と}ろう" : "小粒や きずの つぶを ぜんぶ とろう"); }
   if (m.off > 0) {
     const over = m.n > cfg.hi;
-    r.push(E ? (over ? "粒数が多い" : "粒数が少ない") : (over ? "かずが おおい" : "かずが すくない"));
-    hint.push(over ? `あと ${m.off}つぶ とると よかったよ` : `${m.off}つぶ とりすぎ。のこそうね`);
+    r.push(X ? (over ? "{粒数|りゅうすう}が多い" : "{粒数|りゅうすう}が少ない") : E ? (over ? "数が多い" : "数が少ない") : (over ? "かずが おおい" : "かずが すくない"));
+    hint.push(E ? (over ? `あと ${m.off}{粒|つぶ}取るとよかったよ` : `${m.off}{粒|つぶ}取りすぎ。{残|のこ}そうね`) : (over ? `あと ${m.off}つぶ とると よかったよ` : `${m.off}つぶ とりすぎ。のこそうね`));
   }
   if (m.bal > cfg.balTol + 1e-9) {
     r.push(E ? `${bn}が${m.worstDir > 0 ? "多い" : "少ない"}` : `${bn}が ${m.worstDir > 0 ? "おおい" : "すくない"}`);
-    hint.push(m.worstDir > 0 ? `${bn}の つぶを もうすこし とろう` : `${bn}の つぶを もうすこし のこそう`);
+    hint.push(E ? (m.worstDir > 0 ? `${bn}の{粒|つぶ}をもう{少|すこ}し{取|と}ろう` : `${bn}の{粒|つぶ}をもう{少|すこ}し{残|のこ}そう`) : (m.worstDir > 0 ? `${bn}の つぶを もうすこし とろう` : `${bn}の つぶを もうすこし のこそう`));
   }
   if (m.cg > cfg.cgTol) {
-    if (m.pairs > 0) { r.push(E ? "過密" : "こみすぎ"); hint.push("くっついた つぶは どちらか とろう"); }
-    if (m.gaps > 0) { r.push(E ? "隙間" : "すきま"); hint.push("おおきな すきまが できないように とろう"); }
+    if (m.pairs > 0) { r.push(X ? "{過密|かみつ}" : E ? "{混|こ}みすぎ" : "こみすぎ"); hint.push(E ? "くっついた{粒|つぶ}はどちらか{取|と}ろう" : "くっついた つぶは どちらか とろう"); }
+    if (m.gaps > 0) { r.push(E ? "{隙間|すきま}" : "すきま"); hint.push(E ? "大きな{隙間|すきま}ができないように{取|と}ろう" : "おおきな すきまが できないように とろう"); }
   }
   return { reasons: r, hint: hint[0] || "ぴったり！" };
 }
 function judge(alive, cfg, C, R) {
-  const fin = simulate(alive, R), m = metrics(alive, cfg, C, R, fin), E = LAB.expert;
-  const grade = gradeOf(m, cfg), rs = reasonsOf(m, cfg, E);
-  return Object.assign(m, { fin, grade, pct: GRADE[grade].pct, reasons: rs.reasons, hint: rs.hint });
+  const fin = simulate(alive, R), m = metrics(alive, cfg, C, R, fin), E = LAB.kanji, X = LAB.expert;
+  const grade = gradeOf(m, cfg), rs = reasonsOf(m, cfg, E, X), rk = reasonsOf(m, cfg, true, X);   // rk＝結果画面用（全レベル漢字）
+  return Object.assign(m, { fin, grade, pct: GRADE[grade].pct, reasons: rs.reasons, hint: rs.hint, reasonsK: rk.reasons, hintK: rk.hint });
 }
 
 /* ---------- 絵 ---------- */
@@ -346,7 +348,7 @@ function setCounts() {
   if (cfg.coach === "exact") {
     P.coach.textContent = n > cfg.hi ? `あと ${n - cfg.hi}つぶ とろう！` : n < cfg.lo ? `とりすぎ！ ${cfg.lo - n}つぶ もどそう` : "ちょうど いい かず！ かたちも みてね";
   } else if (cfg.coach === "light") {
-    P.coach.textContent = n > cfg.hi + 8 ? "まだ たくさん あるよ" : n > cfg.hi ? "もうすこし かな" : n < cfg.lo ? "ちょっと とりすぎかも" : "いい かんじ！ かたちも みてね";
+    P.coach.innerHTML = R_(n > cfg.hi + 8 ? "まだたくさんあるよ" : n > cfg.hi ? "もう{少|すこ}しかな" : n < cfg.lo ? "ちょっと{取|と}りすぎかも" : "いい{感|かん}じ！ {形|かたち}も見てね");
   }
   P.undo.disabled = !G.lastRemoved;
 }
@@ -374,28 +376,29 @@ function preview() {
 }
 function updatePrevBtn() {
   const bt = G.panel.prev;
-  bt.innerHTML = LAB.expert ? `肥大後を確認<small>残り ${G.prevLeft} 回</small>`
-    : `おおきく なったら？<small>${G.prevLeft === Infinity ? "なんかいでも OK" : "あと " + G.prevLeft + "かい"}</small>`;
+  bt.innerHTML = R_(LAB.expert ? `{肥大後|ひだいご}を{確認|かくにん}<small>{残|のこ}り ${G.prevLeft} {回|かい}</small>`
+    : LAB.kanji ? `大きくなったら？<small>${G.prevLeft === Infinity ? "{何回|なんかい}でも OK" : "あと " + G.prevLeft + " {回|かい}"}</small>`
+    : `おおきく なったら？<small>${G.prevLeft === Infinity ? "なんかいでも OK" : "あと " + G.prevLeft + "かい"}</small>`);
   bt.disabled = G.prevLeft <= 0;
   bt.style.display = G.cfg.prev === 0 ? "none" : "";
 }
 function pillText(left) {
   const s = Math.max(0, Math.ceil(left));
-  return LAB.expert ? `${G.ci + 1} / ${G.nC} 房目 ｜ 残り ${s} 秒` : `${G.ci + 1} / ${G.nC} ふさめ ｜ のこり ${s} びょう`;
+  return LAB.kanji ? `${G.ci + 1} / ${G.nC} 房目 ｜ 残り ${s} 秒` : `${G.ci + 1} / ${G.nC} ふさめ ｜ のこり ${s} びょう`;
 }
-function idxText() { return LAB.expert ? `${G.ci + 1} / ${G.nC} 房目` : `${G.ci + 1} / ${G.nC} ふさめ`; }
+function idxText() { return LAB.kanji ? `${G.ci + 1} / ${G.nC} {房|ふさ}目` : `${G.ci + 1} / ${G.nC} ふさめ`; }
 function runningScore() { let s = 0; G.results.forEach(r => { if (r) s += r.pct; }); return Math.round(900 * s / G.nC); }
 
 const orderOf = cl => cl.berries.slice().sort((a, b) => ((a.kind !== "n") - (b.kind !== "n")) || a.z - b.z);   // 小粒・傷粒は 上に かさねて 見えやすく
 /* 新しい房を はじめる */
 function startCluster(i) {
-  const g = G, cfg = g.cfg, E = LAB.expert;
+  const g = G, cfg = g.cfg;
   const cl = buildCluster(cfg, rng((Math.random() * 1e9) | 0));
   g.clusters[i] = cl; g.cl = cl; g.ci = i; Object.assign(g, cl);
   g.order = orderOf(cl);
   g.total = cl.berries.length; g.phase = "play"; g.falls = []; g.puffs = []; g.lastRemoved = null;
   g.prevLeft = cfg.prev; g.prevUntil = 0; g.prevStart = 0;
-  g.idxEl.textContent = idxText(); g.idxEl.style.background = ""; g.gradeEl.classList.remove("show");
+  g.idxEl.innerHTML = R_(idxText()); g.idxEl.style.background = ""; g.gradeEl.classList.remove("show");
   g.zone.style.left = (cfg.lo / g.total * 100) + "%"; g.zone.style.width = ((cfg.hi - cfg.lo) / g.total * 100) + "%";
   g.panel.done.disabled = false; updatePrevBtn(); setCounts();
   if (g.left != null) document.getElementById("labtime").textContent = pillText(g.left);
@@ -403,16 +406,16 @@ function startCluster(i) {
 /* 「この ふさは できあがり！」：評価して 1 秒 見せる */
 function finishCluster() {
   const g = G; if (!g || g.phase !== "play") return;
-  const E = LAB.expert, last = g.ci === g.nC - 1;
+  const E = LAB.kanji, X = LAB.expert, last = g.ci === g.nC - 1;
   g.phase = "grow"; g.prevUntil = 0; g.note.classList.remove("show");
   const res = judge(aliveList(), g.cfg, g, g.R);
   res.fin.byId = {}; res.fin.forEach(f => { res.fin.byId[f.id] = f; });
   g.res = res; g.cl.res = res; g.cl.done = true; g.t0 = performance.now();
   g.results[g.ci] = res; if (last) { g.leftAtEnd = g.left; LAB.stopTimer(); }
   [g.panel.prev, g.panel.undo, g.panel.done].forEach(b => { b.disabled = true; });
-  const gr = GRADE[res.grade], showHint = !E && (g.level === "easy" || g.level === "normal");
+  const gr = GRADE[res.grade], showHint = !X && (g.level === "easy" || g.level === "normal");
   g.gradeEl.style.background = gr.col;
-  g.gradeEl.innerHTML = `<div class="g">${gr.name}</div><div class="w">${E ? gr.wE : gr.w}</div>${showHint ? `<div class="h">${res.hint}</div>` : ""}`;
+  g.gradeEl.innerHTML = `<div class="g">${gr.name}</div><div class="w">${R_(X ? gr.wE : E ? gr.wN : gr.w)}</div>${showHint ? `<div class="h">${R_(res.hint)}</div>` : ""}`;
   g.gradeEl.classList.add("show");
   LAB.setScore(runningScore()); LAB.sfx(res.grade === "S" || res.grade === "A" ? "ok" : "ng");
   setTimeout(() => { if (G !== g || g.phase !== "grow") return; if (last || g.timeUp) toResult(); else startCluster(g.ci + 1); }, EVAL_MS);
@@ -423,45 +426,47 @@ function calcTotal() {
   const bonus = all ? 100 * clamp((G.leftAtEnd || 0) / G.cfg.time, 0, 1) : 0;
   return { all, bonus: Math.round(bonus), score: Math.round(900 * s / G.nC + bonus) };
 }
-function rowText(r, i, E, withHint) {
-  const nm = E ? `${i + 1}房目` : `${i + 1}ふさめ`;
-  if (!r) return `${nm} <b style="color:${GRADE.X.col}">みかんせい</b>`;
-  return `${nm} <b style="color:${GRADE[r.grade].col}">${GRADE[r.grade].name}</b>${r.reasons.length ? `（${r.reasons.map(x => `<span style="white-space:nowrap">${x}</span>`).join("・")}）` : ""}`
-    + (withHint && r.hint ? `<div class="hint">${r.hint}</div>` : "");
+function rowText(r, i, E, withHint, fin) {   // fin＝結果画面（全レベル漢字）
+  const nm = E ? `${i + 1}{房|ふさ}目` : `${i + 1}ふさめ`;
+  const rs = fin ? r && r.reasonsK : r && r.reasons, hn = fin ? r && r.hintK : r && r.hint;
+  if (!r) return R_(`${nm} <b style="color:${GRADE.X.col}">${E ? "{未完成|みかんせい}" : "みかんせい"}</b>`);
+  return R_(`${nm} <b style="color:${GRADE[r.grade].col}">${GRADE[r.grade].name}</b>${rs.length ? `（${rs.map(x => `<span style="white-space:nowrap">${x}</span>`).join("・")}）` : ""}`
+    + (withHint && hn ? `<div class="hint">${hn}</div>` : ""));
 }
 function viewCluster(i) {
   const g = G, cl = g.clusters[i]; if (!cl) return;
   g.cl = cl; g.ci = i; Object.assign(g, cl); g.order = orderOf(cl); g.falls = []; g.puffs = [];
   const r = g.results[i], gr = GRADE[r ? r.grade : "X"];
-  g.idxEl.textContent = `${i + 1}${LAB.expert ? "房目" : "ふさめ"} ${gr.name}`; g.idxEl.style.background = gr.col;
+  g.idxEl.innerHTML = R_(`${i + 1}${LAB.kanji ? "{房|ふさ}目" : "ふさめ"} ${r ? gr.name : LAB.kanji ? "{未完成|みかんせい}" : gr.name}`); g.idxEl.style.background = gr.col;
   g.panelEl.querySelectorAll(".bd-row").forEach(e => e.classList.toggle("sel", +e.dataset.i === i));
 }
 function toResult() {
   const g = G; if (!g || g.phase === "result") return;
-  const E = LAB.expert, cfg = g.cfg;
+  const E = LAB.kanji, X = LAB.expert, cfg = g.cfg;
   LAB.stopTimer(); g.phase = "result"; g.note.classList.remove("show"); g.gradeEl.classList.remove("show");
   const tot = calcTotal(); g.total1000 = tot.score;
   LAB.setScore(tot.score); LAB.setInfo(E ? "結果" : "けっか");
   const nDone = g.results.filter(Boolean).length;
   LAB.sfx(nDone === g.nC && g.results.every(r => r && r.grade === "S") ? "ok" : "ng");
-  const showHint = !E && (g.level === "easy" || g.level === "normal");
+  const showHint = !X && (g.level === "easy" || g.level === "normal");
   let rows = ""; for (let i = 0; i < g.nC; i++) rows += `<button class="bd-row" data-i="${i}"${g.clusters[i] && (g.results[i]) ? "" : " disabled"}>${rowText(g.results[i], i, E, showHint)}</button>`;
-  const bonusTxt = tot.all ? (E ? `残り時間ボーナス +${tot.bonus}` : `のこり じかん ボーナス +${tot.bonus}`) : (E ? "未完成の房があるため時間ボーナスなし" : "みかんせいが あるので じかんボーナスは なし");
-  g.panelEl.innerHTML = `<div class="bd-res card"><div class="t1">${E ? "結果" : "けっか"}</div><div class="bd-rows">${rows}</div>
-    <div class="sub">${E ? "合計" : "ごうけい"} <b>${tot.score}</b> ${E ? "点" : "てん"}<br><small>${bonusTxt}</small></div>
-    <button class="btn orange" id="bd-next">${E ? "次へ" : "つぎへ"}</button></div>`;
+  const bonusT = k => tot.all ? (k ? `{残|のこ}り{時間|じかん}ボーナス +${tot.bonus}` : `のこり じかん ボーナス +${tot.bonus}`) : (k ? (X ? "{未完成|みかんせい}の{房|ふさ}があるため{時間|じかん}ボーナスなし" : "{未完成|みかんせい}があるので{時間|じかん}ボーナスはなし") : "みかんせいが あるので じかんボーナスは なし");
+  const bonusTxt = R_(bonusT(E));
+  g.panelEl.innerHTML = `<div class="bd-res card"><div class="t1">${E ? R_("{結果|けっか}") : "けっか"}</div><div class="bd-rows">${rows}</div>
+    <div class="sub">${E ? R_("{合計|ごうけい}") : "ごうけい"} <b>${tot.score}</b> ${E ? R_("{点|てん}") : "てん"}<br><small>${bonusTxt}</small></div>
+    <button class="btn orange" id="bd-next">${E ? R_("{次|つぎ}へ") : "つぎへ"}</button></div>`;
   g.panelEl.querySelectorAll(".bd-row").forEach(e => e.addEventListener("click", () => { LAB.sfx("tap"); viewCluster(+e.dataset.i); }));
   let vi = -1; g.results.forEach((r, i) => { if (r) vi = i; });
-  if (vi >= 0) viewCluster(vi); else { g.idxEl.textContent = `${g.ci + 1}${E ? "房目" : "ふさめ"} ${GRADE.X.name}`; g.idxEl.style.background = GRADE.X.col; }
+  if (vi >= 0) viewCluster(vi); else { g.idxEl.innerHTML = R_(`${g.ci + 1}${E ? "{房|ふさ}目" : "ふさめ"} ${E ? "{未完成|みかんせい}" : GRADE.X.name}`); g.idxEl.style.background = GRADE.X.col; }
   g.panelEl.querySelector("#bd-next").addEventListener("click", () => {
     LAB.sfx("tap");
     const ratio = tot.score / 1000, stars = ratio >= 0.85 ? 3 : ratio >= 0.65 ? 2 : ratio >= 0.4 ? 1 : 0;
-    const lines = []; for (let i = 0; i < g.nC; i++) lines.push(rowText(g.results[i], i, E, showHint));
-    const det = `${E ? cfg.nameE : cfg.name}：${g.nC}${E ? "房" : "ふさ"}` + `<div style="text-align:left;display:inline-block;line-height:1.7;margin-top:.3em">${lines.map(l => `<div>${l}</div>`).join("")}</div>`
-      + `<div class="small">${bonusTxt}</div>`;
-    const msg = stars === 3 ? (E ? "見事な仕上がり！" : "めいじんの しあがり！") : stars === 2 ? (E ? "上々の仕上がり" : "いい ふさが できたよ") : stars === 1 ? (E ? "もう一息" : "もうすこしで めいじん") : (E ? "次は手早く正確に" : "つぎは てばやく ていねいに");
+    const lines = []; for (let i = 0; i < g.nC; i++) lines.push(rowText(g.results[i], i, true, showHint, true));
+    const det = R_(`${cfg.nameE === "巨峰" ? "{巨峰|きょほう}" : cfg.nameE}：${g.nC}{房|ふさ}`) + `<div style="text-align:left;display:inline-block;line-height:1.7;margin-top:.3em">${lines.map(l => `<div>${l}</div>`).join("")}</div>`
+      + `<div class="small">${R_(bonusT(true))}</div>`;
+    const msg = R_(stars === 3 ? (X ? "{見事|みごと}な{仕上|しあ}がり！" : "{名人|めいじん}の{仕上|しあ}がり！") : stars === 2 ? (X ? "{上々|じょうじょう}の{仕上|しあ}がり" : "いい{房|ふさ}ができたよ") : stars === 1 ? (X ? "もう{一息|ひといき}" : "もう{少|すこ}しで{名人|めいじん}") : (X ? "{次|つぎ}は{手早|てばや}く{正確|せいかく}に" : "{次|つぎ}は{手早|てばや}く{丁寧|ていねい}に"));
     LAB.finish({ score: tot.score, stars, message: msg, detail: det,
-      tips: ["つぶの かずと ならびを ととのえると、つぶが そろって おおきく、きれいな ふさに なる", "そだたない 小粒や きずの ある つぶは はやめに とる"] });
+      tips: ["{粒|つぶ}の数と{並|なら}びを{整|ととの}えると、{粒|つぶ}がそろって大きく、きれいな{房|ふさ}になる", "{育|そだ}たない{小粒|こつぶ}や{傷|きず}のある{粒|つぶ}は早めに{取|と}る"].map(R_) });
   });
 }
 
@@ -516,7 +521,7 @@ function draw(now, dt) {
       if (dd < ra + rb - 0.01) { c.save(); c.beginPath(); c.arc(A.x, A.y, ra, 0, 6.2832); c.clip(); c.beginPath(); c.arc(B.x, B.y, rb, 0, 6.2832); c.fillStyle = `rgba(229,57,53,${clamp(0.35 + (ra + rb - dd) / R, 0.35, 0.8)})`; c.fill(); c.restore(); }
     }
     c.restore();
-    G.note.textContent = LAB.expert ? "肥大後の予測（赤＝圧迫）" : "おおきく なると こうなるよ！ あかい ところは おしあい"; G.note.classList.add("show");
+    { const nt = LAB.expert ? "{肥大後|ひだいご}の{予測|よそく}（赤＝{圧迫|あっぱく}）" : LAB.kanji ? "大きくなるとこうなるよ！ 赤いところは{押|お}し合い" : "おおきく なると こうなるよ！ あかい ところは おしあい"; if (G.noteKey !== nt) { G.noteKey = nt; G.note.innerHTML = R_(nt); } } G.note.classList.add("show");
   } else if (G.phase === "play") G.note.classList.remove("show");
   // おちる粒
   G.falls.forEach(f => {
@@ -551,17 +556,17 @@ function loop(now) {
 
 LAB.init({
   id: "budou", title: "ぶどうの てきりゅう めいじん", lab: "果樹研究室", icon: "🍇", color: "#6a1b9a",
-  how: ["さいしょに ひんしゅ（きょほう・シャインマスカット）を えらぶよ",
-        "じかんの なかで、なんふさも しあげよう。ひとふさ おわったら『この ふさは できあがり！』",
-        "つぶが ちいさい うちに、いらない つぶを タッチで とろう",
-        "ふじゅせいで そだたない 小さな つぶと、きずの ある つぶは ぜんぶ とろう",
-        "つぶの かずと、うえ・まんなか・した の ならびを ととのえて、おおきく なった ときの かたちを そうぞう してね",
-        "『おおきく なったら？』で かくにん できるよ。ふさは 秀・優・良・等外 で ひょうか されるよ"],
-  tips: ["ぶどうの つぶを まびく しごとを『てきりゅう（摘粒）』と いうよ。",
-         "つぶが おおすぎると、おしあって われたり、ちいさく なったり するよ。",
-         "1つの ふさに のこす つぶは、30〜40つぶ くらい。のうかさんは、1ふさずつ はさみで ととのえて いるんだ。",
-         "おおきく なった ときの かたちを そうぞうして、ちいさい うちに きるのが コツ！"],
-  booth: "いちごと なしの クイズ・とうど しらべに ちょうせん！",
+  how: ["最初に{品種|ひんしゅ}（{巨峰|きょほう}・シャインマスカット）を{選|えら}ぶよ",
+        "{時間|じかん}の中で、何{房|ふさ}も{仕上|しあ}げよう。ひと{房|ふさ}{終|お}わったら『この{房|ふさ}はできあがり！』",
+        "{粒|つぶ}が小さいうちに、いらない{粒|つぶ}をタッチで{取|と}ろう",
+        "{不受精|ふじゅせい}で{育|そだ}たない小さな{粒|つぶ}と、{傷|きず}のある{粒|つぶ}は全部{取|と}ろう",
+        "{粒|つぶ}の数と、上・中・下の{並|なら}びを{整|ととの}えて、大きくなった時の{形|かたち}を{想像|そうぞう}してね",
+        "『大きくなったら？』で{確認|かくにん}できるよ。{房|ふさ}は{秀|しゅう}・{優|ゆう}・{良|りょう}・{等外|とうがい}で{評価|ひょうか}されるよ"].map(R_),
+  tips: ["ぶどうの{粒|つぶ}を{間引|まび}く仕事を『{摘粒|てきりゅう}』と言うよ。",
+         "{粒|つぶ}が多すぎると、{押|お}し合って{割|わ}れたり、小さくなったりするよ。",
+         "1つの{房|ふさ}に{残|のこ}す{粒|つぶ}は、30〜40{粒|つぶ}くらい。{農家|のうか}さんは、1{房|ふさ}ずつはさみで{整|ととの}えているんだ。",
+         "大きくなった時の{形|かたち}を{想像|そうぞう}して、小さいうちに切るのがコツ！"].map(R_),
+  booth: R_("いちごと{梨|なし}のクイズ・{糖度|とうど}{調|しら}べに{挑戦|ちょうせん}！"),
   onStart(level) {
     if (G) { cancelAnimationFrame(G.raf); G.dead = true; }
     LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
@@ -569,13 +574,13 @@ LAB.init({
   }
 });
 function pickVariety(level) {
-  const E = level === "hard" || level === "super";
+  const E = LAB.kanji, X = LAB.expert;
   const sw = k => { const p = PAL[k]; return `radial-gradient(circle at 35% 30%, ${css(p.hi)}, ${css(p.base)} 55%, ${css(p.edge)})`; };
-  const ov = LAB.el(`<div class="overlay"><div class="icon">🍇</div><h1>${E ? "品種を選ぶ" : "ひんしゅを えらぼう"}</h1>
+  const ov = LAB.el(`<div class="overlay"><div class="icon">🍇</div><h1>${E ? R_(X ? "{品種|ひんしゅ}を{選|えら}ぶ" : "{品種|ひんしゅ}を{選|えら}ぼう") : "ひんしゅを えらぼう"}</h1>
     <div class="levels" style="gap:calc(var(--u)*3)">${["kyoho", "shine"].map(k => { const v = VARIETY[k]; return `<button class="btn" data-v="${k}" style="background:#fff;color:#4a148c;border:4px solid #6a1b9a;display:flex;flex-direction:column;align-items:center;gap:.3em;min-width:calc(var(--u)*26)">
       <span style="display:block;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:${sw(k)};box-shadow:0 .1em .3em rgba(0,0,0,.35)"></span>
-      <span>${E ? v.nameE : v.name}</span><small style="font-size:.6em">${E ? "目安" : "めやす"} ${v.lo}〜${v.hi}${E ? "粒" : "つぶ"}</small></button>`; }).join("")}</div>
-    <div class="small">${E ? "品種で色と目安粒数が変わる" : "ひんしゅで いろと のこす かずが ちがうよ"}</div></div>`);
+      <span>${E ? R_(v.nameE === "巨峰" ? "{巨峰|きょほう}" : v.nameE) : v.name}</span><small style="font-size:.6em">${E ? R_("{目安|めやす}") : "めやす"} ${v.lo}〜${v.hi}${E ? R_("{粒|つぶ}") : "つぶ"}</small></button>`; }).join("")}</div>
+    <div class="small">${E ? R_(X ? "{品種|ひんしゅ}で{色|いろ}と{目安粒数|めやすつぶすう}が変わる" : "{品種|ひんしゅ}で{色|いろ}と{残|のこ}す数が{違|ちが}うよ") : "ひんしゅで いろと のこす かずが ちがうよ"}</div></div>`);
   ov.querySelectorAll("button[data-v]").forEach(b => b.addEventListener("click", () => { LAB.sfx("start"); ov.remove(); beginGame(level, VARIETY[b.dataset.v]); }));
   LAB.stage.append(ov);
 }
@@ -584,12 +589,12 @@ function beginGame(level, variety) {
   const root = LAB.el(`<div id="bd"><div id="bd-cv"><canvas></canvas><div id="bd-idx"></div><div id="bd-note"></div><div id="bd-grade"></div></div><aside id="bd-panel"></aside></div>`);
   LAB.stage.append(root);
   const panelEl = root.querySelector("#bd-panel");
-  const E = LAB.expert, hc = cfg.hideCount ? ` style="display:none"` : "";
-  panelEl.innerHTML = `<div class="bd-count card"><div class="lbl"${hc}>${E ? "残り" : "のこり"}</div><div class="num"${hc}><b>0</b> ${E ? "粒" : "つぶ"}</div>
-    <div class="rng">${E ? `目安 ${cfg.lo}〜${cfg.hi}粒` : `めやす ${cfg.lo}〜${cfg.hi}つぶ`}</div>
+  const E = LAB.kanji, hc = cfg.hideCount ? ` style="display:none"` : "";
+  panelEl.innerHTML = `<div class="bd-count card"><div class="lbl"${hc}>${E ? R_("{残|のこ}り") : "のこり"}</div><div class="num"${hc}><b>0</b> ${E ? R_("{粒|つぶ}") : "つぶ"}</div>
+    <div class="rng">${E ? R_(`{目安|めやす} ${cfg.lo}〜${cfg.hi}{粒|つぶ}`) : `めやす ${cfg.lo}〜${cfg.hi}つぶ`}</div>
     <div class="bd-gauge"${hc}><div class="fill"></div><div class="zone" style="opacity:.55"></div><div class="mk"></div></div>
     <div class="bd-coach"></div></div>
-    <div class="bd-btns"><button class="btn blue" id="bd-prev"></button><button class="btn sub" id="bd-undo">${E ? "↩ 元に戻す" : "↩ もどす"}</button><button class="btn orange" id="bd-done">${E ? "✂️ この房は完了" : "✂️ この ふさは<br>できあがり！"}</button></div>`;
+    <div class="bd-btns"><button class="btn blue" id="bd-prev"></button><button class="btn sub" id="bd-undo">${E ? R_("↩ {元|もと}に{戻|もど}す") : "↩ もどす"}</button><button class="btn orange" id="bd-done">${E ? R_("✂️ この{房|ふさ}は<br>{完了|かんりょう}") : "✂️ この ふさは<br>できあがり！"}</button></div>`;
   const cv = root.querySelector("canvas");
   const g = G = { cfg, level, cv, ctx: cv.getContext("2d"), cvWrap: root.querySelector("#bd-cv"), note: root.querySelector("#bd-note"), idxEl: root.querySelector("#bd-idx"), gradeEl: root.querySelector("#bd-grade"), panelEl,
     zone: panelEl.querySelector(".zone"), nC: cfg.nC, clusters: [], results: [], R: calcR(cfg), phase: "play", falls: [], puffs: [], lastRemoved: null, hover: null, w: 0, h: 0, s: 0, last: 0, left: cfg.time, ci: 0 };
@@ -611,7 +616,7 @@ function beginGame(level, variety) {
   const pill = document.getElementById("labtime");
   g.timer = LAB.timer(cfg.time, left => { if (G !== g || g.phase === "result") return; g.left = left; pill.textContent = pillText(left); }, () => {
     if (G !== g) return;
-    g.left = 0; g.timeUp = true; LAB.toast(LAB.expert ? "時間切れ！" : "じかんぎれ！", false);
+    g.left = 0; g.timeUp = true; LAB.toast(LAB.kanji ? R_("{時間切|じかんぎ}れ！") : "じかんぎれ！", false);
     if (g.phase === "play") toResult();
   });
   pill.textContent = pillText(cfg.time);

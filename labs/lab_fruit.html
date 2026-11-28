@@ -76,7 +76,7 @@
 /* メッセージ */
 .msg{flex:0 0 auto;min-height:calc(var(--u)*5.8);display:flex;align-items:center;justify-content:center;text-align:center;
   border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
-  font-weight:900;font-size:calc(var(--u)*2.2);line-height:1.25}
+  font-weight:900;font-size:calc(var(--u)*2.2);line-height:1.6}
 .msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}
 .msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
 /* どうぐ */
@@ -108,6 +108,7 @@
 <script src="labs_common.js"></script>
 <script>
 "use strict";
+const R_=t=>t.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,y)=>LAB.r(k,y));   // {漢字|よみ} → ruby
 const CFG={
   easy:  {trees:6,grace:9,  maxSim:2,interval:6.0,penalty:0, unit:70},
   normal:{trees:6,grace:7,  maxSim:3,interval:4.6,penalty:20,unit:56},
@@ -115,23 +116,24 @@ const CFG={
   super: {trees:9,grace:5,  maxSim:4,interval:3.4,penalty:30,unit:42,dbl:.3}
 };
 const TOOLS={
-  fogger:{name:"フォガー（きり）",icon:"💨",c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",x:{name:"細霧冷房（フォガー）",when:"高温で果実温度が上がっている",ok:"細霧冷房で気温と果実温度を下げた！"}},
-  water:{name:"みずやり",icon:"🚿",c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",x:{name:"かん水",when:"土壌が乾燥している",ok:"かん水で土壌水分を補い、樹勢を保った！"}},
-  tsuihi:{name:"ついひ（ひりょう）",icon:"🌱",c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",x:{name:"追肥",when:"樹勢が落ちて葉色がうすい",ok:"追肥で養分を補い、高温に負けない樹に！"}},
-  harvest:{name:"しゅうかく",icon:"🧺",c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",x:{name:"適期収穫",when:"果実が適期（適熟）になった",ok:"適期に収穫！ 収穫が遅れると果肉が傷む"}}
+  fogger:{name:"フォガー（きり）",icon:"💨",c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",n:{name:"フォガー（{霧|きり}）",when:"{暑|あつ}すぎる",ok:"細かい{霧|きり}で、{気温|きおん}と{実|み}の{温度|おんど}を下げた！"},x:{name:"{細霧冷房|さいむれいぼう}（フォガー）",when:"{高温|こうおん}で{果実温度|かじつおんど}が上がっている",ok:"{細霧冷房|さいむれいぼう}で{気温|きおん}と{果実温度|かじつおんど}を下げた！"}},
+  water:{name:"みずやり",icon:"🚿",c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",n:{name:"水やり",when:"土がからから",ok:"水をあげて、木を元気に！"},x:{name:"かん水",when:"{土壌|どじょう}が{乾燥|かんそう}している",ok:"かん水で{土壌水分|どじょうすいぶん}を{補|おぎな}い、{樹勢|じゅせい}を{保|たも}った！"}},
+  tsuihi:{name:"ついひ（ひりょう）",icon:"🌱",c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",n:{name:"{追肥|ついひ}（{肥料|ひりょう}）",when:"木がバテてきた",ok:"{栄養|えいよう}を足して、{暑|あつ}さに{負|ま}けない木に！"},x:{name:"{追肥|ついひ}",when:"{樹勢|じゅせい}が落ちて{葉色|はいろ}がうすい",ok:"{追肥|ついひ}で{養分|ようぶん}を{補|おぎな}い、{高温|こうおん}に{負|ま}けない{樹|き}に！"}},
+  harvest:{name:"しゅうかく",icon:"🧺",c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",n:{name:"{収穫|しゅうかく}",when:"実が{熟|じゅく}した",ok:"ちょうどいい時に{収穫|しゅうかく}！ {取|と}り{遅|おく}れると{中身|なかみ}が{傷|いた}むよ"},x:{name:"{適期収穫|てきしゅうかく}",when:"{果実|かじつ}が{適期|てきき}（{適熟|てきじゅく}）になった",ok:"{適期|てきき}に{収穫|しゅうかく}！ 収穫が{遅|おく}れると{果肉|かにく}が{傷|いた}む"}}
 };
 const ISS={
-  heat:{ic:"☀️",tx:"あつすぎる！",tool:"fogger",bad:"burn",fail:"あつさで、なしが ひやけして いたんじゃった…",xf:"高温で果実が日焼けし、傷んだ…"},
-  dry:{ic:"💧",tx:"つちが からから…",tool:"water",bad:"wilt",fail:"みずが たりなくて、はが しおれ、なしが いたんじゃった…",xf:"水不足で葉がしおれ、果実が傷んだ…"},
-  weak:{ic:"🍃",tx:"きが バテて きた…",tool:"tsuihi",bad:"small",fail:"きが よわって、なしが ちいさく なっちゃった…",xf:"樹勢が落ち、果実が小玉になった…"},
-  ripe:{ic:"🍐",tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"収穫が遅れ、果実が過熟になった…"}
+  heat:{ic:"☀️",tx:"あつすぎる！",tool:"fogger",bad:"burn",fail:"あつさで、なしが ひやけして いたんじゃった…",xf:"{高温|こうおん}で{果実|かじつ}が{日焼|ひや}けし、{傷|いた}んだ…",n:{tx:"{暑|あつ}すぎる！",fail:"{暑|あつ}さで、{梨|なし}が{日焼|ひや}けして{傷|いた}んじゃった…"}},
+  dry:{ic:"💧",tx:"つちが からから…",tool:"water",bad:"wilt",fail:"みずが たりなくて、はが しおれ、なしが いたんじゃった…",xf:"{水不足|みずぶそく}で葉がしおれ、果実が傷んだ…",n:{tx:"土がからから…",fail:"水が足りなくて、{葉|は}がしおれ、{梨|なし}が{傷|いた}んじゃった…"}},
+  weak:{ic:"🍃",tx:"きが バテて きた…",tool:"tsuihi",bad:"small",fail:"きが よわって、なしが ちいさく なっちゃった…",xf:"{樹勢|じゅせい}が落ち、{果実|かじつ}が{小玉|こだま}になった…",n:{tx:"木がバテてきた…",fail:"木が{弱|よわ}って、{梨|なし}が小さくなっちゃった…"}},
+  ripe:{ic:"🍐",tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"{収穫|しゅうかく}が{遅|おく}れ、{果実|かじつ}が{過熟|かじゅく}になった…",n:{tx:"実が{熟|じゅく}した！",fail:"{取|と}り{遅|おく}れて、{梨|なし}が{熟|う}れすぎになっちゃった…"}}
 };
-const GAUGES=`<div class="gauges"><div class="g">果実温度<div class="gb hi"><i class="nd"></i></div></div><div class="g">土壌水分<div class="gb lo"><i class="nd"></i></div></div><div class="g">葉色<div class="gb lo"><i class="nd"></i></div></div></div>`;
+const GAUGES=`<div class="gauges"><div class="g">{果実温度|かじつおんど}<div class="gb hi"><i class="nd"></i></div></div><div class="g">{土壌水分|どじょうすいぶん}<div class="gb lo"><i class="nd"></i></div></div><div class="g">{葉色|はいろ}<div class="gb lo"><i class="nd"></i></div></div></div>`;
 const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=60;
 const DOTS=[[-4,-4],[3,-5],[-1,0],[5,1],[-6,3],[1,5],[-3,7],[6,6],[-7,-1],[7,-2]]
   .map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#6e4f1c" opacity=".75"/>`).join("");
 let G=null;
-const tn=k=>G.exp?TOOLS[k].x.name:TOOLS[k].name;
+const tn=k=>R_(G.exp?TOOLS[k].x.name:G.kj?TOOLS[k].n.name:TOOLS[k].name);
+const tv=(o,f)=>R_(G.exp?o.x[f]:G.kj?o.n[f]:o[f]);   // レベル別の表記を選ぶ
 
 /* ---------- 絵 ---------- */
 function pearSVG(x,y,st){
@@ -186,7 +188,7 @@ function skySVG(){
 
 /* ---------- ゲームの組み立て ---------- */
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);}
-function msg(text,kind){const m=G.msgEl;m.textContent=text;m.className="msg "+(kind||"");}
+function msg(text,kind){const m=G.msgEl;m.innerHTML=R_(text);m.className="msg "+(kind||"");}
 function healthy(){let n=0;G.trees.forEach(t=>t.pears.forEach(p=>{if(p.st==="ok"||p.st==="picked")n++;}));return n;}
 function alive(t){return t.pears.some(p=>p.st==="ok"||p.st==="picked");}
 function renderPears(t){t.pg.innerHTML=t.pears.map((p,i)=>pearSVG(PEAR_X[i],PEAR_Y,p.st)).join("");}
@@ -195,21 +197,21 @@ function updCount(){G.cntEl.textContent=healthy();}
 function onStart(level){
   [...LAB.stage.children].forEach(n=>{if(!n.classList.contains("overlay")&&n.id!=="labtoast")n.remove();});
   const cfg=CFG[level],exp=level==='hard'||level==='super';
-  G={level,cfg,exp,sup:level==='super',over:false,now:0,score:0,streak:0,ok:0,fail:0,harvested:0,sel:{tree:null,tool:null},
+  G={level,cfg,exp,kj:LAB.kanji,sup:level==='super',over:false,now:0,score:0,streak:0,ok:0,fail:0,harvested:0,sel:{tree:null,tool:null},
      trees:[],nextSpawn:.8,lastType:null,toolEls:[],lastTemp:0};
   const order=["fogger","water","tsuihi","harvest"];
   const root=LAB.el(`<div class="game ${cfg.trees===9?"n9":"n6"}">
-    <div class="sky">${skySVG()}<div class="temp"><span>${exp?"気温":"きおん"}</span><b>34</b><span>℃</span><i class="therm"><b></b></i></div>
-      <div class="cnt">${pearIcon()}<span>${exp?"守った果実":"まもって いる なし"}</span><b>0</b><span>${exp?"個":"こ"}</span></div></div>
+    <div class="sky">${skySVG()}<div class="temp"><span>${G.kj?R_("{気温|きおん}"):"きおん"}</span><b>34</b><span>℃</span><i class="therm"><b></b></i></div>
+      <div class="cnt">${pearIcon()}<span>${exp?R_("{守|まも}った{果実|かじつ}"):G.kj?R_("{守|まも}っている{梨|なし}"):"まもって いる なし"}</span><b>0</b><span>${G.kj?R_("{個|こ}"):"こ"}</span></div></div>
     <div class="orchard"></div>
-    <div class="msg">${exp?"木を選び、対応する作業を選択せよ。":"こまって いる きを タッチして、あう どうぐを えらぼう！"}</div>
+    <div class="msg">${exp?R_("木を{選|えら}び、{対応|たいおう}する{作業|さぎょう}を{選択|せんたく}せよ。"):G.kj?R_("{困|こま}っている木をタッチして、合う{道具|どうぐ}を{選|えら}ぼう！"):"こまって いる きを タッチして、あう どうぐを えらぼう！"}</div>
     <div class="tools"></div></div>`);
   LAB.stage.insertBefore(root,LAB.stage.firstChild);
   G.root=root;G.msgEl=root.querySelector(".msg");G.cntEl=root.querySelector(".cnt b");
   G.tmpEl=root.querySelector(".temp b");G.thEl=root.querySelector(".therm b");
   const orch=root.querySelector(".orchard");
   for(let i=0;i<cfg.trees;i++){
-    const cell=LAB.el(`<div class="cell">${treeSVG()}<div class="bubw" hidden><div class="bub"></div></div>${G.sup?GAUGES:""}</div>`);
+    const cell=LAB.el(`<div class="cell">${treeSVG()}<div class="bubw" hidden><div class="bub"></div></div>${G.sup?R_(GAUGES):""}</div>`);
     const t={i,cell,pg:cell.querySelector(".pears"),bubw:cell.querySelector(".bubw"),bub:cell.querySelector(".bub"),
       pears:[0,1,2,3].map(()=>({st:"ok",regrow:0})),issues:[],mistUntil:0,wetUntil:0,fertUntil:0,restUntil:0,wiltUntil:0};
     renderPears(t);
@@ -233,14 +235,14 @@ function onTree(i){
   if(!G||G.over)return;LAB.sfx("tap");
   if(G.sel.tool){apply(G.trees[i],G.sel.tool);return;}
   G.sel.tree=(G.sel.tree===i)?null:i;
-  if(G.sel.tree!==null)msg("つぎは、どうぐを タッチ！");
+  if(G.sel.tree!==null)msg(G.kj?"{次|つぎ}は、{道具|どうぐ}をタッチ！":"つぎは、どうぐを タッチ！");
   refresh();
 }
 function onTool(k){
   if(!G||G.over)return;LAB.sfx("tap");
   if(G.sel.tree!==null){apply(G.trees[G.sel.tree],k);return;}
   G.sel.tool=(G.sel.tool===k)?null:k;
-  if(G.sel.tool)msg("つぎは、きを タッチ！");
+  if(G.sel.tool)msg(G.kj?"{次|つぎ}は、木をタッチ！":"つぎは、きを タッチ！");
   refresh();
 }
 function refresh(){
@@ -256,7 +258,7 @@ function floatTxt(t,text,ng){
 function apply(t,k){
   const g=G,now=g.now,T=TOOLS[k],ix=t.issues.findIndex(q=>q.type===T.for);
   g.sel={tree:null,tool:null};
-  if(!t.issues.length){msg(g.exp?"この木は現在、異常なし。処置が必要な木を探そう":"この きは いま だいじょうぶ！ こまって いる きを さがそう","");refresh();return;}
+  if(!t.issues.length){msg(g.exp?"この木は{現在|げんざい}、{異常|いじょう}なし。{処置|しょち}が{必要|ひつよう}な木を{探|さが}そう":g.kj?"この木は今、{大丈夫|だいじょうぶ}！ {困|こま}っている木を{探|さが}そう":"この きは いま だいじょうぶ！ こまって いる きを さがそう","");refresh();return;}
   if(ix>=0){
     const u=g.cfg.unit,base=Math.round(u*(k==="harvest"?1.3:1)),bonus=Math.min(Math.round(u*.3),Math.round(u*.06*g.streak));
     const add=Math.max(0,Math.min(base+bonus,1000-g.score));
@@ -269,16 +271,16 @@ function apply(t,k){
       if(p){p.st="picked";p.regrow=now+8;g.harvested++;renderPears(t);}
       t.restUntil=now+8;
     }
-    LAB.setScore(g.score);LAB.sfx("ok");LAB.toast("+"+add+(g.exp?" 点":" てん！"),true,800);
-    const ok=g.exp?T.x.ok:T.ok;
-    msg(ok+(bonus?(g.exp?`　（連続ボーナス +${bonus}）`:`　（れんぞく ボーナス +${bonus}）`):""),"ok");
+    LAB.setScore(g.score);LAB.sfx("ok");LAB.toast("+"+add+(g.exp?" 点":g.kj?" 点！":" てん！"),true,800);
+    const ok=g.exp?T.x.ok:g.kj?T.n.ok:T.ok;
+    msg(ok+(bonus?(g.kj?`　（{連続|れんぞく}ボーナス +${bonus}）`:`　（れんぞく ボーナス +${bonus}）`):""),"ok");
     floatTxt(t,"+"+add);if(!t.issues.length){t.bubw.hidden=true;t.bub.classList.remove("urgent");}
   }else{
     g.streak=0;const pen=g.cfg.penalty,before=g.score;
     if(pen)g.score=Math.max(0,g.score-pen);
-    LAB.setScore(g.score);LAB.sfx("ng");LAB.toast(g.exp?"不適切":"ちがうよ！",false,800);
+    LAB.setScore(g.score);LAB.sfx("ng");LAB.toast(g.exp?R_("{不適切|ふてきせつ}"):g.kj?R_("{違|ちが}うよ！"):"ちがうよ！",false,800);
     const lost=before-g.score;
-    msg(g.exp?`${T.x.name}は、${T.x.when}ときの作業。`+(lost?`　（−${lost}）`:""):`それは ${T.when} とき！`+(lost?`　（−${lost}）`:""),"ng");
+    msg(g.exp?`${T.x.name}は、${T.x.when}ときの{作業|さぎょう}。`+(lost?`　（−${lost}）`:""):g.kj?`それは${T.n.when}とき！`+(lost?`　（−${lost}）`:""):`それは ${T.when} とき！`+(lost?`　（−${lost}）`:""),"ng");
     anim(t.cell,"shake");if(lost)floatTxt(t,"−"+lost,true);
   }
   refresh();
@@ -291,7 +293,7 @@ function showBubble(t){
     t.bub.className="bub bare";t.bub.innerHTML=`<i class="bar"><b></b></i>`;
   }else{
     t.bub.className="bub "+is.type;
-    t.bub.innerHTML=`<span class="ic">${D.ic}</span><span class="tx">${D.tx}</span>`+
+    t.bub.innerHTML=`<span class="ic">${D.ic}</span><span class="tx">${(G.kj?R_(D.n.tx):D.tx)}</span>`+
       (G.level==="easy"?`<span class="arr">➡</span><span class="hi">${TOOLS[D.tool].icon}</span>`:"")+`<i class="bar"><b></b></i>`;
   }
   t.barb=t.bub.querySelector(".bar b");t.bubw.hidden=false;anim(t.bub,"pop");
@@ -325,7 +327,7 @@ function failIssue(t,is){
   if(p){p.st=D.bad;renderPears(t);}
   if(is.type==="dry")t.wiltUntil=now+6;
   if(!t.issues.length){t.bubw.hidden=true;t.bub.classList.remove("urgent");}
-  msg(G.exp?D.xf:D.fail,"ng");LAB.sfx("ng");LAB.toast(G.exp?"損失":"ざんねん…",false,800);anim(t.cell,"shake");
+  msg(G.exp?D.xf:G.kj?D.n.fail:D.fail,"ng");LAB.sfx("ng");LAB.toast(G.exp?R_("{損失|そんしつ}"):G.kj?R_("{残念|ざんねん}…"):"ざんねん…",false,800);anim(t.cell,"shake");
   updCount();refresh();
   if(!G.trees.some(alive)){end(true);}
 }
@@ -368,23 +370,23 @@ function end(early){
   const tot=g.ok+g.fail,rate=tot?g.ok/tot:0;
   let stars=rate>=.85?3:rate>=.65?2:rate>=.4?1:0;
   if(g.ok===0)stars=0;
-  const message=(g.exp?["もう一度、挑戦しよう","よくがんばった","見事！ 果実をよく守れた","高温対策の達人！"]:["つぎは もっと まもろう！","よく がんばったね！","すごい！ なしを たくさん まもれたね","なしの まもりびと めいじん！"])[stars];
-  const detail=g.exp?`守った果実 <b>${healthy()}</b> 個 ／ 収穫 <b>${g.harvested}</b> 個 ／ 処置成功 <b>${g.ok}</b> 回`+(early?"<br>果実がすべて傷んでしまった…":""):`まもった なし <b>${healthy()}</b> こ ／ しゅうかく <b>${g.harvested}</b> こ ／ てあて せいこう <b>${g.ok}</b> かい`+
-    (early?"<br>なしが ぜんぶ いたんで しまったよ…":"");
+  const message=R_(["{次|つぎ}はもっと{守|まも}ろう！","よく{頑張|がんば}ったね！","すごい！ {梨|なし}をたくさん{守|まも}れたね","{梨|なし}の{守|まも}り{人|びと}{名人|めいじん}！"].map((m,k)=>g.exp?["もう{一度|いちど}、{挑戦|ちょうせん}しよう","よく{頑張|がんば}った","{見事|みごと}！ {果実|かじつ}をよく{守|まも}れた","{高温対策|こうおんたいさく}の{達人|たつじん}！"][k]:m)[stars]);
+  const detail=R_(g.exp?`{守|まも}った{果実|かじつ} <b>${healthy()}</b> {個|こ} ／ {収穫|しゅうかく} <b>${g.harvested}</b> {個|こ} ／ {処置成功|しょちせいこう} <b>${g.ok}</b> {回|かい}`+(early?"<br>{果実|かじつ}がすべて{傷|いた}んでしまった…":""):`{守|まも}った{梨|なし} <b>${healthy()}</b> {個|こ} ／ {収穫|しゅうかく} <b>${g.harvested}</b> {個|こ} ／ {手当|てあ}て{成功|せいこう} <b>${g.ok}</b> {回|かい}`+
+    (early?"<br>{梨|なし}が全部{傷|いた}んでしまったよ…":""));
   const go=()=>{if(g===G)LAB.finish({score:g.score,stars,message,detail});};
   if(early)setTimeout(go,1500);else go();
 }
 
 LAB.init({
   id:"fruit",title:"なしを あつさから まもれ！",lab:"果樹研究室",icon:"🍐",color:"#ef6c00",
-  how:["きに「こまりごと」が でるよ。<b>きを タッチ</b>して、あう <b>どうぐ</b>を タッチ！",
-       "ほうっておくと、なしが いたむよ。60びょうで たくさん まもろう！",
-       "どうぐ：フォガー（きり）・みずやり・ついひ（ひりょう）・しゅうかく"],
-  tips:["なつが あつすぎると、なしは ひやけしたり、なかみが いたんだり するよ。",
-        "こまかい きりを だす『フォガー』で、きおんと みの おんどを さげたり、みずやりや ついひで、きを げんきに たもつんだ。",
-        "とちぎの なし『にっこり』は、とても おおきくて、ながもちする なしだよ。",
-        "あつさに まけない そだてかたを、じっさいの なしの きで ためして いるよ。"],
-  booth:"いちごと なしの クイズ・とうど しらべに ちょうせん！",
+  how:["木に「{困|こま}りごと」が出るよ。<b>木をタッチ</b>して、合う<b>{道具|どうぐ}</b>をタッチ！",
+       "ほうっておくと、{梨|なし}が{傷|いた}むよ。60{秒|びょう}でたくさん{守|まも}ろう！",
+       "{道具|どうぐ}：フォガー（{霧|きり}）・水やり・{追肥|ついひ}（{肥料|ひりょう}）・{収穫|しゅうかく}"].map(R_),
+  tips:["{夏|なつ}が{暑|あつ}すぎると、{梨|なし}は{日焼|ひや}けしたり、{中身|なかみ}が{傷|いた}んだりするよ。",
+        "細かい{霧|きり}を出す『フォガー』で、{気温|きおん}と{実|み}の{温度|おんど}を下げたり、水やりや{追肥|ついひ}で、木を元気に{保|たも}つんだ。",
+        "{栃木|とちぎ}の{梨|なし}『にっこり』は、とても大きくて、{長持|ながも}ちする{梨|なし}だよ。",
+        "{暑|あつ}さに{負|ま}けない{育|そだ}て{方|かた}を、{実際|じっさい}の{梨|なし}の木で{試|ため}しているよ。"].map(R_),
+  booth:R_("いちごと{梨|なし}のクイズ・{糖度|とうど}{調|しら}べに{挑戦|ちょうせん}！"),
   onStart
 });
 </script></body></html>

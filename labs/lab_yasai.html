@@ -35,6 +35,7 @@
 <script>
 "use strict";
 (function(){
+const R_=t=>t.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,y)=>LAB.r(k,y));   // {漢字|よみ} → ruby
 /* ============ 定数 ============ */
 const SX=200, S=80, Y0=40, APEX_Y=125, VW=400, VH=640;
 const TH=20*Math.PI/180, UX=Math.sin(TH), UY=-Math.cos(TH);          // わきめの伸びる向き（茎から 20度 外がわ）
@@ -165,9 +166,9 @@ function start(level){
   const L=LEVELS[level];
   const root=document.createElement("div"); root.className="yz";
   root.innerHTML=(L.band?`<div class="leg">
-    <div class="chip"><span class="mk">とる</span>${ICON.sucker}<span>わきめ<small>（はの つけねの ちいさな め）</small></span></div>
-    <div class="chip no"><span class="mk">とらない</span>
-      <span class="it">${ICON.flower}はな</span><span class="it">${ICON.tom}み</span><span class="it">${ICON.apex}さきっぽ</span><span class="it">${ICON.leaf}は</span></div>
+    <div class="chip"><span class="mk">${LAB.kanji?R_("{摘|つ}む"):"とる"}</span>${ICON.sucker}<span>${LAB.kanji?R_("{脇芽|わきめ}"):"わきめ"}<small>${LAB.kanji?R_("（{葉|は}の{付|つ}け{根|ね}の小さな{芽|め}）"):"（はの つけねの ちいさな め）"}</small></span></div>
+    <div class="chip no"><span class="mk">${LAB.kanji?R_("{摘|つ}まない"):"とらない"}</span>
+      <span class="it">${ICON.flower}${LAB.kanji?"花":"はな"}</span><span class="it">${ICON.tom}${LAB.kanji?R_("{実|み}"):"み"}</span><span class="it">${ICON.apex}${LAB.kanji?"先っぽ":"さきっぽ"}</span><span class="it">${ICON.leaf}${LAB.kanji?R_("{葉|は}"):"は"}</span></div>
   </div>`:"")+`<div class="plants"></div>`;
   stage.insertBefore(root,stage.firstChild);
   const plantsEl=root.querySelector(".plants");
@@ -280,7 +281,7 @@ function makePlant(host,L,R){
     if(L.yellow) P.nodes.forEach(n=>{
       if(n.leafGone) return;
       if(n.yel==null&&H-n.y>=YEL_D) n.yel=t;
-      if(n.yel!=null&&!n.yelPen&&t-n.yel>=10){ n.yelPen=true; addScore(R,-10); LAB.toast("黄化した下葉を放置（−"+conv(R,10)+"）",false,1200); }
+      if(n.yel!=null&&!n.yelPen&&t-n.yel>=10){ n.yelPen=true; addScore(R,-10); LAB.toast(R_("{黄化|おうか}した{下葉|したば}を{放置|ほうち}（−")+conv(R,10)+"）",false,1200); }
     });
     // わきめ
     P.nodes.forEach(n=>{
@@ -297,7 +298,7 @@ function makePlant(host,L,R){
     let best=null,bd=1e9; P.trusses.forEach(tr=>{const d=Math.abs(tr.y-n.y); if(d<bd){bd=d;best=tr;}});
     if(best) best.small=true;
     if(L.penalty) addScore(R,-10);
-    LAB.sfx("ng"); LAB.toast(LAB.expert?"過繁茂になり、花房の果実が小さくなる":"ジャングルに なっちゃう！",false,1500);
+    LAB.sfx("ng"); LAB.toast(LAB.expert?R_("{過繁茂|かはんも}になり、{花房|はなぶさ}の{果実|かじつ}が小さくなる"):LAB.kanji?R_("ジャングルになってしまう！"):"ジャングルに なっちゃう！",false,1500);
   }
   // 中心位置（当たり判定用）
   const SK=1.25, LC=[8*SK,22*SK,42*SK];
@@ -396,25 +397,25 @@ function makePlant(host,L,R){
 /* ---- タッチの結果 ---- */
 function act(P,h){
   const R=run, L=R.L, t=R.t;
-  const X=LAB.expert;
+  const X=LAB.expert, KJ=LAB.kanji;
   const wrong=(msg,v)=>{ LAB.sfx("ng"); LAB.toast(msg,false,1700); R.stats.wrong++; if(L.penalty){ addScore(R,-20); floatText(R,h.sx,h.sy-20,"-"+conv(R,20),true);} };
   if(h.kind==="sucker"){
     const n=h.n, sk=n.sk, pts=[30,20,10][sk.stage-1];
     sk.state="removed"; n.skuse.style.display="none"; n.ring.style.display="none"; n.jl.style.display="none"; n.scar.style.display="";
     R.stats.got++; addScore(R,pts); LAB.sfx("ok"); floatText(R,h.sx,h.sy-20,"+"+conv(R,pts));
   }else if(h.kind==="flower"){
-    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?"花房は摘まない。ここが果実になる":"はなは とらないで！ ここが みに なるよ");
+    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?R_("{花房|はなぶさ}は{摘|つ}まない。ここが{果実|かじつ}になる"):KJ?R_("花は{摘|つ}まないで！ ここが{実|み}になるよ"):"はなは とらないで！ ここが みに なるよ");
   }else if(h.kind==="fruit"){
-    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?"果実は摘まない。赤く色づくまで待つ":"みは とらないよ！ あかく なるまで まとう");
+    h.tr.slots[h.i].alive=false; h.tr.dirty=true; wrong(X?R_("{果実|かじつ}は{摘|つ}まない。赤く{色|いろ}づくまで{待|ま}つ"):KJ?R_("{実|み}は{取|と}らないよ！ 赤くなるまで{待|ま}とう"):"みは とらないよ！ あかく なるまで まとう");
   }else if(h.kind==="apex"){
-    wrong(X?"生長点は摘まない。茎が伸びる部分":"さきっぽは のびる ところ！");
+    wrong(X?R_("{生長点|せいちょうてん}は{摘|つ}まない。{茎|くき}が{伸|の}びる{部分|ぶぶん}"):KJ?R_("先っぽは{伸|の}びるところ！"):"さきっぽは のびる ところ！");
   }else if(h.kind==="leaf"){
     const n=h.n;
     if(L.yellow&&n.yel!=null&&!n.leafGone){
       n.leafGone=true; n.leaf.style.display="none"; R.stats.leaf++; addScore(R,15); LAB.sfx("ok");
-      floatText(R,h.sx,h.sy-20,"+"+conv(R,15)); LAB.toast("老化した下葉を除いた",true,900);
+      floatText(R,h.sx,h.sy-20,"+"+conv(R,15)); LAB.toast(R_("{老化|ろうか}した{下葉|したば}を{除|のぞ}いた"),true,900);
     }else{
-      n.shake=t; wrong(L.yellow?"緑の葉は摘まない。光合成で養分をつくる（除くのは黄化した下葉）":X?"葉は摘まない。光合成で養分をつくる":"はっぱは だいじ！ えいようを つくるよ");
+      n.shake=t; wrong(L.yellow?R_("{緑|みどり}の{葉|は}は{摘|つ}まない。{光合成|こうごうせい}で{養分|ようぶん}をつくる（{除|のぞ}くのは{黄化|おうか}した{下葉|したば}）"):X?R_("{葉|は}は{摘|つ}まない。{光合成|こうごうせい}で{養分|ようぶん}をつくる"):KJ?R_("{葉|は}は大事！ {栄養|えいよう}をつくるよ"):"はっぱは だいじ！ えいようを つくるよ");
     }
   }
 }
@@ -430,7 +431,7 @@ function endGame(R){
   }));
   const bonus=red*15, X=LAB.expert;
   const bn=document.createElement("div"); bn.className="endbn";
-  bn.innerHTML=X?`終了<br>赤熟果 <b>${red}</b> 個<br>ボーナス <b>+${conv(R,bonus)}</b>`:`しゅうりょう！<br>あかい トマト <b>${red}</b> こ<br>ボーナス <b>+${conv(R,bonus)}</b>`;
+  bn.innerHTML=X?R_(`{終了|しゅうりょう}<br>{赤熟果|せきじゅくか} <b>${red}</b> {個|こ}<br>ボーナス <b>+${conv(R,bonus)}</b>`):R_(`{終了|しゅうりょう}！<br>赤いトマト <b>${red}</b> {個|こ}<br>ボーナス <b>+${conv(R,bonus)}</b>`);
   R.root.appendChild(bn);
   LAB.sfx("clear");
   setTimeout(()=>{
@@ -439,24 +440,24 @@ function endGame(R){
     const final=clamp(conv(R,Math.max(0,R.score)),0,1000);
     const ratio=final/1000;
     const stars=ratio>=.85?3:ratio>=.65?2:ratio>=.4?1:0;
-    const msg=X?(stars===3?"完璧！ わき芽かきの達人だ":stars===2?"見事！ 管理が行き届いている":stars===1?"まずまず。わき芽の見極めを磨こう":"再挑戦しよう"):
-      stars===3?"かんぺき！ わきめかきの はかせ だね！":stars===2?"すばらしい！ わきめかきの めいじん！":stars===1?"いいね！ わきめが わかって きたね":"また ちょうせん してね！";
+    const msg=R_(X?(stars===3?"{完璧|かんぺき}！ わき{芽|め}かきの{達人|たつじん}だ":stars===2?"{見事|みごと}！ {管理|かんり}が{行|い}き{届|とど}いている":stars===1?"まずまず。わき{芽|め}の{見極|みきわ}めを{磨|みが}こう":"{再挑戦|さいちょうせん}しよう"):
+      stars===3?"{完璧|かんぺき}！ {脇芽|わきめ}かきの{博士|はかせ}だね！":stars===2?"すばらしい！ {脇芽|わきめ}かきの{名人|めいじん}！":stars===1?"いいね！ {脇芽|わきめ}が分かってきたね":"また{挑戦|ちょうせん}してね！");
     LAB.finish({score:final,stars,message:msg,
-      detail:X?`わき芽 <b>${R.stats.got}</b> 個を除去 ／ 赤熟果 <b>${red}</b> 個`+(L.yellow?` ／ 下葉 <b>${R.stats.leaf}</b> 枚`:"")+(R.stats.wrong?` ／ 誤って摘んだ <b>${R.stats.wrong}</b> 回`:""):
-        `わきめ <b>${R.stats.got}</b> こ とったよ ／ あかい トマト <b>${red}</b> こ`+(R.stats.wrong?` ／ まちがえて とった <b>${R.stats.wrong}</b> かい`:"")});
+      detail:R_(X?`わき{芽|め} <b>${R.stats.got}</b> {個|こ}を{除去|じょきょ} ／ {赤熟果|せきじゅくか} <b>${red}</b> {個|こ}`+(L.yellow?` ／ {下葉|したば} <b>${R.stats.leaf}</b> {枚|まい}`:"")+(R.stats.wrong?` ／ {誤|あやま}って{摘|つ}んだ <b>${R.stats.wrong}</b> {回|かい}`:""):
+        `{脇芽|わきめ} <b>${R.stats.got}</b> {個|こ}{取|と}ったよ ／ 赤いトマト <b>${red}</b> {個|こ}`+(R.stats.wrong?` ／ {間違|まちが}えて{取|と}った <b>${R.stats.wrong}</b> {回|かい}`:""))});
   },2200);
 }
 
 LAB.init({
   id:"yasai", title:"トマトの わきめかき", lab:"野菜研究室", icon:"🍅", color:"#43a047",
-  how:["トマトの くきと はの つけねから でる ちいさな め「わきめ」を タッチして とろう！",
-       "はな・み・さきっぽ・は は とらないよ。まちがえないでね。",
-       "あかく なった トマトが おおいほど ボーナス！"],
-  tips:["くきと はの つけねから でる めを「わきめ」と いうよ。",
-        "わきめを とると、えいようが みに いって、おいしい トマトに なるんだ。",
-        "はなの ふさは とらないよ。ここが トマトに なるからね。",
-        "とちぎは トマトづくりも さかん。ふゆから はるに たくさん とれるよ。"],
-  booth:"ほうれんそうの しゅうかく たいけんも やってみよう！",
+  how:["トマトの{茎|くき}と{葉|は}の{付|つ}け{根|ね}から出る小さな{芽|め}「{脇芽|わきめ}」をタッチして{取|と}ろう！",
+       "花・{実|み}・先っぽ・{葉|は}は{取|と}らないよ。{間違|まちが}えないでね。",
+       "赤くなったトマトが多いほどボーナス！"].map(R_),
+  tips:["{茎|くき}と{葉|は}の{付|つ}け{根|ね}から出る{芽|め}を「{脇芽|わきめ}」と言うよ。",
+        "{脇芽|わきめ}を{取|と}ると、{栄養|えいよう}が{実|み}にいって、おいしいトマトになるんだ。",
+        "花の{房|ふさ}は{取|と}らないよ。ここがトマトになるからね。",
+        "{栃木|とちぎ}はトマトづくりも{盛|さか}ん。冬から春にたくさん{採|と}れるよ。"].map(R_),
+  booth:R_("ほうれんそうの{収穫|しゅうかく}{体験|たいけん}もやってみよう！"),
   onStart(level){ start(level); }
 });
 })();
