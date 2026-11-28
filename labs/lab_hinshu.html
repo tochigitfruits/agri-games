@@ -266,7 +266,7 @@ function showAsk(g) {
 function showExplain(g) {
   const rows = DIS_KEYS.map(t => `<div class="dr"><div><b>${DIS[t].e} ${DIS[t].k}</b><br>${DIS[t].line}</div><div class="ar">→</div><div class="dp"><b>${PREP[t].e} ${PREP[t].k}</b><br>${PREP[t].desc}</div></div>`).join("");
   const ov = LAB.el(`<div class="overlay hsx"><div class="big">⚠ ${R("災害", "さいがい")}が ${R("起", "お")}きる！ ${R("事前対策", "じぜんたいさく")}で ${R("守", "まも")}ろう</div>
-    <div class="sm">${R("災害", "さいがい")}は 2 ターン ${R("続", "つづ")}く。${R("対策", "たいさく")}カードは ${R("各", "かく")} 1 ${R("回", "かい")}だけ、${R("使", "つか")}うと 3 ターン ${R("守", "まも")}る</div>
+    <div class="sm">${R("災害", "さいがい")}は 2 ターン ${R("続", "つづ")}く。${R("対策", "たいさく")}カードは ${R("各", "かく")} 1 ${R("回", "かい")}だけ、${R("前", "まえ")}もって ${R("使", "つか")}うと 5 ターン ${R("守", "まも")}る。${R("災害", "さいがい")}が ${R("起", "お")}きてから ${R("使", "つか")}うと、その ${R("災害", "さいがい")}を すぐ ${R("止", "と")}める</div>
     <div class="dl">${rows}</div><button class="btn orange" id="hsok">わかった</button></div>`);
   ov.querySelector("#hsok").addEventListener("click", () => { LAB.sfx("tap"); ov.remove(); begin(g, false); });
   LAB.stage.append(ov);
@@ -335,7 +335,6 @@ function release(g, ms) { setTimeout(() => { if (G === g && !g.over) g.busy = fa
 function endTurn(g) {
   if (G !== g || g.over) return;
   if (g.level !== "super") { g.busy = false; return; }
-  Object.values(g.prep).forEach(p => { if (p.left > 0) p.left--; });
   if (g.dis) { g.dis.left--; if (g.dis.left <= 0) endDisaster(g); }
   updatePreps(g); updateAlert(g);
   beginTurn(g);
@@ -343,6 +342,8 @@ function endTurn(g) {
 function beginTurn(g) {
   if (G !== g || g.over) return;
   g.turn++;
+  // 事前対策：このターンの 災害の 判定に 使ってから 1 へらす（5 ＝ 次の 5 ターン 守る）
+  setTimeout(() => { if (G !== g) return; Object.values(g.prep).forEach(p => { if (p.left > 0) p.left--; }); updatePreps(g); }, 0);
   if (!g.dis) {
     let type = g.forceNext; g.forceNext = null;
     if (!type && g.calm >= 3 && Math.random() < 0.4) type = LAB.pick(DIS_KEYS);
@@ -422,8 +423,14 @@ function shuffleCards(g) {
 function usePrep(g, t) {
   if (G !== g || g.over || !g.started) return;
   const p = g.prep[t]; if (p.used) return;
-  p.used = true; p.left = 3; LAB.sfx("ok");
-  LAB.toast(`${PREP[t].e} ${PREP[t].k}！ 3 ターン ${DIS[t].k}から ${R("守", "まも")}る`, true, 1400);
+  p.used = true; LAB.sfx("ok");
+  if (g.dis && g.dis.type === t && !g.dis.blocked) {   // 起きている 災害に 使う：すぐ 止める
+    p.left = 0; g.blockedN++; endDisaster(g);
+    showBig(g, PREP[t].e, `${PREP[t].k}で ${DIS[t].k}を ${R("止", "と")}めた！`, R("災害", "さいがい") + "が おさまった", 1000);
+  } else {                                              // 前もって 使う：5 ターン 守る
+    p.left = 5;
+    LAB.toast(`${PREP[t].e} ${PREP[t].k}！ 5 ターン ${DIS[t].k}から ${R("守", "まも")}る`, true, 1400);
+  }
   updatePreps(g);
 }
 function updatePreps(g) {
