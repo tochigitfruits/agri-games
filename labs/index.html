@@ -68,7 +68,7 @@ for (const g of list) {
   let best = 0; try { best = Number(localStorage.getItem("labs_best_" + g.id) || 0); } catch (e) {}
   const a = document.createElement("a");
   a.className = "game"; a.href = g.file + "?from=" + (lab ? "lab-" + lab : "menu"); a.style.setProperty("--c", g.c);
-  a.innerHTML = `<div class="ic">${g.ic}</div><div>${g.lab ? `<span class="lab">${g.lab}</span>` : ""}
+  a.innerHTML = `<div class="ic">${g.ic}</div><div>
     <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best"><ruby>最高<rt>さいこう</rt></ruby> ${best} <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`;
   grid.append(a);
 }
