@@ -35,6 +35,9 @@
 .ic svg{width:1em;height:1em;vertical-align:-.15em;display:inline-block}
 .fit .nm.wr{white-space:normal;word-break:break-all;line-height:1.2}
 .fit .em.s{font-size:1.9em}
+/* カードの絵：カードの高さに合わせて大きく（文字の大きさとは別に決める） */
+.fit .art{display:block;margin:0 auto .08em;text-align:center}
+.fit .art svg{width:100%;height:100%;display:block}
 .hc.blk .fr{background:#000!important;border-color:#000!important}
 .hc.blk .fr *{visibility:hidden}
 .hc.frz .bk::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1em;color:#0277bd;
@@ -194,10 +197,10 @@ function berryVarSVG(id) {
     `<path d="M${cx} ${y0 + b.dent}L${cx + 1} ${y0 - 10}" stroke="#558b2f" stroke-width="5" stroke-linecap="round"/>${cal}</g></svg>`;
 }
 function milkySVG() {
-  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M50 104C38 100 8 70 8 44C8 28 22 22 36 26C44 28 56 28 64 26C78 22 92 28 92 44C92 70 62 100 50 104Z" fill="#fff8f0" stroke="#d7a99a" stroke-width="4"/>` +
+  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><g transform="translate(8 20) scale(.84)"><path d="M50 104C38 100 8 70 8 44C8 28 22 22 36 26C44 28 56 28 64 26C78 22 92 28 92 44C92 70 62 100 50 104Z" fill="#fff8f0" stroke="#d7a99a" stroke-width="4"/>` +
     `<path d="M50 28L50 8" stroke="#558b2f" stroke-width="6" stroke-linecap="round"/>` +
     [-160, -120, -60, -20, 25, 150].map(a => `<path transform="translate(50 28) rotate(${a})" d="M0 0C6 -7 16 -7 25 0C16 7 6 7 0 0Z" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>`).join("") +
-    [[34, 52], [52, 48], [66, 56], [42, 70], [58, 74], [50, 90]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="2" ry="3" fill="#f2d49b"/>`).join("") + `</svg>`;
+    [[34, 52], [52, 48], [66, 56], [42, 70], [58, 74], [50, 90]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="2" ry="3" fill="#f2d49b"/>`).join("") + `</g></svg>`;
 }
 /* にら：細くて まっすぐな 平たい葉が たくさん 束になり、根元は 白い（テープで たばねた 姿） */
 function niraSVG() {
@@ -240,11 +243,11 @@ const withArt = () => G && (G.level === "hard" || G.level === "super");
 
 function cardHTML(c) {
   const v = BY[c.vid];
-  if (c.kind === "same") return `<div class="fit"><span class="em">${art(v)}</span><span class="nm">${kj() ? nameK(v) : v.n}</span><span class="cr">${T(CROPS[v.c].h, CROPS[v.c].k)}</span></div>`;
+  if (c.kind === "same") return `<div class="fit"><span class="art">${art(v)}</span><span class="nm">${kj() ? nameK(v) : v.n}</span><span class="cr">${T(CROPS[v.c].h, CROPS[v.c].k)}</span></div>`;
   if (c.kind === "name") return withArt()
-    ? `<div class="fit"><span class="em s">${art(v)}</span><span class="nm wr">${nameK(v)}</span></div>`
+    ? `<div class="fit"><span class="art">${art(v)}</span><span class="nm wr">${nameK(v)}</span></div>`
     : `<div class="fit"><span class="nm">${nameK(v)}</span></div>`;
-  if (c.kind === "crop") return `<div class="fit"><span class="em">${cropArt(v.c)}</span><span class="cr" style="font-size:.9em">${CROPS[v.c].k}</span></div>`;
+  if (c.kind === "crop") return `<div class="fit"><span class="art">${cropArt(v.c)}</span><span class="cr" style="font-size:.9em">${CROPS[v.c].k}</span></div>`;
   return `<div class="fit"><span class="tx">${v.k}</span></div>`;
 }
 function fitCard(c) {
@@ -253,7 +256,14 @@ function fitCard(c) {
   const m = Math.min(w, h), tx = c.kind === "feat";
   let fs = Math.max(8, Math.min(m * (tx ? .15 : c.kind === "name" ? .14 : .17), tx ? 26 : 40));
   if (c.kind === "name") fs = withArt() ? Math.max(8, Math.min(w * .15, h * .15, 30)) : Math.max(8, Math.min(w * .16, h * .22, 34));
-  const availH = h * .9;
+  let availH = h * .9;
+  const art = fit.querySelector(".art");
+  if (art) {   // 絵は カードの 高さの 半分くらいを つかう
+    const ah = Math.round(h * (c.kind === "name" ? .56 : .52)), aw = Math.min(w * .9, ah * 1.1);
+    Object.assign(art.style, { height: ah + "px", width: aw + "px", fontSize: Math.round(ah * .82) + "px", lineHeight: ah + "px" });
+    availH = h * .94;   // 絵＋文字 ぜんぶで カードに 入る 高さ
+    fs = Math.min(fs, Math.max(10, (h * .9 - ah) * (c.kind === "same" ? .42 : .55)), w * .16);
+  }
   for (let i = 0; i < 70; i++) {
     fit.style.fontSize = fs + "px";
     if (fit.scrollWidth <= fit.clientWidth + 1 && fit.offsetHeight <= availH + 1) break;
