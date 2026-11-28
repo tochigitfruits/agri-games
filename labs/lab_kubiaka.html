@@ -325,10 +325,10 @@ function okText(ev){
 }
 // Q＝1回に出る出来事の数。1問の点は、出来事の重み（クビアカ 1.4、そのほか 1）から、全部せいかいで 1000 点になるよう決める
 const PARAMS = {
-  easy:   { n: 5, dur: 10, gap: 4.0, conc: 3, pen: 0,  mark: true,  zname: true,  Q: 20, w: { frass: 4, beetle: 3, insect: 3, leaves: 0 } },
-  normal: { n: 5, dur: 8,  gap: 3.0, conc: 4, pen: 20, mark: false, zname: true,  Q: 25, w: { frass: 3, beetle: 3, insect: 2, leaves: 2 } },
-  hard:   { n: 6, dur: 6,  gap: 2.6, conc: 5, pen: 20, mark: false, zname: false, Q: 30, w: { frass: 3, beetle: 3, insect: 3, leaves: 2 } },
-  super:  { n: 6, dur: 5,  gap: 2.3, conc: 5, pen: 20, mark: false, zname: false, Q: 32, w: { frass: 3, beetle: 2, insect: 3, leaves: 1, damaged: 2, net: 2 } }
+  easy:   { n: 5, dur: 10, gap: 3.0, conc: 3, pen: 0,  mark: true,  zname: true,  Q: 10, w: { frass: 4, beetle: 3, insect: 3, leaves: 0 } },
+  normal: { n: 5, dur: 8,  gap: 2.6, conc: 4, pen: 20, mark: false, zname: true,  Q: 12, w: { frass: 3, beetle: 3, insect: 2, leaves: 2 } },
+  hard:   { n: 6, dur: 6,  gap: 2.2, conc: 5, pen: 20, mark: false, zname: false, Q: 15, w: { frass: 3, beetle: 3, insect: 3, leaves: 2 } },
+  super:  { n: 6, dur: 5,  gap: 2.0, conc: 5, pen: 20, mark: false, zname: false, Q: 16, w: { frass: 3, beetle: 2, insect: 3, leaves: 1, damaged: 2, net: 2 } }
 };
 const WT = { beetle: 1.4 };
 
@@ -353,7 +353,7 @@ LAB.init({
     const field = LAB.el(`<div id="field" style="--n:${P.n}"></div>`);
     const msgEl = LAB.el(`<div class="msg"></div>`), hud = LAB.el(`<div class="hud"></div>`);
     stage.append(field, msgEl, hud);
-    const TL = 120, ex = LAB.expert;
+    const TL = 60, ex = LAB.expert;
     let score = 0, done = 0, over = false, panel = null, selTree = null, mt = 0, prev = TL, spawnIn = .8, qi = 0;
     // 出来事の順番を先に決める（種類ごとに最低 2 回。最初はフラス）。1問の点は重みから決める
     const queue = (() => {
@@ -367,7 +367,7 @@ LAB.init({
       q = LAB.shuffle(q); const fi = q.indexOf("frass"); q.unshift(q.splice(fi, 1)[0]);
       let kc = 0;
       const arr = q.map(type => ({ type, kind: type === "insect" ? kinds[kc++ % kinds.length] : null, w: WT[type] || 1 }));
-      const W = arr.reduce((a, e) => a + e.w, 0); arr.forEach(e => e.pts = 1000 * e.w / W);
+      const W = arr.reduce((a, e) => a + e.w, 0); { let acc = 0, prevR = 0; arr.forEach(e => { acc += 1000 * e.w / W; const rr = Math.round(acc); e.pts = rr - prevR; prevR = rr; }); }
       return arr;
     })();
     const trees = [];

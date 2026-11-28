@@ -193,10 +193,10 @@ const KINDS={
 const ORDER=["two","six","wheat"];
 /* レベルごとの設定。点は 1000 点満点（正解の加点 base＋れんぞく step×連続数（最大 cap）の合計。1000 で頭打ち） */
 const CFG={
-  easy:  {time:60,base:34,step:3,cap:20,pen:0, tilt:0, awnless:0,  intro:true, hint:"mini"},
-  normal:{time:60,base:24,step:2,cap:16,pen:10,tilt:1, awnless:.25,intro:true, hint:"text"},
-  hard:  {time:45,base:30,step:3,cap:20,pen:15,tilt:2, awnless:.4, intro:false,hint:""},
-  super: {time:45,base:30,step:3,cap:20,pen:20,tilt:2, awnless:.4, intro:false,hint:""}
+  easy:  {time:40,base:40,step:4,cap:24,pen:0, tilt:0, awnless:0,  intro:true, hint:"mini"},
+  normal:{time:40,base:34,step:3,cap:21,pen:10,tilt:1, awnless:.25,intro:true, hint:"text"},
+  hard:  {time:35,base:42,step:4,cap:28,pen:15,tilt:2, awnless:.4, intro:false,hint:""},
+  super: {time:35,base:46,step:4,cap:28,pen:20,tilt:2, awnless:.4, intro:false,hint:""}
 };
 
 /* ================= ゲーム本体 ================= */
@@ -373,7 +373,7 @@ function end(){
 LAB.init({
   id:"mugi", title:"むぎの みわけ めいじん", lab:"麦類研究室", icon:"🌾", color:"#f9a825",
   how:["むぎの ほ（つぶの ふさ）が 1ほんずつ でてくるよ。","つぶの ならびかたを みて、ほを ドラッグして かごに いれよう！（かごを タッチしても OK）",
-       "2れつ → 🍺 ビール　／　6れつ → 🍵 むぎちゃ・むぎごはん　／　まるい つぶ → 🍞 パン・うどん","じかんいっぱいで いくつ しわけられるかな？（ハードいじょうは 45びょう）"],
+       "2れつ → 🍺 ビール　／　6れつ → 🍵 むぎちゃ・むぎごはん　／　まるい つぶ → 🍞 パン・うどん","じかんいっぱいで いくつ しわけられるかな？（ハードいじょうは 35びょう）"],
   tips:["二条大麦（にじょうおおむぎ）は つぶが 2れつ。ビールの ざいりょうに なるよ。とちぎは ぜんこくでも ゆうめいな さんち！",
         "六条大麦（ろくじょうおおむぎ）は つぶが 6れつ。むぎちゃや むぎごはんに なるよ。",
         "こむぎは こなに して、パンや うどんに なるよ。",

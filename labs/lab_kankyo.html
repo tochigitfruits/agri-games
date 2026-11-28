@@ -194,18 +194,18 @@ function genYo(level, i, cats) {
 }
 function onStart(level) {
   const cats = LAB.shuffle(["few", "same", "many"]);
-  const types = level === "super" ? ["diary", "diary", "diary", "diary"]
-    : level === "hard" ? ["fert", "both", "both", LAB.pick(["fert", "both"])] : ["fert", "reg", "use", LAB.pick(["fert", "reg", "use"])];
-  const pass = level === "super" ? LAB.shuffle([true, false, false, false]) : LAB.shuffle([true, true, false, false]);
-  S = { level, score: 0, yoI: 0, kI: 0, yoOK: 0, yoTot: level === "super" ? 6 : 3, cntOK: 0, kOK: 0, lock: false,
-        yo: [0, 1, 2].map(i => genYo(level, i, cats)), ks: LAB.shuffle(types).map((t, i) => genK(level, t, pass[i])) };
+  const types = level === "super" ? ["diary", "diary"]
+    : level === "hard" ? ["fert", "both"] : ["fert", LAB.pick(["reg", "use"])];
+  const pass = level === "super" ? LAB.shuffle([true, false]) : LAB.shuffle([true, false]);
+  S = { level, score: 0, yoI: 0, kI: 0, yoOK: 0, yoTot: level === "super" ? 4 : 2, cntOK: 0, kOK: 0, lock: false,
+        yo: [0, 1].map(i => genYo(level, i, cats)), ks: LAB.shuffle(types).map((t, i) => genK(level, t, pass[i])) };
   LAB.setScore(0); yoCount();
 }
 
 /* ============ 前半：かぞえる ============ */
 function yoCount() {
   const me = S, q = S.yo[S.yoI], sc = SC[S.level], ex = LAB.expert, multi = q.sp.length > 1; S.lock = false;
-  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 3`, `発生予察 ${S.yoI + 1} / 3`));
+  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 2`, `発生予察 ${S.yoI + 1} / 2`));
   const isT = k => q.sp.some(s => s.k === k);
   let items = [];
   q.sp.forEach(s => { for (let i = 0; i < s.N; i++) items.push(s.k); });
@@ -262,7 +262,7 @@ function yoCount() {
     q.sp.forEach((s, j) => {
       const missed = items.filter((k, i) => k === s.k && marked.get(i) !== j).length;
       const wrong = [...marked].filter(([i, sj]) => sj === j && items[i] !== s.k).length;
-      const err = missed + wrong, full = 80 / q.sp.length, p = err === 0 ? full : err === 1 ? full / 2 : 0;
+      const err = missed + wrong, full = 120 / q.sp.length, p = err === 0 ? full : err === 1 ? full / 2 : 0;
       pts += p; if (err) perfect = false; worst = Math.max(worst, err);
       lines.push({ nm: NAME[s.k], c: counts()[j], N: s.N, missed, wrong, err, p });
     });
@@ -314,10 +314,10 @@ function whyYo(s) {
 }
 function yoGraph() {
   const me = S, q = S.yo[S.yoI], ex = LAB.expert, multi = q.sp.length > 1; S.lock = false;
-  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 3`, `発生予察 ${S.yoI + 1} / 3`));
+  LAB.setInfo(tx(`よほう ${S.yoI + 1} / 2`, `発生予察 ${S.yoI + 1} / 2`));
   const opts = ex ? [["few", "平年より少ない"], ["same", "平年並み"], ["many", "平年より多い（注意報）"]]
     : [["few", "すくない"], ["same", "いつもと おなじ くらい"], ["many", "おおい → ちゅういを よびかける"]];
-  const full = 80 / q.sp.length, s0 = q.sp[0];
+  const full = 130 / q.sp.length, s0 = q.sp[0];
   const statRow = (s, lab) => `<div class="srow">${lab ? `<span class="nm">${lab}</span>` : ""}<span class="lb">平年値</span><b>${s.H}</b><span>頭</span><span class="gap"></span><span class="lb">今年</span><b class="now">${s.N}</b><span>頭</span></div>`;
   let head, art, side;
   if (!ex) {
@@ -344,13 +344,13 @@ function yoGraph() {
       const good = picks[j] === s.cat; if (good) { add(full); S.yoOK++; } else allOK = false;
       lines.push(`${good ? "⭕" : "❌"} ${multi ? NAME[s.k] + "：" : ""}${whyYo(s)}${multi && good ? `（+${full}）` : ""}`);
     });
-    if (allOK) { LAB.sfx("ok"); LAB.toast(tx(`せいかい！（+80）`, `正解（+80）`), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
+    if (allOK) { LAB.sfx("ok"); LAB.toast(tx(`せいかい！（+130）`, `正解（+130）`), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
     const head2 = multi ? "" : `${allOK ? tx("⭕ せいかい！", "⭕ 正解") : tx("❌ ざんねん", "❌ 不正解")}<br>`;
     document.getElementById("side").className = "side";
     document.getElementById("side").innerHTML = `<div class="msg ${allOK ? "ok" : "ng"}">${head2}${lines.join("<br>")}</div><button class="btn" id="nx">${tx("つぎへ ▶", "次へ ▶")}</button>`;
     document.getElementById("nx").addEventListener("click", () => {
       if (me !== S) return; LAB.sfx("tap");
-      if (++S.yoI < 3) yoCount(); else kTransition();
+      if (++S.yoI < 2) yoCount(); else kTransition();
     });
   };
   if (!multi) document.querySelectorAll("#side .btn").forEach(b => b.addEventListener("click", () => judge([b.dataset.k])));
@@ -489,18 +489,18 @@ function kDiary(me, q) {
     const pick = +b.dataset.i, good = pick === q.badIdx;
     document.querySelectorAll("#side .btn").forEach(x => { if (+x.dataset.i === q.badIdx) x.classList.add("pick-ok"); });
     if (!good) b.classList.add("pick-ng");
-    if (good) { add(130); S.kOK++; LAB.sfx("ok"); LAB.toast("正解（+130）", true); } else { LAB.sfx("ng"); LAB.toast("不正解", false); }
+    if (good) { add(250); S.kOK++; LAB.sfx("ok"); LAB.toast("正解（+250）", true); } else { LAB.sfx("ng"); LAB.toast("不正解", false); }
     const ans = q.pass ? "違反なし" : `${NUM[q.badIdx]}の記録`;
     const why = q.pass ? "すべての記録が、ラベルの適用作物・希釈倍数・使用時期・使用回数に適合している。"
       : `${NUM[q.badIdx]}：${diaryWhy(q.rows[q.badIdx])}` + (!good && pick >= 0 ? `<br>選んだ${NUM[pick]}は基準に適合している。` : !good ? "<br>違反のある記録が含まれていた。" : "");
     document.getElementById("side").className = "side";
-    document.getElementById("side").innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? "⭕ 正解" : "❌ 不正解"}　答えは「${ans}」<br>${why}</div><button class="btn" id="nx">${S.kI < 3 ? "次へ ▶" : "結果を見る ▶"}</button>`;
-    document.getElementById("nx").addEventListener("click", () => { if (me !== S) return; LAB.sfx("tap"); if (++S.kI < 4) kQuestion(); else end(); });
+    document.getElementById("side").innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? "⭕ 正解" : "❌ 不正解"}　答えは「${ans}」<br>${why}</div><button class="btn" id="nx">${S.kI < 1 ? "次へ ▶" : "結果を見る ▶"}</button>`;
+    document.getElementById("nx").addEventListener("click", () => { if (me !== S) return; LAB.sfx("tap"); if (++S.kI < 2) kQuestion(); else end(); });
   }));
 }
 function kQuestion() {
   const me = S, q = S.ks[S.kI], ex = LAB.expert; S.lock = false;
-  LAB.setInfo(tx(`けんさ ${S.kI + 1} / 4`, `検査 ${S.kI + 1} / 4`));
+  LAB.setInfo(tx(`けんさ ${S.kI + 1} / 2`, `検査 ${S.kI + 1} / 2`));
   if (q.type === "diary") return kDiary(me, q);
   const hl = S.level === "easy";
   let head, art, extra = "";
@@ -525,12 +525,12 @@ function kQuestion() {
     const good = (b.dataset.p === "1") === q.pass;
     document.querySelectorAll("#side .btn").forEach(x => { x.disabled = x !== b && (x.dataset.p === "1") !== q.pass; if ((x.dataset.p === "1") === q.pass) x.classList.add("pick-ok"); });
     if (!good) b.classList.add("pick-ng");
-    if (good) { add(130); S.kOK++; LAB.sfx("ok"); LAB.toast(tx("せいかい！（+130）", "正解（+130）"), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
+    if (good) { add(250); S.kOK++; LAB.sfx("ok"); LAB.toast(tx("せいかい！（+250）", "正解（+250）"), true); } else { LAB.sfx("ng"); LAB.toast(tx("ざんねん！", "不正解"), false); }
     const side = document.getElementById("side");
-    side.innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? tx("⭕ せいかい！", "⭕ 正解") : tx("❌ ざんねん", "❌ 不正解")}　${tx("こたえは", "答えは")}「${q.pass ? tx("ごうかく", "合格") : tx("ふごうかく", "不合格")}」<br>${kWhy(q)}</div><button class="btn" id="nx">${S.kI < 3 ? tx("つぎへ ▶", "次へ ▶") : tx("けっかを みる ▶", "結果を見る ▶")}</button>`;
+    side.innerHTML = `<div class="msg ${good ? "ok" : "ng"}">${good ? tx("⭕ せいかい！", "⭕ 正解") : tx("❌ ざんねん", "❌ 不正解")}　${tx("こたえは", "答えは")}「${q.pass ? tx("ごうかく", "合格") : tx("ふごうかく", "不合格")}」<br>${kWhy(q)}</div><button class="btn" id="nx">${S.kI < 1 ? tx("つぎへ ▶", "次へ ▶") : tx("けっかを みる ▶", "結果を見る ▶")}</button>`;
     document.getElementById("nx").addEventListener("click", () => {
       if (me !== S) return; LAB.sfx("tap");
-      if (++S.kI < 4) kQuestion(); else end();
+      if (++S.kI < 2) kQuestion(); else end();
     });
   }));
 }
@@ -558,14 +558,14 @@ function end() {
     message: LAB.expert
       ? (stars === 3 ? "完璧！ 立派な発生予察員＆検査官！" : stars === 2 ? "お見事！ よくできました！" : stars === 1 ? "いい調子！ また挑戦してね" : "次はもっとできる！ もう一度どうぞ")
       : (stars === 3 ? "かんぺき！ りっぱな よほうし ＆ けんさかん！" : stars === 2 ? "すごい！ よく できました！" : stars === 1 ? "いい ちょうし！ また ちょうせん してね" : "つぎは もっと できるよ！ もういちど どうぞ"),
-    detail: tx(`よほう ${S.yoOK} / ${S.yoTot} もん せいかい、けんさ ${S.kOK} / 4 もん せいかい`, `発生予察 ${S.yoOK} / ${S.yoTot} 問正解、検査 ${S.kOK} / 4 問正解`) });
+    detail: tx(`よほう ${S.yoOK} / ${S.yoTot} もん せいかい、けんさ ${S.kOK} / 2 もん せいかい`, `発生予察 ${S.yoOK} / ${S.yoTot} 問正解、検査 ${S.kOK} / 2 問正解`) });
 }
 
 LAB.init({
   id: "kankyo", title: "むしの よほうし ＆ けんさかん", lab: "環境指導部", icon: "🔍", color: "#1565c0",
   how: ["まえはん：わなに ついた カメムシを タッチして かぞえて、「よほう」を だそう！",
         "うしろはん：ラベルと けんさの けっかを みて、「ごうかく」か「ふごうかく」を えらぼう！",
-        "ぜんぶで 7もん。あたると てんが ふえるよ。"],
+        "ぜんぶで 4もん。あたると てんが ふえるよ。"],
   tips: ["がいちゅうや びょうきが どれくらい でているかを しらべて、のうかさんに しらせる しごとを『はっせい よさつ』と いうよ。",
          "わなに ついた むしを かぞえて、いつもの としと くらべるんだ。おおい ときは『ちゅういほう』を だすよ。",
          "のうやくには、くにの『とうろく ばんごう』が ついて いるよ。つかえる さくもつや つかいかたも きまって いるんだ。",

@@ -101,7 +101,7 @@ const SCENES = [
     correct:"drain", why:"つちを かためて、きかいが はいれるように するよ",
     wrong:{ deep:"みずが あると つちが やわらかくて、コンバインが はいれないよ。", shallow:"みずが あると つちが やわらかくて、コンバインが はいれないよ。" } }
 ];
-/* ハード・スーパー用（漢字・専門用語、ヒントなし）。ハードは 0,1,2,4,5,7 の 6 場面・3 択、スーパーは 8 場面・5 択 */
+/* ハード・スーパー用（漢字・専門用語、ヒントなし）。ハードは 5 場面・3 択、スーパーは 6 場面・5 択 */
 const NOWATER = "水があると田面が軟らかく、コンバインが入れない。";
 const SUP = [
   { stage:1, sky:0, season:0, title:"活着期", desc:"田植え直後。低温の日もある",
@@ -129,7 +129,7 @@ const SUP = [
     correct:"drain", why:"落水して田面を固め、機械が入れるようにする。",
     wrong:{ deep:NOWATER, shallow:NOWATER, alt:NOWATER, flow:NOWATER } }
 ];
-const HARD_PICK = [0,1,2,4,5,7], HARD_OV = { 2:{ title:"中干し" }, 4:{ half:["deep"] }, 5:{ title:"高温時", correct:"deep", half:["shallow"], why:"水を入れかえて深水にし、地温を下げる。" } };
+const EASY_PICK = [0,1,2,5], SUPER_PICK = [0,1,2,3,5,7], HARD_PICK = [0,1,2,4,7], HARD_OV = { 2:{ title:"中干し" }, 4:{ half:["deep"] }, 5:{ title:"高温時", correct:"deep", half:["shallow"], why:"水を入れかえて深水にし、地温を下げる。" } };
 const SKY = [["#bfe0f2","#e6f3fa"],["#a5dcf5","#e1f4fb"],["#86d0f3","#d6f0fb"],["#6ec6f2","#d0eefb"],["#ffb74d","#ffe8b0"],["#ffd966","#fff1c1"]];
 const SEASON = [{ n:"たうえ", k:"田植", ic:"🌱" }, { n:"なつ", k:"夏", ic:"☀️" }, { n:"あき", k:"秋", ic:"🌾" }];
 /* いねの育ち（段階ごとの形） */
@@ -420,7 +420,7 @@ ${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${nm(k)}
 }
 LAB.init({
   id:"ine", title:"たんぼの みずばん", lab:"水稲研究室", icon:"🌾", color:"#0288d1",
-  how:["いねの そだち ぐあいを よく みてね。","たんぼの みずを「ふかく いれる」「あさく いれる」「みずを ぬく」などから えらぼう。","ぜんぶで 6〜8つの ばめん！ いねが げんきに そだつ ように みずを かえよう。"],
+  how:["いねの そだち ぐあいを よく みてね。","たんぼの みずを「ふかく いれる」「あさく いれる」「みずを ぬく」などから えらぼう。","ぜんぶで 4〜6つの ばめん！ いねが げんきに そだつ ように みずを かえよう。"],
   tips:["たんぼの みずは、いねの そだちに あわせて、ふかく したり、ぬいたり するよ。",
         "なつに いちど みずを ぬく ことを『なかぼし』と いうよ。ねが じょうぶに なるんだ。",
         "『とちぎの星』は、とちぎで うまれた おおつぶの おこめ。あつさにも つよいよ。",
@@ -428,7 +428,7 @@ LAB.init({
   booth:"もみすり・せいまい たいけんに ちょうせん！",
   onStart(lv) {
     level = lv; exp = lv === "hard" || lv === "super"; idx = 0; total = 0; fullN = 0; okN = 0; curLv = LV.shallow; done = false; mode = null;
-    scenes = lv === "super" ? SUP : lv === "hard" ? HARD_PICK.map(i => ({ ...SUP[i], ...(HARD_OV[i] || {}) })) : SCENES;
+    scenes = lv === "super" ? SUPER_PICK.map(i => SUP[i]) : lv === "hard" ? HARD_PICK.map(i => ({ ...SUP[i], ...(HARD_OV[i] || {}) })) : EASY_PICK.map(i => SCENES[i]);
     perQ = (1000 - 40) / scenes.length;
     build(); showScene();
   }

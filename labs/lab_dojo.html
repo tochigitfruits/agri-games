@@ -102,7 +102,7 @@ const CROPS = [
   {name:"野菜（トマト・きゅうり など）", lo:6.0, hi:6.5, note:"多くの野菜の適正範囲"}
 ];
 const phPos = v => (v - 4) / 4 * 100;
-const TOTAL = 6;
+const TOTAL = 4, PERQ = 1000 / TOTAL;
 const METERS = {
   ph:{title:"すっぱさ<br>（pH）",    zones:[[30,"bad","すっぱい"],[40,"good","ちょうどいい"],[30,"bad","アルカリ"]]},
   nu:{title:"えいよう<br>（ひりょう）", zones:[[30,"bad","すくない"],[40,"good","ちょうどいい"],[30,"bad","おおすぎ"]]},
@@ -152,7 +152,7 @@ const issuesOf = st => {
 function buildSet(level){
   const A=["acid"], L=["low"], H=["high"], N=[], D=["hard"], K=["alk"];
   let list;
-  if (level === "easy") list = [A,L,H,A,L,H];
+  if (level === "easy") list = [A,L,H,A];
   else if (level === "normal") {
     list = [A,L,H,N]; const pool = [A,L,H,N];
     while (list.length < TOTAL) {
@@ -161,8 +161,8 @@ function buildSet(level){
       list.push(p);
     }
   } else {   // hard / super
-    const dbl = LAB.shuffle([["acid","low"],["acid","high"],["acid","hard"],["alk","low"],["alk","high"],["alk","hard"],["low","hard"],["high","hard"]]).slice(0,3);
-    list = [...dbl, K, LAB.pick([A,L,H,D]), N];
+    const dbl = LAB.shuffle([["acid","low"],["acid","high"],["acid","hard"],["alk","low"],["alk","high"],["alk","hard"],["low","hard"],["high","hard"]]).slice(0,2);
+    list = [...dbl, K, LAB.pick([A,L,H,D,N])];
   }
   let out = LAB.shuffle(list);
   for (let i = 0; i < 60; i++) {           // 同じ問題がとなりあわないように
@@ -312,9 +312,9 @@ function resolve(sel){
   const need = G.need, q = G.q;
   const c = sel.filter(x => need.includes(x)).length, w = sel.length - c;
   let kind = "ng", pts = 0;
-  if (need.length === 1) { if (c === 1 && w === 0) { kind = "ok"; pts = 160; } }
-  else if (c === 2 && w === 0) { kind = "ok"; pts = 160; }
-  else if (c >= 1) { kind = "half"; pts = 80; }
+  if (need.length === 1) { if (c === 1 && w === 0) { kind = "ok"; pts = PERQ; } }
+  else if (c === 2 && w === 0) { kind = "ok"; pts = PERQ; }
+  else if (c >= 1) { kind = "half"; pts = PERQ / 2; }
   G.score += pts; if (kind === "ok") G.perfect++;
   LAB.setScore(G.score);
   // メッセージ
@@ -361,14 +361,14 @@ function resolve(sel){
 }
 function next(){
   if (G.qi + 1 < TOTAL) { G.qi++; render(); return; }
-  const bonus = G.perfect === TOTAL ? 40 : 0, total = G.score + bonus;
+  const bonus = 0, total = Math.round(G.score);
   const r = total / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
   const ex = LAB.expert;
   const msg = (ex ? ["再挑戦を！","あと一歩で名医！","立派な土のお医者さん！","土壌の名医！"] : ["また ちょうせん してね！","もうすこしで めいいし！","りっぱな つちの おいしゃさん！","つちの めいいし！"])[stars];
   const root = G.root; root.remove(); G.root = null;
   LAB.finish({score: total, stars, message: msg,
-    detail: ex ? `最適処方：${G.perfect} / ${TOTAL} 問${bonus ? "　全問正解ボーナス +40" : ""}`
-              : `ぴったり しょほう できた：${G.perfect} / ${TOTAL} もん${bonus ? "　ぜんぶ せいかいボーナス +40！" : ""}`});
+    detail: ex ? `最適処方：${G.perfect} / ${TOTAL} 問`
+              : `ぴったり しょほう できた：${G.perfect} / ${TOTAL} もん`});
 }
 
 LAB.init({
