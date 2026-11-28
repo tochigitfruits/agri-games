@@ -46,6 +46,8 @@
 .panel.ex .btn{font-size:calc(var(--u)*1.8);word-break:normal;line-break:strict;text-align:left;justify-content:flex-start}
 .panel.ex .q{font-size:calc(var(--u)*2)}
 .panel.ex .zoom{height:clamp(130px,26vmin,260px)}
+.overlay>div:not([class]),.overlay .small{line-height:1.9}
+.msg{line-height:1.8}.panel .btn,.panel .q{line-height:1.6}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script>
@@ -266,8 +268,17 @@ const ZOOM = {   // ずかん（拡大図）
 
 /* ---------- 内容 ---------- */
 const X = () => LAB.expert;
+const RB = LAB.r, NM = () => LAB.kanji && !LAB.expert;   // NM＝ノーマル（漢字かなまじり＋ふりがな）
 const NAME = { frass: "フラス（きくず）", beetle: "クビアカツヤカミキリ", lady: "テントウムシ", butterfly: "チョウ", cicada: "セミ", leaves: "おちば",
   ruri: "ルリボシカミキリ", damaged: "ひがいぼく", net: "きの みき" };
+const NAMEN = { frass: `フラス（${RB("木屑", "きくず")}）`, beetle: "クビアカツヤカミキリ", lady: "テントウムシ", butterfly: "チョウ", cicada: "セミ", leaves: `${RB("落", "お")}ち${RB("葉", "ば")}`,
+  ruri: "ルリボシカミキリ", damaged: `${RB("被害木", "ひがいぼく")}`, net: `木の${RB("幹", "みき")}` };
+const OPTN = {
+  dig: `${RB("穴", "あな")}を${RB("調", "しら")}べて${RB("退治", "たいじ")}`, broom: `ほうきで${RB("掃", "は")}くだけ`, water: "水をかける",
+  catch: `つかまえて${RB("退治", "たいじ")}`, escape: `${RB("逃", "に")}がす`, carry: `${RB("持", "も")}ち${RB("帰", "かえ")}る`,
+  leave: "そっとしておく", drug: `${RB("薬", "くすり")}をかける`, grab: `${RB("網", "あみ")}でつかまえる`, cutbr: `${RB("枝", "えだ")}だけ${RB("切", "き")}る`,
+  fell: `木を${RB("切", "き")}る`, net: `${RB("幹", "みき")}にネットを${RB("巻", "ま")}く`
+};
 const MARK = { frass: "フラス", beetle: "クビアカ", lady: "むし", butterfly: "むし", cicada: "むし", leaves: "おちば", ruri: "むし", damaged: "？", net: "？" };
 // 行動ボタン：[絵文字, ひらがな, 漢字（ハード）, スーパーでの別の言い方（省略可）]
 const OPT = {
@@ -282,6 +293,7 @@ const LBLX = { "damaged.leave": "そのまま放置", "damaged.fell": "伐倒し
 function optLabel(ev, id){
   const o = OPT[id], x = LBLX[ev.type + "." + id];
   if (x && X()) return x;
+  if (NM()) return OPTN[id];
   return !X() ? o[1] : (LAB.level === "super" && o[3]) ? o[3] : o[2];
 }
 const BAD = { frass: ["broom", "water"], beetle: ["escape", "carry"], insect: ["catch", "drug"], leaves: ["dig", "water"],
@@ -292,6 +304,15 @@ const INS = { lady: "テントウムシ", butterfly: "チョウ", cicada: "セ�
 const INS_X = { lady: "ナナホシテントウ", butterfly: "チョウ", cicada: "セミ", ruri: "ルリボシカミキリ" };
 function whyText(ev, id){
   const n = INS[ev.kind], t = ev.type;
+  if (NM()) {
+    if (t === "frass") return id === "broom" ? `ほうきで${RB("掃", "は")}くだけでは、中の${RB("幼虫", "ようちゅう")}が${RB("残", "のこ")}るよ` : `水をかけても、木の中の${RB("幼虫", "ようちゅう")}には${RB("効", "き")}かないよ`;
+    if (t === "beetle") return id === "escape" ? `${RB("逃", "に")}がすと、ほかの木に${RB("卵", "たまご")}を${RB("産", "う")}んで${RB("増", "ふ")}えてしまうよ` : `${RB("生", "い")}きたまま${RB("運", "はこ")}ぶのは${RB("禁止", "きんし")}！ その場で${RB("退治", "たいじ")}しよう`;
+    if (t === "leaves") return id === "dig" ? `これはただの${RB("落", "お")}ち${RB("葉", "ば")}。フラスのようなひもの${RB("塊", "かたまり")}じゃないよ` : `${RB("落", "お")}ち${RB("葉", "ば")}に水をかける${RB("必要", "ひつよう")}はないよ`;
+    if (id === "drug") return `${RB("薬", "くすり")}をかけると、ほかの虫も${RB("死", "し")}んでしまうよ。` + n + `は${RB("退治", "たいじ")}しなくていいよ`;
+    return ev.kind === "lady" ? `テントウムシは${RB("味方", "みかた")}だよ！ アブラムシを${RB("食", "た")}べてくれるよ`
+         : ev.kind === "butterfly" ? `チョウは木を${RB("枯", "か")}らしてしまう虫ではないよ`
+         : `セミはクビアカではないよ。${RB("退治", "たいじ")}しなくていいよ`;
+  }
   if (!X()) {
     if (t === "frass") return id === "broom" ? "ほうきで はくだけでは、なかの ようちゅうが のこるよ" : "みずを かけても、きの なかの ようちゅうには きかないよ";
     if (t === "beetle") return id === "escape" ? "にがすと、ほかの きに たまごを うんで ふえて しまうよ" : "いきたまま はこぶのは きんし！ その ばで たいじ しよう";
@@ -314,6 +335,12 @@ function whyText(ev, id){
 }
 function okText(ev){
   const t = ev.type, x = X();
+  if (NM()) {
+    if (t === "frass") return `フラスの中には${RB("幼虫", "ようちゅう")}がいるよ。${RB("穴", "あな")}を${RB("調", "しら")}べて${RB("退治", "たいじ")}！`;
+    if (t === "beetle") return `クビアカを${RB("退治", "たいじ")}！ 見つけたら${RB("市", "し")}や町・${RB("県", "けん")}にも${RB("知", "し")}らせよう`;
+    if (t === "leaves") return `ただの${RB("落", "お")}ち${RB("葉", "ば")}だよ。フラスとは${RB("違", "ちが")}うね`;
+    return INS[ev.kind] + `はクビアカじゃないよ。そっとしておこう`;
+  }
   if (t === "frass") return !x ? "フラスの なかには ようちゅうが いるよ。あなを しらべて たいじ！" :
     LAB.level === "super" ? "排出孔から薬剤を注入、または針金で刺殺。幼虫を駆除した" : "フラスは幼虫がいる目印。排出孔を調べて駆除した";
   if (t === "beetle") return !x ? "クビアカを たいじ！ みつけたら しや まち・けんにも しらせよう" : "捕殺した。発見したら市町・県へ連絡する";
@@ -335,25 +362,27 @@ const WT = { beetle: 1.4 };
 LAB.init({
   id: "kubiaka", title: "クビアカ パトロール", lab: "病理昆虫研究室", icon: "🌸", color: "#6d4c41",
   how: [
-    "サクラの きを タッチして、どうするか えらぼう！",
-    "ねもとの『フラス』（うどんみたいな きくず）と、くろくて くびだけ あかい『クビアカツヤカミキリ』は たいじ！",
-    "ほかの むしや おちばは、そっと しておこう。",
-    "ほうって おくと きが よわって、3かいで かれちゃうよ。"
+    `サクラの木をタッチして、どうするか${RB("選", "えら")}ぼう！`,
+    `${RB("根元", "ねもと")}の『フラス』（うどんみたいな${RB("木屑", "きくず")}）と、黒くて首だけ赤い『クビアカツヤカミキリ』は${RB("退治", "たいじ")}！`,
+    `ほかの虫や${RB("落", "お")}ち${RB("葉", "ば")}は、そっとしておこう。`,
+    `${RB("放", "ほう")}っておくと木が弱って、3回で${RB("枯", "か")}れちゃうよ。`
   ],
   tips: [
-    "クビアカツヤカミキリは、サクラや モモ、ウメの きを からして しまう、がいこくから きた むしだよ。",
-    "きの ねもとに、うどんみたいな きくず『フラス』が あったら、なかに ようちゅうが いる しるし。",
-    "せいちゅうは、からだが くろくて つやつや、くびの ところだけ あかいよ。",
-    "みつけたら、その ばで たいじして、しや まち・けんに しらせてね。いきたまま はこぶのは きんしだよ。"
+    `クビアカツヤカミキリは、サクラやモモ、ウメの木を${RB("枯", "か")}らしてしまう、${RB("外国", "がいこく")}から来た虫だよ。`,
+    `木の${RB("根元", "ねもと")}に、うどんみたいな${RB("木屑", "きくず")}『フラス』があったら、中に${RB("幼虫", "ようちゅう")}がいる${RB("印", "しるし")}。`,
+    `${RB("成虫", "せいちゅう")}は、体が黒くてつやつや、首のところだけ赤いよ。`,
+    `見つけたら、その場で${RB("退治", "たいじ")}して、${RB("市", "し")}や町・${RB("県", "けん")}に${RB("知", "し")}らせてね。${RB("生", "い")}きたまま${RB("運", "はこ")}ぶのは${RB("禁止", "きんし")}だよ。`
   ],
-  booth: "クビアカツヤカミキリの ほかく たいけんに ちょうせん！",
+  booth: `クビアカツヤカミキリの${RB("捕獲", "ほかく")}${RB("体験", "たいけん")}に${RB("挑戦", "ちょうせん")}！`,
   onStart(level){
     const P = PARAMS[level], stage = LAB.stage;
     stage.querySelectorAll("#field,.msg,.hud,.panel").forEach(e => e.remove());
     const field = LAB.el(`<div id="field" style="--n:${P.n}"></div>`);
     const msgEl = LAB.el(`<div class="msg"></div>`), hud = LAB.el(`<div class="hud"></div>`);
     stage.append(field, msgEl, hud);
-    const TL = 60, ex = LAB.expert;
+    const TL = 60, ex = LAB.expert, nm = NM();
+    const NMS = nm ? NAMEN : NAME;
+    const tr = (e, k, x) => ex ? x : nm ? k : e;
     let score = 0, done = 0, over = false, panel = null, selTree = null, mt = 0, prev = TL, spawnIn = .8, qi = 0;
     // 出来事の順番を先に決める（種類ごとに最低 2 回。最初はフラス）。1問の点は重みから決める
     const queue = (() => {
@@ -381,9 +410,9 @@ LAB.init({
     field.addEventListener("pointerdown", () => closePanel());
     trees.forEach(render); hud_();
 
-    function hud_(){ hud.textContent = (ex ? "🌸 残存木：" : "🌸 のこりの き：") + trees.filter(t => !t.dead).length + " / " + P.n; }
+    function hud_(){ hud.innerHTML = (ex ? "🌸 残存木：" : nm ? `🌸 ${RB("残", "のこ")}りの木：` : "🌸 のこりの き：") + trees.filter(t => !t.dead).length + " / " + P.n; }
     function msg(text, kind){
-      msgEl.textContent = text; msgEl.className = "msg show " + kind;
+      msgEl.innerHTML = text; msgEl.className = "msg show " + kind;
       clearTimeout(mt); mt = setTimeout(() => msgEl.classList.remove("show"), kind === "ng" ? 3800 : 2600);
     }
     function fly(t, txt, bad){
@@ -438,9 +467,10 @@ LAB.init({
       if (!isThreat(ev)) return;
       t.dmg++; LAB.sfx("ng"); t.cell.classList.remove("shake"); void t.cell.offsetWidth; t.cell.classList.add("shake");
       const what = ev.type === "frass" ? "フラス" : ev.type === "beetle" ? "せいちゅう" : ev.type === "damaged" ? "ひがいぼく" : "きの みき";
+      const whatN = ev.type === "frass" ? "フラス" : ev.type === "beetle" ? RB("成虫", "せいちゅう") : ev.type === "damaged" ? RB("被害木", "ひがいぼく") : `木の${RB("幹", "みき")}`;
       const whatX = ev.type === "frass" ? "フラス" : ev.type === "beetle" ? "成虫" : ev.type === "damaged" ? "被害木" : "昨年の被害木";
-      if (t.dmg >= 3) { t.dead = true; msg(ex ? "樹が枯死した…" : "きが かれて しまった…", "ng"); }
-      else msg(ex ? whatX + "を放置したため、樹が衰弱した…" : what + "を ほうって おいたので、きが よわって しまった…", "ng");
+      if (t.dmg >= 3) { t.dead = true; msg(tr("きが かれて しまった…", `木が${RB("枯", "か")}れてしまった…`, "樹が枯死した…"), "ng"); }
+      else msg(tr(what + "を ほうって おいたので、きが よわって しまった…", whatN + `を${RB("放", "ほう")}っておいたので、木が弱ってしまった…`, whatX + "を放置したため、樹が衰弱した…"), "ng");
       render(t); hud_();
       if (trees.every(x => x.dead)) endGame(true);
     }
@@ -448,10 +478,10 @@ LAB.init({
     function openPanel(t){
       const same = selTree === t; closePanel();
       if (same) return;
-      if (!t.ev) { msg(t.dead ? "この きは かれて しまったよ…" : "いまは なにも いないよ。ほかの きを みてみよう", "info"); return; }
+      if (!t.ev) { msg(t.dead ? tr("この きは かれて しまったよ…", `この木は${RB("枯", "か")}れてしまったよ…`, "この きは かれて しまったよ…") : tr("いまは なにも いないよ。ほかの きを みてみよう", "今は何もいないよ。ほかの木を見てみよう", "いまは なにも いないよ。ほかの きを みてみよう"), "info"); return; }
       const ev = t.ev, key = ev.kind || ev.type, z = ZOOM[key];
       panel = LAB.el(`<div class="panel pop${ex ? " ex" : ""}"><div class="left"><div class="zoom"><svg viewBox="${z[0]}" preserveAspectRatio="xMidYMid meet"><use href="#g-${z[1]}"/></svg></div>
-        <div class="q">${P.zname ? "これは「" + NAME[key] + "」。どうする？" : ex ? "対処を選べ" : "どうする？"}</div></div><div class="btns"></div></div>`);
+        <div class="q">${P.zname ? "これは「" + NMS[key] + "」。どうする？" : ex ? "対処を選べ" : "どうする？"}</div></div><div class="btns"></div></div>`);
       const btns = panel.querySelector(".btns");
       ev.opts.forEach(id => {
         const b = LAB.el(`<button class="btn sub${ev.tried.has(id) ? " tried" : ""}" data-act="${id}"><span>${OPT[id][0]}</span><span>${optLabel(ev, id)}</span></button>`);
@@ -491,14 +521,11 @@ LAB.init({
       if (over) return; over = true; closePanel();
       const alive = trees.filter(t => !t.dead).length, s = Math.min(1000, Math.round(score));
       const stars = s >= 850 ? 3 : s >= 650 ? 2 : s >= 400 ? 1 : 0;
-      const m = ex ? (allDead ? "全ての樹が枯死した…。次は守り抜こう" :
-        ["もう一度挑戦。フラスを見逃さないこと", "良い調子。よく見つけた", "見事。樹をよく守った", "クビアカ パトロールの名人！"][stars]) :
-        allDead ? "ぜんぶの きが かれて しまった…。つぎは まもろう！" :
-        ["もういっかい ちょうせん！ フラスを さがそう", "いい ちょうし！ よく みつけたね", "すごい！ きを よく まもれたね", "クビアカ パトロールの めいじん！"][stars];
+      const m = allDead ? `${RB("全部", "ぜんぶ")}の木が${RB("枯", "か")}れてしまった…。${RB("次", "つぎ")}は${RB("守", "まも")}ろう！` :
+        [`もう${RB("一度", "いちど")}${RB("挑戦", "ちょうせん")}！ フラスを${RB("探", "さが")}そう`, `いい${RB("調子", "ちょうし")}！ よく見つけたね`, `すごい！ 木をよく${RB("守", "まも")}れたね`, `クビアカ パトロールの${RB("名人", "めいじん")}！`][stars];
       LAB.setScore(s);
       LAB.finish({ score: s, stars, message: m,
-        detail: ex ? `守った樹：<b>${alive}</b> 本（全 ${P.n} 本）／ 対処した件数：${done} 件<br>発見したら市町・県へ連絡` :
-          `まもった き：<b>${alive}</b> ほん（ぜんぶで ${P.n} ほん）／ たいじ・かくにん：${done} こ<br>みつけたら、しや まち・けんに しらせてね` });
+        detail: `${RB("守", "まも")}った木：<b>${alive}</b> 本（${RB("全部", "ぜんぶ")}で ${P.n} 本）／ ${RB("退治", "たいじ")}・${RB("確認", "かくにん")}：${done} ${RB("個", "こ")}<br>見つけたら、${RB("市", "し")}や町・${RB("県", "けん")}に${RB("知", "し")}らせてね` });
     }
 
     LAB.setScore(0);

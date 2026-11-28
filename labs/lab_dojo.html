@@ -64,12 +64,19 @@
 .fb .tx{flex:1}.fb .tx b{font-size:1.15em}
 .fb.ok{border-color:#2e7d32;background:#e8f5e9}.fb.half{border-color:#f57c00;background:#fff3e0}.fb.ng{border-color:#d32f2f;background:#ffebee}
 .fb .act{flex:0 0 auto;min-width:calc(var(--u)*14);font-size:calc(var(--u)*2.6)}
+/* ふりがなが ぎょうの上の字と重ならないように（ノーマル以上） */
+#dojo.kj .mt{line-height:1.8}
+#dojo.kj .lbl{line-height:1.7}
+#dojo.kj .rxbtn{line-height:1.55}
+#dojo.kj .ch{line-height:1.8}
+#dojo.kj .fb{line-height:1.8}
 @media (orientation:portrait){
   .top{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .meter{grid-template-columns:calc(var(--u)*15) minmax(0,1fr)}
   .meter.x{grid-template-columns:calc(var(--u)*17.5) minmax(0,1fr)}
   .fb.x{min-height:calc(var(--u)*19)}
 }
+.overlay>div:not([class]),.overlay .small{line-height:1.9}
 </style></head>
 <body><main id="stage"></main>
 <script src="labs_common.js"></script>
@@ -92,12 +99,19 @@ const RXE = {
   ok:     {ic:"👍", name:"そのままでよい", l:["そのままで","よい"], say:"問題なし。処方は不要。"},
   nolime: {ic:"🚫", name:"石灰の施用をやめる", l:["石灰の施用を","やめる"], say:"アルカリ性に傾いているので、石灰の施用をやめる。"}
 };
-const rxd = id => LAB.expert ? RXE[id] : RX[id];
+/* ノーマル用の処方名（漢字かなまじり＋ふりがな） */
+const RXN = {
+  lime:   {ic:"🧂", name:"<ruby>石灰<rt>せっかい</rt></ruby>をまく", l:["<ruby>石灰<rt>せっかい</rt></ruby>を","まく"], say:"<ruby>石灰<rt>せっかい</rt></ruby>で、<ruby>酸<rt>す</rt></ruby>っぱさをやわらげるよ。"},
+  more:   {ic:"🌱", name:"<ruby>肥料<rt>ひりょう</rt></ruby>をあげる", l:["<ruby>肥料<rt>ひりょう</rt></ruby>を","あげる"], say:"足りない分だけ<ruby>肥料<rt>ひりょう</rt></ruby>をあげよう。"},
+  less:   {ic:"✋", name:"<ruby>肥料<rt>ひりょう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らす", l:["<ruby>肥料<rt>ひりょう</rt></ruby>を","<ruby>減<rt>へ</rt></ruby>らす"], say:"やりすぎはだめ。今度は<ruby>減<rt>へ</rt></ruby>らそう。"},
+  ok:     {ic:"👍", name:"そのままでOK", l:["そのままで","OK"], say:"<ruby>健康<rt>けんこう</rt></ruby>な土！ 何も足さなくていいよ。"}
+};
+const rxd = id => LAB.expert ? RXE[id] : LAB.kanji ? RXN[id] : RX[id];
 const FIX = {acid:"lime", alk:"nolime", low:"more", high:"less", hard:"compost"};
 /* スーパーハード：作物と適したpH（設計書の表のみ） */
 const CROPS = [
-  {name:"ほうれんそう", lo:6.5, hi:7.0, note:"酸性に弱い"},
-  {name:"じゃがいも", lo:5.0, hi:6.0, note:"pHが高いと そうか病が出やすい"},
+  {name:"ほうれん草", lo:6.5, hi:7.0, note:"酸性に弱い"},
+  {name:"じゃがいも", lo:5.0, hi:6.0, note:"pHが高いとそうか病が出やすい"},
   {name:"ブルーベリー", lo:4.5, hi:5.5, note:"酸性を好む"},
   {name:"野菜（トマト・きゅうり など）", lo:6.0, hi:6.5, note:"多くの野菜の適正範囲"}
 ];
@@ -106,6 +120,11 @@ const TOTAL = 4, PERQ = 1000 / TOTAL;
 const METERS = {
   ph:{title:"すっぱさ<br>（pH）",    zones:[[30,"bad","すっぱい"],[40,"good","ちょうどいい"],[30,"bad","アルカリ"]]},
   nu:{title:"えいよう<br>（ひりょう）", zones:[[30,"bad","すくない"],[40,"good","ちょうどいい"],[30,"bad","おおすぎ"]]},
+  hd:{title:"ふかふか",            zones:[[35,"bad","かたい"],[65,"good","ちょうどいい"]]}
+};
+const METERSN = {
+  ph:{title:"<ruby>酸<rt>す</rt></ruby>っぱさ<br>（pH）",    zones:[[30,"bad","<ruby>酸<rt>す</rt></ruby>っぱい"],[40,"good","ちょうどいい"],[30,"bad","アルカリ"]]},
+  nu:{title:"<ruby>栄養<rt>えいよう</rt></ruby><br>（<ruby>肥料<rt>ひりょう</rt></ruby>）", zones:[[30,"bad","少ない"],[40,"good","ちょうどいい"],[30,"bad","多すぎ"]]},
   hd:{title:"ふかふか",            zones:[[35,"bad","かたい"],[65,"good","ちょうどいい"]]}
 };
 const METERSE = {
@@ -223,7 +242,7 @@ function fieldSVG(label){
 
 /* ---------- メーター ---------- */
 function meterHTML(key, st, level){
-  const m = (LAB.expert ? METERSE : METERS)[key], bad = (key==="ph" && st.ph!=="good") || (key==="nu" && st.nu!=="good") || (key==="hd" && st.hd==="hard");
+  const m = (LAB.expert ? METERSE : LAB.kanji ? METERSN : METERS)[key], bad = (key==="ph" && st.ph!=="good") || (key==="nu" && st.nu!=="good") || (key==="hd" && st.hd==="hard");
   const alert = bad && level === "easy";
   const badIdx = (key==="nu" && st.nu==="high") || (key==="ph" && st.ph==="alk") ? 2 : 0;
   const scale = level === "super" && key === "ph";   // 数値目盛り 4〜8（色帯は出さない）
@@ -250,23 +269,23 @@ function render(){
   const q = G.qs[G.qi], lv = G.level;
   G.answered = false; G.sel = []; G.q = q;
   G.need = issuesOf(q).map(i => FIX[i]); if (!G.need.length) G.need = ["ok"];
-  const ex = LAB.expert;
-  LAB.setInfo(ex ? `${G.qi+1} / ${TOTAL} 問目` : `${G.qi+1} / ${TOTAL} もんめ`);
+  const ex = LAB.expert, kj = LAB.kanji;
+  LAB.setInfo(kj ? `${G.qi+1} / ${TOTAL} 問目` : `${G.qi+1} / ${TOTAL} もんめ`);
   const keys = ex ? ["ph","nu","hd"] : ["ph","nu"];
   const ids = lv === "easy" ? ["lime","more","less"] : lv === "normal" ? ["lime","more","less","ok"] : ["lime","nolime","more","less","compost","ok"];
-  const cropName = q.crop ? q.crop.name : ex ? "ほうれん草" : "ほうれんそう";
-  const hint = lv === "easy" ? "しょほうを えらぼう。ひかって いる メーターが わるい ところだよ。"
-             : lv === "normal" ? "しょほうを えらぼう。メーターを みて、たりない ものだけを たそう。"
+  const cropName = q.crop ? q.crop.name : kj ? "ほうれん草" : "ほうれんそう";
+  let hint = lv === "easy" ? "しょほうを えらぼう。ひかって いる メーターが わるい ところだよ。"
              : "処方を選択して「決定」を押す。";
-  const root = LAB.el(`<div id="dojo">
+  if (lv === "normal") hint = "<ruby>処方<rt>しょほう</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぼう。メーターを見て、足りないものだけを足そう。";
+  const root = LAB.el(`<div id="dojo"${kj ? ' class="kj"' : ""}>
     <div class="top">
-      <section class="card pane"><div class="ch">🌿 ${ex ? `${G.qi+1}番の畑` : `${G.qi+1}ばんの はたけ`} <small>${cropName}</small></div><div class="svgwrap">${fieldSVG(cropName)}</div></section>
-      <section class="card pane meters"><div class="ch">📋 ${ex ? "診断結果" : "しんだん けっか"}</div>${keys.map(k => meterHTML(k, q, lv)).join("")}</section>
+      <section class="card pane"><div class="ch">🌿 ${kj ? `${G.qi+1}番の畑` : `${G.qi+1}ばんの はたけ`} <small>${cropName}</small></div><div class="svgwrap">${fieldSVG(cropName)}</div></section>
+      <section class="card pane meters"><div class="ch">📋 ${ex ? "診断結果" : kj ? "<ruby>診断<rt>しんだん</rt></ruby><ruby>結果<rt>けっか</rt></ruby>" : "しんだん けっか"}</div>${keys.map(k => meterHTML(k, q, lv)).join("")}</section>
     </div>
     <section class="rx"><div class="rxb">
       ${ids.map(id => `<button class="btn rxbtn" data-id="${id}"><span class="ic">${rxd(id).ic}</span><span>${rxd(id).l[0]}</span><span>${rxd(id).l[1]}</span></button>`).join("")}
     </div></section>
-    <div class="fb${ex ? " x" : ""}"><div class="tx">${hint}</div><button class="btn orange act"${ex ? " disabled>決定" : " style=\"visibility:hidden\">"}</button></div>
+    <div class="fb${kj ? " x" : ""}"><div class="tx">${hint}</div><button class="btn orange act"${ex ? " disabled>決定" : " style=\"visibility:hidden\">"}</button></div>
   </div>`);
   LAB.stage.insertBefore(root, LAB.stage.firstChild);
   G.root = root;
@@ -298,6 +317,13 @@ function whyWrong(id, st){
     case "compost": return "土の硬さは適正。堆肥の施用は不要。";
     default:        return "改善すべき項目があるため、そのままでは直らない。";
   }
+  if (LAB.kanji) switch (id) {
+    case "lime":    return "<ruby>酸<rt>す</rt></ruby>っぱくない土に<ruby>石灰<rt>せっかい</rt></ruby>をまくと、アルカリに<ruby>偏<rt>かたよ</rt></ruby>ってしまうよ。";
+    case "more":    return st.nu === "high" ? "<ruby>肥料<rt>ひりょう</rt></ruby>はもう多すぎ！ もっとあげるとやりすぎだよ。" : "<ruby>栄養<rt>えいよう</rt></ruby>は足りているよ。やりすぎはだめ。";
+    case "less":    return st.nu === "low" ? "<ruby>栄養<rt>えいよう</rt></ruby>が足りないのに<ruby>減<rt>へ</rt></ruby>らすと、もっと元気がなくなるよ。" : "<ruby>栄養<rt>えいよう</rt></ruby>はちょうどいいから、<ruby>減<rt>へ</rt></ruby>らさなくていいよ。";
+    case "compost": return "土はもうふかふか。<ruby>堆肥<rt>たいひ</rt></ruby>はいらないよ。";
+    default:        return "悪いところがあるのにそのままでは、<ruby>直<rt>なお</rt></ruby>らないよ。";
+  }
   switch (id) {
     case "lime":    return "すっぱく ない つちに せっかいを まくと、アルカリに かたよって しまうよ。";
     case "more":    return st.nu === "high" ? "ひりょうは もう おおすぎ！ もっと あげると やりすぎだよ。" : "えいようは たりて いるよ。やりすぎは だめ。";
@@ -319,7 +345,7 @@ function resolve(sel){
   LAB.setScore(G.score);
   // メッセージ
   const missing = need.filter(x => !sel.includes(x)), wrong = sel.filter(x => !need.includes(x));
-  const ex = LAB.expert, say = x => rxd(x).say;
+  const ex = LAB.expert, say = x => rxd(x).say, r = LAB.r;
   let html;
   if (ex) {
     if (kind === "ok") html = `<b>正解。</b> ${need.map(say).join("")}`;
@@ -327,17 +353,24 @@ function resolve(sel){
     else if (c >= 1) html = `<b>不正解。</b> ${need.map(nm).join(" と ")} が正解。余分な処方は不適切。<br>${whyWrong(wrong[0], q)}`;
     else html = `<b>不正解。</b> 正しい処方は ${need.map(nm).join(" と ")}。${need.map(say).join("")}<br>${whyWrong(wrong[0], q)}`;
     if (q.crop) {
-      const cr = q.crop, why = q.ph === "acid" ? `pH${q.phv.toFixed(1)}は適正より低い。` : q.ph === "alk" ? `pH${q.phv.toFixed(1)}は適正より高い。${q.crop.name === "じゃがいも" ? "そうか病が出やすくなる。" : ""}${q.crop.name === "ブルーベリー" ? "酸性にもどす。" : ""}` : `pH${q.phv.toFixed(1)}は適正範囲内。`;
+      const cr = q.crop, why = q.ph === "acid" ? `pH${q.phv.toFixed(1)}は適正より低い。` : q.ph === "alk" ? `pH${q.phv.toFixed(1)}は適正より高い。${q.crop.name === "じゃがいも" ? "そうか病が出やすくなる。" : ""}${q.crop.name === "ブルーベリー" ? "酸性に戻す。" : ""}` : `pH${q.phv.toFixed(1)}は適正範囲内。`;
       html += `<br>【${cr.name}】適正pH ${cr.lo.toFixed(1)}〜${cr.hi.toFixed(1)}（${cr.note}）。${why}`;
     }
+  }
+  else if (LAB.kanji) {
+    const sh = r("処方","しょほう"), hs = r("必要","ひつよう");
+    if (kind === "ok") html = `<b>${r("正解","せいかい")}！</b> ${need.map(say).join("")}`;
+    else if (kind === "half") html = `<b>${r("片方","かたほう")}は${r("正解","せいかい")}！</b> ${missing.length ? `${missing.map(nm).join(" と ")} も${hs}だったよ。${missing.map(say).join("")}` : ""}${wrong.length ? `<br>${whyWrong(wrong[0], q)}` : ""}`;
+    else if (c >= 1) html = `<b>${r("残念","ざんねん")}…</b> ${need.map(nm).join(" と ")} は${r("正解","せいかい")}。でも${r("余分","よぶん")}な${sh}はやりすぎ！<br>${whyWrong(wrong[0], q)}`;
+    else html = `<b>${r("残念","ざんねん")}…</b> ${r("正","ただ")}しい${sh}は${need.map(nm).join(" と ")}。${need.map(say).join("")}<br>${whyWrong(wrong[0], q)}`;
   }
   else if (kind === "ok") html = `<b>せいかい！</b> ${need.map(say).join("")}`;
   else if (kind === "half") html = `<b>かたほうは せいかい！</b> ${missing.length ? `${missing.map(nm).join(" と ")} も ひつよう だったよ。${missing.map(say).join("")}` : ""}${wrong.length ? `<br>${whyWrong(wrong[0], q)}` : ""}`;
   else if (c >= 1) html = `<b>ざんねん…</b> ${need.map(nm).join(" と ")} は せいかい。でも よぶんな しょほうは やりすぎ！<br>${whyWrong(wrong[0], q)}`;
   else html = `<b>ざんねん…</b> ただしい しょほうは ${need.map(nm).join(" と ")}。${need.map(say).join("")}<br>${whyWrong(wrong[0], q)}`;
-  if (kind === "ok") { LAB.sfx("ok"); LAB.toast(ex ? "正解" : "せいかい！", true); }
-  else if (kind === "half") { LAB.sfx("ng"); LAB.toast(ex ? "部分点" : "かたほう せいかい！", true); }
-  else { LAB.sfx("ng"); LAB.toast(ex ? "不正解" : "ざんねん…", false); }
+  if (kind === "ok") { LAB.sfx("ok"); LAB.toast(ex ? "正解" : LAB.kanji ? LAB.r("正解","せいかい") + "！" : "せいかい！", true); }
+  else if (kind === "half") { LAB.sfx("ng"); LAB.toast(ex ? "部分点" : LAB.kanji ? LAB.r("片方","かたほう") + LAB.r("正解","せいかい") + "！" : "かたほう せいかい！", true); }
+  else { LAB.sfx("ng"); LAB.toast(ex ? "不正解" : LAB.kanji ? LAB.r("残念","ざんねん") + "…" : "ざんねん…", false); }
   // ボタンの表示
   G.root.querySelectorAll(".rxbtn").forEach(b => {
     const id = b.dataset.id; b.classList.remove("sel");
@@ -355,37 +388,35 @@ function resolve(sel){
     if (was !== now) m.querySelector(".needle").style.left = (k === "ph" && q.goodph != null ? q.goodph : GOODPOS[k]) + "%";
     if (was !== now || was === "good" || G.level !== "easy") { m.classList.remove("alert"); const e = m.querySelector(".mt em"); if (e) e.remove(); }
   });
-  const fb = G.root.querySelector(".fb"); fb.className = "fb " + (ex ? "x " : "") + kind;
+  const fb = G.root.querySelector(".fb"); fb.className = "fb " + (LAB.kanji ? "x " : "") + kind;
   fb.querySelector(".tx").innerHTML = html;
-  const nx = fb.querySelector(".act"); nx.disabled = false; nx.textContent = ex ? (G.qi + 1 < TOTAL ? "次へ ▶" : "結果を見る ▶") : (G.qi + 1 < TOTAL ? "つぎへ ▶" : "けっかを みる ▶"); nx.style.visibility = "visible";
+  const nx = fb.querySelector(".act"); nx.disabled = false; nx.textContent = LAB.kanji ? (G.qi + 1 < TOTAL ? "次へ ▶" : "結果を見る ▶") : (G.qi + 1 < TOTAL ? "つぎへ ▶" : "けっかを みる ▶"); nx.style.visibility = "visible";
 }
 function next(){
   if (G.qi + 1 < TOTAL) { G.qi++; render(); return; }
   const bonus = 0, total = Math.round(G.score);
   const r = total / 1000, stars = r >= .85 ? 3 : r >= .65 ? 2 : r >= .4 ? 1 : 0;
-  const ex = LAB.expert;
-  const msg = (ex ? ["再挑戦を！","あと一歩で名医！","立派な土のお医者さん！","土壌の名医！"] : ["また ちょうせん してね！","もうすこしで めいいし！","りっぱな つちの おいしゃさん！","つちの めいいし！"])[stars];
+  const msg = ["また<ruby>挑戦<rt>ちょうせん</rt></ruby>してね！","もう<ruby>少<rt>すこ</rt></ruby>しで<ruby>名医<rt>めいい</rt></ruby>！","<ruby>立派<rt>りっぱ</rt></ruby>な土のお<ruby>医者<rt>いしゃ</rt></ruby>さん！","土の<ruby>名医<rt>めいい</rt></ruby>！"][stars];
   const root = G.root; root.remove(); G.root = null;
   LAB.finish({score: total, stars, message: msg,
-    detail: ex ? `最適処方：${G.perfect} / ${TOTAL} 問`
-              : `ぴったり しょほう できた：${G.perfect} / ${TOTAL} もん`});
+    detail: `ぴったりの<ruby>処方<rt>しょほう</rt></ruby>ができた：${G.perfect} / ${TOTAL} <ruby>問<rt>もん</rt></ruby>`});
 }
 
 LAB.init({
   id:"dojo", title:"つちの おいしゃさん", lab:"土壌環境研究室", icon:"🔬", color:"#795548",
   how:[
-    "はたけの ほうれんそうと、つちの しんだんけっか（メーター）を みてね。",
-    "たりない ものだけを たす「しょほう」を えらぼう。やりすぎは だめ！",
-    "せっかい（石灰）＝すっぱい つちを なおす しろい こな ／ たいひ（堆肥）＝わらや ふんを くさらせた つちの ごはん",
-    "ハードと スーパーハードでは、しょほうを えらんで「けってい」を おすよ。2つ えらぶ もんだいも あるよ。"
+    "<ruby>畑<rt>はたけ</rt></ruby>のほうれん草と、土の<ruby>診断<rt>しんだん</rt></ruby><ruby>結果<rt>けっか</rt></ruby>（メーター）を見てね。",
+    "足りないものだけを足す「<ruby>処方<rt>しょほう</rt></ruby>」を<ruby>選<rt>えら</rt></ruby>ぼう。やりすぎはだめ！",
+    "<ruby>石灰<rt>せっかい</rt></ruby>＝<ruby>酸<rt>す</rt></ruby>っぱい土を直す白い<ruby>粉<rt>こな</rt></ruby> ／ <ruby>堆肥<rt>たいひ</rt></ruby>＝わらや<ruby>糞<rt>ふん</rt></ruby>を<ruby>腐<rt>くさ</rt></ruby>らせた土のごはん",
+    "ハードとスーパーハードでは、<ruby>処方<rt>しょほう</rt></ruby>を<ruby>選<rt>えら</rt></ruby>んで「<ruby>決定<rt>けってい</rt></ruby>」を押すよ。2つ選ぶ<ruby>問題<rt>もんだい</rt></ruby>もあるよ。"
   ],
   tips:[
-    "つちにも「けんこうしんだん」が あるよ。すっぱさ（pH）や えいようを しらべるんだ。",
-    "ひりょうは、たりない ぶんだけ。やりすぎると さくもつにも かんきょうにも よく ないよ。",
-    "ほうれんそうは、すっぱい つちが にがて。せっかいで ちょうせつ するよ。",
-    "たいひや バイオたん（すみ）を つかった つちづくりも、けんきゅう して いるよ。"
+    "土にも「<ruby>健康診断<rt>けんこうしんだん</rt></ruby>」があるよ。<ruby>酸<rt>す</rt></ruby>っぱさ（pH）や<ruby>栄養<rt>えいよう</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べるんだ。",
+    "<ruby>肥料<rt>ひりょう</rt></ruby>は、足りない分だけ。やりすぎると<ruby>作物<rt>さくもつ</rt></ruby>にも<ruby>環境<rt>かんきょう</rt></ruby>にもよくないよ。",
+    "ほうれん草は、<ruby>酸性<rt>さんせい</rt></ruby>の土が<ruby>苦手<rt>にがて</rt></ruby>。<ruby>石灰<rt>せっかい</rt></ruby>で<ruby>調節<rt>ちょうせつ</rt></ruby>するよ。",
+    "<ruby>堆肥<rt>たいひ</rt></ruby>やバイオ<ruby>炭<rt>たん</rt></ruby>（すみ）を使った土づくりも、<ruby>研究<rt>けんきゅう</rt></ruby>しているよ。"
   ],
-  booth:"ピカピカの どろだんごづくりに ちょうせん！",
+  booth:"ピカピカの<ruby>泥団子<rt>どろだんご</rt></ruby>づくりに<ruby>挑戦<rt>ちょうせん</rt></ruby>！",
   onStart(level){ start(level); }
 });
 </script></body></html>
