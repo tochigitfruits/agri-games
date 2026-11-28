@@ -27,9 +27,12 @@ const LAB = (() => {
   const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
   let opt = null, bar, stage, toastEl, toastT = 0, scoreEl, timeEl, curLevel = "normal", timerObj = null;
   // 4だんかい。key は "easy" | "normal" | "hard" | "super"
-  const LEVELS = [["easy", "イージー", "#2e9e44", "しょうがく 1〜3ねん"], ["normal", "ノーマル", "#f57c00", "しょうがく 4ねん〜ちゅうがく"],
-                  ["hard", "ハード", "#d32f2f", "高校・農大生"], ["super", "スーパーハード", "#8e24aa", "おとなも てこずる"]];
+  const LEVELS = [["easy", "イージー", "#2e9e44", "<ruby>小学<rt>しょうがく</rt></ruby> 1〜3<ruby>年<rt>ねん</rt></ruby>"], ["normal", "ノーマル", "#f57c00", "<ruby>小学<rt>しょうがく</rt></ruby> 4<ruby>年<rt>ねん</rt></ruby>〜<ruby>中学<rt>ちゅうがく</rt></ruby>"],
+                  ["hard", "ハード", "#d32f2f", "<ruby>高校<rt>こうこう</rt></ruby>・<ruby>農大生<rt>のうだいせい</rt></ruby>"], ["super", "スーパーハード", "#8e24aa", "<ruby>大人<rt>おとな</rt></ruby>も <ruby>手<rt>て</rt></ruby>こずる"]];
   const LEVEL_NAME = { easy: "イージー", normal: "ノーマル", hard: "ハード", super: "スーパーハード" };
+  const kanji = () => curLevel !== "easy";
+  // 漢字にふりがな：LAB.r("品種", "ひんしゅ") → <ruby>品種<rt>ひんしゅ</rt></ruby>
+  const ruby = (k, y) => `<ruby>${k}<rt>${y}</rt></ruby>`;
 
   // ---- 音（かんたんな合成音） ----
   let actx = null;
@@ -95,7 +98,7 @@ const LAB = (() => {
       <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
       <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
       <div class="levels"></div>
-      ${b ? `<div class="small">これまでの さいこう：<b>${b}</b> てん</div>` : ""}</div>`);
+      ${b ? `<div class="small">これまでの <ruby>最高<rt>さいこう</rt></ruby>：<b>${b}</b> <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`);
     const lv = ov.querySelector(".levels");
     const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
     list.forEach(([key, name, col, who]) => {
@@ -114,8 +117,8 @@ const LAB = (() => {
       if (need > have + 2) ov.style.zoom = String(Math.max(0.6, (have / need) * 0.98));
     } catch (e) {}
   }
-  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + " てん"; }
-  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = "のこり " + Math.max(0, Math.ceil(sec)) + " びょう"; }
+  function setScore(n) { if (scoreEl) scoreEl.textContent = Math.round(n) + (kanji() ? " 点" : " てん"); }
+  function setTime(sec) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = (kanji() ? "残り " : "のこり ") + Math.max(0, Math.ceil(sec)) + (kanji() ? " 秒" : " びょう"); }
   function setInfo(text) { if (!timeEl) return; timeEl.style.display = ""; timeEl.textContent = text; }   // 例：「3 / 5 もんめ」
   function stopTimer() { if (timerObj) { clearInterval(timerObj.h); timerObj = null; } }
   // seconds 秒のカウントダウン。onTick(のこり秒) を0.1秒ごと、onEnd() を最後に1回
@@ -134,7 +137,7 @@ const LAB = (() => {
     timerObj = me; setTime(seconds); return me;
   }
   function toast(text, good = true, ms = 900) {
-    toastEl.textContent = text; toastEl.className = "show" + (good ? "" : " ng");
+    toastEl.innerHTML = text;   // <ruby> も使える toastEl.className = "show" + (good ? "" : " ng");
     clearTimeout(toastT); toastT = setTimeout(() => { toastEl.className = ""; }, ms);
   }
   // 結果画面。stars は 0〜3。message は ほめことば。tips を省くと init の tips から 2 つ選ぶ
@@ -147,12 +150,12 @@ const LAB = (() => {
     const ov = $(`<div class="overlay">
       <div class="lab">${opt.lab}｜${opt.title}${opt.levels === false ? "" : "｜" + LEVEL_NAME[curLevel]}</div>
       <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
-      <div class="score pop">${score} てん</div>
+      <div class="score pop">${score} <ruby>点<rt>てん</rt></ruby></div>
       <div class="big">${r.message || ""}</div>
       ${r.detail ? `<div>${r.detail}</div>` : ""}
-      ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
+      ${tips.length ? `<div class="tips"><b>💡 <ruby>豆知識<rt>まめちしき</rt></ruby></b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
       ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
-      <div class="row"><button class="btn orange" id="again">もういちど</button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
+      <div class="row"><button class="btn orange" id="again">もう<ruby>一度<rt>いちど</rt></ruby></button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
     ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
     const mb = ov.querySelector("#menu"); if (mb) mb.addEventListener("click", () => { sfx("tap"); goMenu(); });
     stage.append(ov);
@@ -160,6 +163,9 @@ const LAB = (() => {
   }
   return { init, sfx, setScore, setTime, setInfo, timer, stopTimer, toast, finish, showTitle, rand, randInt, pick, shuffle, goMenu,
            get level() { return curLevel; }, get levelName() { return LEVEL_NAME[curLevel]; },
-           /* ハード以上＝ヒントを出さない・漢字と専門用語を使ってよい */
-           get expert() { return curLevel === "hard" || curLevel === "super"; }, get stage() { return stage; }, el: $ };
+           /* ハード以上＝ヒントを出さない・専門用語を使ってよい */
+           get expert() { return curLevel === "hard" || curLevel === "super"; },
+           /* ノーマル以上＝ゲームの中身を漢字かなまじりで書く（イージーはひらがな中心） */
+           get kanji() { return kanji(); },
+           r: ruby, get stage() { return stage; }, el: $ };
 })();

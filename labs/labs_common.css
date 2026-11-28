@@ -63,3 +63,8 @@ button{font-family:inherit;color:inherit}
 .pop{animation:labpop .28s ease-out}
 @keyframes labshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:labshake .25s}
+/* ふりがな（<ruby>） */
+rt{font-size:.5em;font-weight:700;letter-spacing:0;opacity:.85}
+ruby{ruby-position:over}
+.overlay .how li,.overlay .tips p,.overlay .big,#labtoast{line-height:1.9}
+.lvbtn small{line-height:2.2;margin-top:.1em}

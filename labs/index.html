@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>とちぎ農研セ けんきゅうしつ ゲーム</title>
+<title>とちぎ農研セ 研究室 ゲーム</title>
 <link rel="stylesheet" href="labs_common.css">
 <style>
   body{overflow:auto}
   header.top{background:var(--green);color:#fff;text-align:center;padding:calc(var(--u)*1.6) calc(var(--u)*2)}
-  header.top h1{margin:0;font-size:calc(var(--u)*4.4);line-height:1.25}
+  header.top h1{margin:0;font-size:calc(var(--u)*4.4);line-height:1.5}
   header.top p{margin:.3em 0 0;font-size:calc(var(--u)*2.1);font-weight:700;opacity:.95}
-  #grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--u)*34)),calc(var(--u)*52)));
+  #grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--u)*34)),1fr));width:100%;max-width:calc(var(--u)*170);margin:0 auto;
     gap:calc(var(--u)*1.8);padding:calc(var(--u)*2.2);align-content:start;justify-content:center}
   /* 研究室ごとのメニュー：大きなカードを まん中に */
   body.one #grid{align-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--u)*44)),calc(var(--u)*62)))}
@@ -30,25 +30,25 @@
 </head>
 <body>
 <header class="top">
-  <h1>🌱 とちぎ農研セ けんきゅうしつ ゲーム 🌱</h1>
-  <p>あそびたい ゲームを タッチしてね</p>
+  <h1>🌱 とちぎ農研セ <ruby>研究室<rt>けんきゅうしつ</rt></ruby> ゲーム 🌱</h1>
+  <p><ruby>遊<rt>あそ</rt></ruby>びたい ゲームを タッチしてね</p>
 </header>
 <div id="grid"></div>
 <footer>第3回 栃木県農業総合研究センター 公開デー</footer>
 <script>
 "use strict";
 const GAMES = [
-  { id:"ichigo", lk:"ichigo",  file:"lab_ichigo.html",  ic:"🍓", c:"#e53935", lab:"いちご研究所",     nm:"いちご パックづめ めいじん",     ds:"おおきさを そろえて きれいに つめよう" },
-  { id:"yasai", lk:"yasai",   file:"lab_yasai.html",   ic:"🍅", c:"#43a047", lab:"野菜研究室",       nm:"トマトの わきめかき",           ds:"いらない めを とって おいしい トマトに" },
-  { id:"fruit", lk:"fruit",   file:"lab_fruit.html",   ic:"🍐", c:"#ef6c00", lab:"果樹研究室",       nm:"なしを あつさから まもれ！",    ds:"フォガーや みずやりで なしを まもろう" },
-  { id:"budou", lk:"fruit",   file:"lab_budou.html",   ic:"🍇", c:"#6a1b9a", lab:"果樹研究室",       nm:"ぶどうの てきりゅう めいじん",  ds:"つぶを まびいて みごとな ふさに しよう" },
-  { id:"flower", lk:"flower",  file:"lab_flower.html",  ic:"💠", c:"#8e24aa", lab:"花き研究室",       nm:"あじさい ブリーダー",           ds:"かけあわせて あたらしい はなを つくろう" },
-  { id:"ine", lk:"ine",     file:"lab_ine.html",     ic:"🌾", c:"#0288d1", lab:"水稲研究室",       nm:"たんぼの みずばん",             ds:"いねに あわせて みずを かえよう" },
-  { id:"mugi", lk:"mugi",    file:"lab_mugi.html",    ic:"🌾", c:"#f9a825", lab:"麦類研究室",       nm:"むぎの せいひん こうじょう",     ds:"むぎを えらんで つくりかたを じゅんばんに" },
-  { id:"dna", lk:"dna",     file:"lab_dna.html",     ic:"🧬", c:"#00897b", lab:"生物工学研究室",   nm:"DNAたんてい",                   ds:"めじるしで なえの とくちょうを みつけろ！" },
-  { id:"dojo", lk:"dojo",    file:"lab_dojo.html",    ic:"🔬", c:"#795548", lab:"土壌環境研究室",   nm:"つちの おいしゃさん",           ds:"つちを しんだんして ちょうどよく" },
-  { id:"kubiaka", lk:"kubiaka", file:"lab_kubiaka.html", ic:"🌸", c:"#6d4c41", lab:"病理昆虫研究室",   nm:"クビアカ パトロール",           ds:"サクラを からす むしを みつけよう" },
-  { id:"kankyo", lk:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"むしを かぞえて よほう。ラベルも けんさ" }
+  { id:"ichigo", lk:"ichigo",  file:"lab_ichigo.html",  ic:"🍓", c:"#e53935", lab:"いちご研究所",     nm:"いちご パックづめ めいじん",     ds:"<ruby>大<rt>おお</rt></ruby>きさを そろえて きれいに <ruby>詰<rt>つ</rt></ruby>めよう" },
+  { id:"yasai", lk:"yasai",   file:"lab_yasai.html",   ic:"🍅", c:"#43a047", lab:"野菜研究室",       nm:"トマトの わきめかき",           ds:"いらない <ruby>芽<rt>め</rt></ruby>を とって おいしい トマトに" },
+  { id:"fruit", lk:"fruit",   file:"lab_fruit.html",   ic:"🍐", c:"#ef6c00", lab:"果樹研究室",       nm:"なしを あつさから まもれ！",    ds:"フォガーや <ruby>水<rt>みず</rt></ruby>やりで <ruby>梨<rt>なし</rt></ruby>を <ruby>守<rt>まも</rt></ruby>ろう" },
+  { id:"budou", lk:"fruit",   file:"lab_budou.html",   ic:"🍇", c:"#6a1b9a", lab:"果樹研究室",       nm:"ぶどうの てきりゅう めいじん",  ds:"<ruby>粒<rt>つぶ</rt></ruby>を <ruby>間引<rt>まび</rt></ruby>いて みごとな <ruby>房<rt>ふさ</rt></ruby>に しよう" },
+  { id:"flower", lk:"flower",  file:"lab_flower.html",  ic:"💠", c:"#8e24aa", lab:"花き研究室",       nm:"あじさい ブリーダー",           ds:"<ruby>交配<rt>こうはい</rt></ruby>して <ruby>新<rt>あたら</rt></ruby>しい <ruby>花<rt>はな</rt></ruby>を つくろう" },
+  { id:"ine", lk:"ine",     file:"lab_ine.html",     ic:"🌾", c:"#0288d1", lab:"水稲研究室",       nm:"たんぼの みずばん",             ds:"<ruby>稲<rt>いね</rt></ruby>に あわせて <ruby>水<rt>みず</rt></ruby>を <ruby>変<rt>か</rt></ruby>えよう" },
+  { id:"mugi", lk:"mugi",    file:"lab_mugi.html",    ic:"🌾", c:"#f9a825", lab:"麦類研究室",       nm:"むぎの せいひん こうじょう",     ds:"<ruby>作<rt>つく</rt></ruby>るものと <ruby>麦<rt>むぎ</rt></ruby>を <ruby>選<rt>えら</rt></ruby>んで <ruby>工程<rt>こうてい</rt></ruby>を <ruby>順番<rt>じゅんばん</rt></ruby>に" },
+  { id:"dna", lk:"dna",     file:"lab_dna.html",     ic:"🧬", c:"#00897b", lab:"生物工学研究室",   nm:"DNAたんてい",                   ds:"<ruby>目印<rt>めじるし</rt></ruby>で <ruby>苗<rt>なえ</rt></ruby>の <ruby>特徴<rt>とくちょう</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけろ！" },
+  { id:"dojo", lk:"dojo",    file:"lab_dojo.html",    ic:"🔬", c:"#795548", lab:"土壌環境研究室",   nm:"つちの おいしゃさん",           ds:"<ruby>土<rt>つち</rt></ruby>を <ruby>診断<rt>しんだん</rt></ruby>して ちょうどよく" },
+  { id:"kubiaka", lk:"kubiaka", file:"lab_kubiaka.html", ic:"🌸", c:"#6d4c41", lab:"病理昆虫研究室",   nm:"クビアカ パトロール",           ds:"サクラを <ruby>枯<rt>か</rt></ruby>らす <ruby>虫<rt>むし</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけよう" },
+  { id:"kankyo", lk:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"<ruby>虫<rt>むし</rt></ruby>を <ruby>数<rt>かぞ</rt></ruby>えて <ruby>予報<rt>よほう</rt></ruby>。ラベルも <ruby>検査<rt>けんさ</rt></ruby>" }
 ];
 const grid = document.getElementById("grid");
 // ?lab=fruit のように指定すると、その研究室のゲームだけを大きく出す（ブースごとの端末用）
@@ -67,7 +67,7 @@ for (const g of list) {
   const a = document.createElement("a");
   a.className = "game"; a.href = g.file + "?from=" + (lab ? "lab-" + lab : "menu"); a.style.setProperty("--c", g.c);
   a.innerHTML = `<div class="ic">${g.ic}</div><div><span class="lab">${g.lab}</span>
-    <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best">さいこう ${best} てん</div>` : ""}</div>`;
+    <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best"><ruby>最高<rt>さいこう</rt></ruby> ${best} <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`;
   grid.append(a);
 }
 </script>
