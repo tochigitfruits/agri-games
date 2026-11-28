@@ -39,14 +39,19 @@ const LAB = (() => {
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const best = () => { try { return Number(localStorage.getItem("labs_best_" + opt.id) || 0); } catch (e) { return 0; } };
   const saveBest = (s) => { try { if (s > best()) localStorage.setItem("labs_best_" + opt.id, String(s)); } catch (e) {} };
-  function goMenu() { location.href = "index.html"; }
+  // どこから来たか：?from=menu（統合メニュー）／?from=lab-fruit（研究室ごとのメニュー）／なし（単独で開いた）
+  const FROM = (() => { try { return new URLSearchParams(location.search).get("from") || ""; } catch (e) { return ""; } })();
+  const fromMenu = FROM === "menu" || /^lab-[a-z]+$/.test(FROM);
+  function menuUrl() { return FROM === "menu" ? "index.html" : "index.html?lab=" + FROM.slice(4); }
+  // 統合メニューから来たときだけメニューへ。単独で開いたときは、このゲームの さいしょの がめん へ
+  function goMenu() { if (fromMenu) location.href = menuUrl(); else showTitle(); }
 
   // ---- 画面 ----
   function init(o) {
     opt = o;
     document.documentElement.style.setProperty("--accent", o.color || "#2e7d32");
     document.title = o.title;
-    bar = $(`<header id="labbar"><button class="back">◀ メニュー</button>
+    bar = $(`<header id="labbar"><button class="back">${fromMenu ? "◀ メニュー" : "◀ さいしょへ"}</button>
       <div class="ttl"><small>${o.lab}</small>${o.icon || ""} ${o.title}</div>
       <div class="pill" id="labtime" style="display:none"></div><div class="pill" id="labscore">0 てん</div></header>`);
     stage = document.getElementById("stage") || $(`<main id="stage"></main>`);
@@ -59,9 +64,11 @@ const LAB = (() => {
     document.addEventListener("contextmenu", e => e.preventDefault());
     showTitle();
   }
+  function showBack() { if (bar) bar.querySelector(".back").style.visibility = ""; }
   function clearOverlays() { stage.querySelectorAll(".overlay").forEach(e => e.remove()); }
   function showTitle() {
-    stopTimer(); clearOverlays(); setScore(0); timeEl.style.display = "none";
+    stopTimer(); clearOverlays();
+    if (bar) bar.querySelector(".back").style.visibility = fromMenu ? "" : "hidden"; setScore(0); timeEl.style.display = "none";
     const b = best();
     const ov = $(`<div class="overlay">
       <div class="icon">${opt.icon || ""}</div><div class="lab">${opt.lab}</div><h1>${opt.title}</h1>
@@ -72,7 +79,7 @@ const LAB = (() => {
     const list = opt.levels === false ? [["normal", "スタート", opt.color || "#2e7d32", ""]] : LEVELS;
     list.forEach(([key, name, col, who]) => {
       const bt = $(`<button class="btn lvbtn" style="background:${col}">${name}${who ? `<small>${who}</small>` : ""}</button>`);
-      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); opt.onStart(key); });
+      bt.addEventListener("click", () => { sfx("start"); curLevel = key; ov.remove(); setScore(0); showBack(); opt.onStart(key); });
       lv.append(bt);
     });
     stage.append(ov);
@@ -124,9 +131,9 @@ const LAB = (() => {
       ${r.detail ? `<div>${r.detail}</div>` : ""}
       ${tips.length ? `<div class="tips"><b>💡 まめちしき</b>${tips.map(t => `<p>${t}</p>`).join("")}</div>` : ""}
       ${opt.booth ? `<div class="booth">👉 ${opt.booth}</div>` : ""}
-      <div class="row"><button class="btn orange" id="again">もういちど</button><button class="btn sub" id="menu">メニューへ</button></div></div>`);
+      <div class="row"><button class="btn orange" id="again">もういちど</button>${fromMenu ? '<button class="btn sub" id="menu">メニューへ</button>' : ""}</div></div>`);
     ov.querySelector("#again").addEventListener("click", () => { sfx("tap"); showTitle(); });
-    ov.querySelector("#menu").addEventListener("click", () => { sfx("tap"); goMenu(); });
+    const mb = ov.querySelector("#menu"); if (mb) mb.addEventListener("click", () => { sfx("tap"); goMenu(); });
     stage.append(ov);
     fitOverlay(ov);
   }

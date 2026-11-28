@@ -10,8 +10,12 @@
   header.top{background:var(--green);color:#fff;text-align:center;padding:calc(var(--u)*1.6) calc(var(--u)*2)}
   header.top h1{margin:0;font-size:calc(var(--u)*4.4);line-height:1.25}
   header.top p{margin:.3em 0 0;font-size:calc(var(--u)*2.1);font-weight:700;opacity:.95}
-  #grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--u)*34)),1fr));
-    gap:calc(var(--u)*1.8);padding:calc(var(--u)*2.2);align-content:start}
+  #grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--u)*34)),calc(var(--u)*52)));
+    gap:calc(var(--u)*1.8);padding:calc(var(--u)*2.2);align-content:start;justify-content:center}
+  /* 研究室ごとのメニュー：大きなカードを まん中に */
+  body.one #grid{align-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--u)*44)),calc(var(--u)*62)))}
+  body.one a.game{min-height:calc(var(--u)*24)} body.one a.game .ic{font-size:calc(var(--u)*11)}
+  body.one a.game .nm{font-size:calc(var(--u)*3.6)} body.one a.game .ds{font-size:calc(var(--u)*2.3)}
   a.game{display:flex;align-items:center;gap:calc(var(--u)*1.6);text-decoration:none;color:var(--ink);background:#fff;
     border:4px solid var(--c);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.5) calc(var(--u)*1.8);min-height:calc(var(--u)*15);
     box-shadow:0 .3em 0 rgba(0,0,0,.14);transition:transform .06s}
@@ -34,26 +38,34 @@
 <script>
 "use strict";
 const GAMES = [
-  { id:"ichigo",  file:"lab_ichigo.html",  ic:"🍓", c:"#e53935", lab:"いちご研究所",     nm:"いちご はかせ けんてい",        ds:"かたちや きりくちで ひんしゅを あてよう" },
-  { id:"yasai",   file:"lab_yasai.html",   ic:"🍅", c:"#43a047", lab:"野菜研究室",       nm:"トマトの わきめかき",           ds:"いらない めを とって おいしい トマトに" },
-  { id:"fruit",   file:"lab_fruit.html",   ic:"🍐", c:"#ef6c00", lab:"果樹研究室",       nm:"なしを あつさから まもれ！",    ds:"ネットや みずやりで なしを まもろう" },
-  { id:"budou",   file:"lab_budou.html",   ic:"🍇", c:"#6a1b9a", lab:"果樹研究室",       nm:"ぶどうの てきりゅう めいじん",  ds:"つぶを まびいて みごとな ふさに しよう" },
-  { id:"flower",  file:"lab_flower.html",  ic:"💠", c:"#8e24aa", lab:"花き研究室",       nm:"あじさい ブリーダー",           ds:"かけあわせて あたらしい はなを つくろう" },
-  { id:"ine",     file:"lab_ine.html",     ic:"🌾", c:"#0288d1", lab:"水稲研究室",       nm:"たんぼの みずばん",             ds:"いねに あわせて みずを かえよう" },
-  { id:"mugi",    file:"lab_mugi.html",    ic:"🌾", c:"#f9a825", lab:"麦類研究室",       nm:"むぎの みわけ めいじん",        ds:"つぶの ならびで むぎを みわけよう" },
-  { id:"dna",     file:"lab_dna.html",     ic:"🧬", c:"#00897b", lab:"生物工学研究室",   nm:"DNAたんてい",                   ds:"めじるしで なえの とくちょうを みつけろ！" },
-  { id:"dojo",    file:"lab_dojo.html",    ic:"🔬", c:"#795548", lab:"土壌環境研究室",   nm:"つちの おいしゃさん",           ds:"つちを しんだんして ちょうどよく" },
-  { id:"kubiaka", file:"lab_kubiaka.html", ic:"🌸", c:"#6d4c41", lab:"病理昆虫研究室",   nm:"クビアカ パトロール",           ds:"サクラを からす むしを みつけよう" },
-  { id:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"むしを かぞえて よほう。ラベルも けんさ" }
+  { id:"ichigo", lk:"ichigo",  file:"lab_ichigo.html",  ic:"🍓", c:"#e53935", lab:"いちご研究所",     nm:"いちご はかせ けんてい",        ds:"かたちや きりくちで ひんしゅを あてよう" },
+  { id:"yasai", lk:"yasai",   file:"lab_yasai.html",   ic:"🍅", c:"#43a047", lab:"野菜研究室",       nm:"トマトの わきめかき",           ds:"いらない めを とって おいしい トマトに" },
+  { id:"fruit", lk:"fruit",   file:"lab_fruit.html",   ic:"🍐", c:"#ef6c00", lab:"果樹研究室",       nm:"なしを あつさから まもれ！",    ds:"フォガーや みずやりで なしを まもろう" },
+  { id:"budou", lk:"fruit",   file:"lab_budou.html",   ic:"🍇", c:"#6a1b9a", lab:"果樹研究室",       nm:"ぶどうの てきりゅう めいじん",  ds:"つぶを まびいて みごとな ふさに しよう" },
+  { id:"flower", lk:"flower",  file:"lab_flower.html",  ic:"💠", c:"#8e24aa", lab:"花き研究室",       nm:"あじさい ブリーダー",           ds:"かけあわせて あたらしい はなを つくろう" },
+  { id:"ine", lk:"ine",     file:"lab_ine.html",     ic:"🌾", c:"#0288d1", lab:"水稲研究室",       nm:"たんぼの みずばん",             ds:"いねに あわせて みずを かえよう" },
+  { id:"mugi", lk:"mugi",    file:"lab_mugi.html",    ic:"🌾", c:"#f9a825", lab:"麦類研究室",       nm:"むぎの みわけ めいじん",        ds:"つぶの ならびで むぎを みわけよう" },
+  { id:"dna", lk:"dna",     file:"lab_dna.html",     ic:"🧬", c:"#00897b", lab:"生物工学研究室",   nm:"DNAたんてい",                   ds:"めじるしで なえの とくちょうを みつけろ！" },
+  { id:"dojo", lk:"dojo",    file:"lab_dojo.html",    ic:"🔬", c:"#795548", lab:"土壌環境研究室",   nm:"つちの おいしゃさん",           ds:"つちを しんだんして ちょうどよく" },
+  { id:"kubiaka", lk:"kubiaka", file:"lab_kubiaka.html", ic:"🌸", c:"#6d4c41", lab:"病理昆虫研究室",   nm:"クビアカ パトロール",           ds:"サクラを からす むしを みつけよう" },
+  { id:"kankyo", lk:"kankyo",  file:"lab_kankyo.html",  ic:"🔍", c:"#1565c0", lab:"環境指導部",       nm:"むしの よほうし ＆ けんさかん", ds:"むしを かぞえて よほう。ラベルも けんさ" }
 ];
 const grid = document.getElementById("grid");
-// ?only=dna,flower のように指定すると、そのゲームだけ出す（ブースごとの端末用）
-const only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean);
-for (const g of GAMES) {
-  if (only.length && !only.includes(g.id)) continue;
+// ?lab=fruit のように指定すると、その研究室のゲームだけを大きく出す（ブースごとの端末用）
+// （ゲームが1つだけの研究室は、ゲームのファイルを直接開くのがおすすめ）
+const q = new URLSearchParams(location.search);
+const lab = q.get("lab") || "";
+const only = (q.get("only") || "").split(",").filter(Boolean);   // 古い指定のこりも受けつける
+const list = GAMES.filter(g => (lab ? g.lk === lab : true) && (only.length ? only.includes(g.id) : true));
+if (lab && list.length) {
+  document.body.classList.add("one");
+  document.querySelector("header.top h1").textContent = "🌱 " + list[0].lab + "の ゲーム 🌱";
+  document.title = list[0].lab + "の ゲーム";
+}
+for (const g of list) {
   let best = 0; try { best = Number(localStorage.getItem("labs_best_" + g.id) || 0); } catch (e) {}
   const a = document.createElement("a");
-  a.className = "game"; a.href = g.file; a.style.setProperty("--c", g.c);
+  a.className = "game"; a.href = g.file + "?from=" + (lab ? "lab-" + lab : "menu"); a.style.setProperty("--c", g.c);
   a.innerHTML = `<div class="ic">${g.ic}</div><div><span class="lab">${g.lab}</span>
     <div class="nm">${g.nm}</div><div class="ds">${g.ds}</div>${best ? `<div class="best">さいこう ${best} てん</div>` : ""}</div>`;
   grid.append(a);
