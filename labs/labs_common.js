@@ -75,6 +75,112 @@ const LAB = (() => {
   // 統合メニューから来たときだけメニューへ。単独で開いたときは、このゲームの さいしょの がめん へ
   function goMenu() { if (fromMenu) location.href = menuUrl(); else showTitle(); }
 
+
+  // ---- 会場ランキング（labs_server.py が あるときだけ。file:// や GitHub Pages では ボタンを 出さない） ----
+  const RANK_GAMES = ["ichigo", "yasai", "fruit", "budou", "flower", "ine", "mugi", "dna", "dojo", "kubiaka", "kankyo", "hinshu"];
+  let rankP = null;
+  function rankPing() {
+    if (rankP) return rankP;
+    rankP = new Promise(res => {
+      try {
+        if (!/^https?:$/.test(location.protocol) || !window.fetch) return res(false);
+        const ac = window.AbortController ? new AbortController() : null;
+        const to = setTimeout(() => { if (ac) ac.abort(); res(false); }, 2500);
+        fetch("/api/ping", { cache: "no-store", signal: ac ? ac.signal : undefined })
+          .then(r => r.ok ? r.json() : null).then(j => { clearTimeout(to); res(!!(j && j.ok === true)); })
+          .catch(() => { clearTimeout(to); res(false); });
+      } catch (e) { res(false); }
+    });
+    return rankP;
+  }
+  const HIRA_ROWS = ["あいうえお", "かきくけこ", "さしすせそ", "たちつてと", "なにぬねの", "はひふへほ", "まみむめも", "や　ゆ　よ", "らりるれろ", "わをんー　"];
+  const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const DAKU = { "か": "が", "き": "ぎ", "く": "ぐ", "け": "げ", "こ": "ご", "さ": "ざ", "し": "じ", "す": "ず", "せ": "ぜ", "そ": "ぞ", "た": "だ", "ち": "ぢ", "つ": "づ", "て": "で", "と": "ど",
+                 "は": "ば", "ひ": "び", "ふ": "ぶ", "へ": "べ", "ほ": "ぼ", "ぱ": "ば", "ぴ": "び", "ぷ": "ぶ", "ぺ": "べ", "ぽ": "ぼ", "う": "ゔ" };
+  const HANDAKU = { "は": "ぱ", "ひ": "ぴ", "ふ": "ぷ", "へ": "ぺ", "ほ": "ぽ", "ば": "ぱ", "び": "ぴ", "ぶ": "ぷ", "べ": "ぺ", "ぼ": "ぽ" };
+  const SMALL = { "あ": "ぁ", "い": "ぃ", "う": "ぅ", "え": "ぇ", "お": "ぉ", "つ": "っ", "や": "ゃ", "ゆ": "ゅ", "よ": "ょ", "わ": "ゎ" };
+  const rev = (m) => { const o = {}; Object.keys(m).forEach(k => { if (!(m[k] in o)) o[m[k]] = k; }); return o; };
+  const UNDAKU = rev(DAKU);   // が→か、ば→は（ぱ は DAKU で ば に なる）
+  const UNHAND = rev(HANDAKU), UNSMALL = rev(SMALL);
+  // 直前の文字を かえる：゛（にごる）・゜（ぱぴぷぺぽ）・小（ちいさい字）。ぜんぶ 2かい おすと もとに もどる
+  function modLast(name, kind) {
+    if (!name) return name;
+    const c = name.slice(-1);
+    const n = kind === "daku" ? (UNDAKU[c] || DAKU[c]) : kind === "handaku" ? (HANDAKU[c] || UNHAND[c]) : (SMALL[c] || UNSMALL[c]);
+    return n ? name.slice(0, -1) + n : name;
+  }
+  // ニックネーム入力画面。ctx = { game, level, score, onPosted }
+  function openNick(ctx) {
+    const lvTxt = opt.levels === false ? "" : LEVEL_NAME[ctx.level];
+    let name = "", tab = "hira", busy = false;
+    const ov = $(`<div class="overlay nick" role="dialog" aria-label="ニックネーム">
+      <div class="nk-head"><b>ニックネームを いれてね</b><small>ほんとうの なまえは かかないでね</small></div>
+      <div class="nk-slots" aria-live="polite"></div>
+      <div class="nk-tabs"><button class="nk-tab nkon" data-t="hira">ひらがな</button><button class="nk-tab" data-t="abc">ABC・123</button></div>
+      <div class="nk-keys"></div>
+      <div class="nk-mods"><button class="nkey nkmod" data-m="daku">゛</button><button class="nkey nkmod" data-m="handaku">゜</button><button class="nkey nkmod" data-m="small">小</button><button class="nkey nkmod" data-act="del">けす（1字）</button></div>
+      <div class="nk-acts"><button class="btn sub" data-act="cancel">やめる</button><button class="btn orange" data-act="ok" disabled>OK（のせる）</button></div>
+      <div class="nk-msg" role="status"></div></div>`);
+    const slots = ov.querySelector(".nk-slots"), keys = ov.querySelector(".nk-keys"), msg = ov.querySelector(".nk-msg"), okb = ov.querySelector('[data-act="ok"]');
+    for (let i = 0; i < 8; i++) slots.append($(`<span class="nkslot"></span>`));
+    function draw() {
+      [...slots.children].forEach((s, i) => { s.textContent = name[i] || ""; s.classList.toggle("nkcur", i === name.length); });
+      okb.disabled = busy || !name.length;
+      ov.querySelectorAll(".nkmod[data-m]").forEach(b => { b.style.display = tab === "hira" ? "" : "none"; });
+    }
+    function fill() {
+      keys.className = "nk-keys " + tab; keys.innerHTML = "";
+      const cells = tab === "hira" ? [].concat(...HIRA_ROWS.map(r => [...r])) : [...ABC];
+      cells.forEach(ch => {
+        if (ch === "　") { keys.append($(`<span class="nkey nkgap"></span>`)); return; }
+        const b = $(`<button class="nkey" data-c="${ch}">${ch}</button>`); keys.append(b);
+      });
+    }
+    function say(t, bad) { msg.textContent = t; msg.className = "nk-msg" + (bad ? " bad" : ""); }
+    function close() { ov.remove(); }
+    function done(res) {
+      ov.className = "overlay nick nkdone"; ov.innerHTML = "";
+      const top = res.rank <= 10;
+      const lv = lvTxt ? `${lvTxt}で ` : "";
+      ov.append($(`<div class="nk-done"><div class="nk-trophy">🏆</div>
+        <div class="nk-big"><span class="nm"></span> さんは<br>${lv}<b>${res.rank}</b><ruby>位<rt>い</rt></ruby>！</div>
+        ${top ? '<div class="nk-sub">ランキング<ruby>画面<rt>がめん</rt></ruby>に でるよ！</div>' : '<div class="nk-sub">ランキングに のったよ！</div>'}
+        <button class="btn orange" data-act="back">とじる</button></div>`));
+      ov.querySelector(".nm").textContent = name;
+      ov.querySelector('[data-act="back"]').addEventListener("click", () => { sfx("tap"); close(); });
+      sfx("clear");
+    }
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || busy) return;
+      if (b.classList.contains("nk-tab")) { tab = b.dataset.t; ov.querySelectorAll(".nk-tab").forEach(x => x.classList.toggle("nkon", x === b)); sfx("tap"); fill(); draw(); return; }
+      if (b.dataset.c) { if (name.length < 8) { name += b.dataset.c; sfx("tap"); } else say("もじは 8こまでだよ", true); draw(); return; }
+      if (b.dataset.m) { name = modLast(name, b.dataset.m); sfx("tap"); say(""); draw(); return; }
+      const act = b.dataset.act;
+      if (act === "del") { name = name.slice(0, -1); sfx("tap"); say(""); draw(); }
+      else if (act === "cancel") { sfx("tap"); close(); }
+      else if (act === "ok") {
+        if (!name.length || busy) return;
+        busy = true; draw(); say("おくっているよ…");
+        const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => { if (ac) ac.abort(); }, 8000);
+        fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ac ? ac.signal : undefined,
+                              body: JSON.stringify({ game: ctx.game, level: ctx.level, name, score: ctx.score }) })
+          .then(r => r.json().catch(() => ({})).then(j => ({ s: r.status, j })))
+          .then(({ s, j }) => {
+            clearTimeout(to);
+            if (j && j.ok) { ctx.onPosted(); done(j); return; }
+            busy = false; sfx("ng");
+            if (j && j.reason === "ng") say("その なまえは つかえないよ", true);
+            else if (s === 429) say("ちょっと まってから もういちど おしてね", true);
+            else say("おくれなかったよ。もういちど おしてね", true);
+            draw();
+          })
+          .catch(() => { clearTimeout(to); busy = false; sfx("ng"); say("おくれなかったよ。もういちど おしてね", true); draw(); });
+      }
+    });
+    fill(); draw();
+    stage.append(ov);
+  }
+
   // ---- 画面 ----
   function init(o) {
     opt = o;
@@ -90,6 +196,7 @@ const LAB = (() => {
     bar.querySelector(".back").addEventListener("click", () => { sfx("tap"); goMenu(); });
     // 画面の拡大・スクロールをふせぐ
     document.addEventListener("contextmenu", e => e.preventDefault());
+    rankPing();
     showTitle();
   }
   function showBack() { if (bar) bar.querySelector(".back").style.visibility = ""; }
@@ -164,6 +271,21 @@ const LAB = (() => {
     const mb = ov.querySelector("#menu"); if (mb) mb.addEventListener("click", () => { sfx("tap"); goMenu(); });
     stage.append(ov);
     fitOverlay(ov);
+    // 会場ランキング：サーバーが あるときだけ ボタンを 出す（1回の結果につき 1回だけ のせられる）
+    const lvKey = opt.levels === false ? "normal" : curLevel; let posted = false;
+    if (RANK_GAMES.indexOf(opt.id) >= 0 && score <= 100000) {
+      rankPing().then(ok => {
+        if (!ok || !ov.isConnected) return;
+        const rb = $(`<button class="btn blue" id="rank">🏆 ランキングに のせる</button>`);
+        rb.addEventListener("click", () => {
+          if (posted) return;
+          sfx("tap");
+          openNick({ game: opt.id, level: lvKey, score, onPosted: () => { posted = true; rb.disabled = true; rb.textContent = "🏆 のせたよ！"; } });
+        });
+        ov.querySelector(".row").prepend(rb);
+        fitOverlay(ov);
+      });
+    }
   }
   return { init, sfx, setScore, setTime, setInfo, timer, stopTimer, toast, finish, showTitle, rand, randInt, pick, shuffle, goMenu,
            get level() { return curLevel; }, get levelName() { return LEVEL_NAME[curLevel]; },

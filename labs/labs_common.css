@@ -73,3 +73,46 @@ ruby{ruby-position:over}
 #labbar .ttl{font-size:max(12px,calc(var(--u)*2.3))} #labbar .pill{font-size:max(12px,calc(var(--u)*2.1))}
 @media (max-width:1150px){#labbar .ttl{font-size:max(12px,calc(var(--u)*2.3))} #labbar .pill{font-size:max(12px,calc(var(--u)*2.1))}}
 @media (min-width:1151px){#labbar .ttl{font-size:calc(var(--u)*2.8)} #labbar .pill{font-size:calc(var(--u)*2.4)}}
+
+/* ---- 会場ランキング：ニックネーム入力 ---- */
+.overlay.nick{z-index:70;justify-content:flex-start;gap:calc(var(--u)*1);padding:calc(var(--u)*1.2) calc(var(--u)*1.6)}
+.overlay.nick>:first-child,.overlay.nick>:last-child{margin-top:0;margin-bottom:0}
+.nick .nk-head{display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.nick .nk-head b{font-size:max(17px,calc(var(--u)*2.8));color:var(--accent)}
+.nick .nk-head small{font-size:max(12px,calc(var(--u)*1.8));font-weight:700;color:var(--red)}
+.nick .nk-slots{display:flex;gap:max(4px,calc(var(--u)*.6));justify-content:center}
+.nick .nkslot{width:max(34px,calc(var(--u)*5.6));height:max(44px,calc(var(--u)*6.6));display:flex;align-items:center;justify-content:center;
+  background:#fff;border:3px solid var(--lgreen);border-radius:10px;font-weight:900;font-size:max(22px,calc(var(--u)*3.6));color:var(--ink)}
+.nick .nkslot.nkcur{border-color:var(--orange);box-shadow:0 0 0 2px rgba(245,124,0,.3)}
+.nick .nk-tabs{display:flex;gap:8px;justify-content:center}
+.nick .nk-tab{min-height:44px;padding:.2em 1.2em;border-radius:99px;border:3px solid var(--accent);background:#fff;color:var(--accent);
+  font-weight:900;font-size:max(15px,calc(var(--u)*2.2));cursor:pointer}
+.nick .nk-tab.nkon{background:var(--accent);color:#fff}
+.nick .nk-keys{flex:1 1 auto;min-height:0;width:100%;max-width:min(100%,calc(var(--u)*100));margin:0 auto;display:grid;gap:max(4px,calc(var(--u)*.6));
+  grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(44px,1fr)}
+.nick .nk-keys.abc{grid-template-columns:repeat(6,1fr)}
+@media (min-aspect-ratio:1/1){
+  .nick .nk-keys.hira{grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,minmax(44px,1fr));grid-auto-flow:column}
+  .nick .nk-keys.abc{grid-template-columns:repeat(12,1fr)}
+}
+.nick .nkey{min-width:44px;min-height:44px;border:0;border-radius:12px;background:#fff;color:var(--ink);font-weight:900;
+  font-size:max(20px,calc(var(--u)*3.2));cursor:pointer;box-shadow:0 .15em 0 rgba(0,0,0,.25);border:2px solid var(--lgreen);padding:0}
+.nick .nkey:active{transform:translateY(.12em);box-shadow:none;background:#f1f8e9}
+.nick .nkey.nkgap{visibility:hidden;border:0;box-shadow:none}
+.nick .nk-mods{display:flex;gap:max(6px,calc(var(--u)*.8));justify-content:center;width:100%}
+.nick .nkey.nkmod{background:#fff8e1;border-color:var(--orange);font-size:max(18px,calc(var(--u)*2.8));padding:0 .8em;flex:0 0 auto}
+.nick .nkey.nkmod[data-act="del"]{background:#ffebee;border-color:var(--red);font-size:max(15px,calc(var(--u)*2.2))}
+.nick .nk-acts{display:flex;gap:calc(var(--u)*2);justify-content:center}
+.nick .nk-acts .btn{font-size:max(17px,calc(var(--u)*2.6));padding:.35em 1.1em;min-height:48px}
+.nick .nk-msg{min-height:1.4em;font-weight:900;font-size:max(14px,calc(var(--u)*2.1));color:var(--accent)}
+.nick .nk-msg.bad{color:var(--red)}
+.overlay.nick.nkdone{justify-content:center}
+.nick .nk-done{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6);margin:auto 0}
+.nick .nk-trophy{font-size:calc(var(--u)*9)}
+.nick .nk-big{font-weight:900;font-size:max(24px,calc(var(--u)*4.6));line-height:1.8;word-break:break-all}
+.nick .nk-big b{color:var(--orange);font-size:1.5em}
+.nick .nk-sub{font-weight:900;font-size:max(16px,calc(var(--u)*2.8));color:var(--accent)}
+.nick .nk-head,.nick .nk-slots,.nick .nk-tabs,.nick .nk-mods,.nick .nk-acts,.nick .nk-msg{flex:0 0 auto}
+.nick .nk-keys{overflow:hidden}
+.nick .nk-slots{width:100%;min-height:max(44px,calc(var(--u)*6.6))}.nick .nkslot{flex:0 0 auto}.nick .nk-done .btn{font-size:max(18px,calc(var(--u)*3));padding:.5em 1.6em}
+.nick .nk-keys{padding-bottom:5px}
