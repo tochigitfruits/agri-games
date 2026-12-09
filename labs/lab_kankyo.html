@@ -165,10 +165,11 @@ BUG.kame2 = recolor(BUG.kame, {"#a1823f":"#7e8aa3","#7d6030":"#5c6985","#6b4f26"
 BUG.kogane2 = recolor(BUG.kogane, {"#556b2f":"#8a4b2b","#9bb55a":"#d9a07a","#2b3a17":"#4a2410","#26361a":"#3b1f10","#16200c":"#2a1408"});
 /* AI スプライト：あれば カメムシ・にたむし（色ちがい）・テントウムシを絵に置きかえ（ほかは今までの SVG） */
 (function () {
-  const im = (id, w, h, st) => { const u = LAB.sprUrl(id); return u ? `<image href="${u}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"${st ? ` style="${st}"` : ""}/>` : null; };
-  const k = im("kamemushi", 76, 83), k2 = im("kamemushi", 76, 83, "filter:hue-rotate(165deg) saturate(.75) brightness(1.05)"), tt = im("tentoumushi", 58, 61);
-  if (k) { BUG.kame = k; BUG.kame2 = k2; }
-  if (tt) BUG.tento = tt;
+  const im = (id, s, st) => { const u = LAB.sprUrl(id); if (!u) return null; const d = ({ kamemushi: [352, 384], tentoumushi: [302, 320], hae: [379, 384], ga: [384, 203], hachi: [384, 209], kogane: [350, 384] })[id], k = s / Math.max(d[0], d[1]), w = d[0] * k, h = d[1] * k; return `<image href="${u}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"${st ? ` style="${st}"` : ""}/>`; };
+  const set = (key, id, s, st) => { const x = im(id, s, st); if (x) BUG[key] = x; };
+  set("kame", "kamemushi", 84); set("kame2", "kamemushi", 84, "filter:hue-rotate(165deg) saturate(.75) brightness(1.05)");
+  set("tento", "tentoumushi", 62); set("hae", "hae", 78); set("ga", "ga", 90); set("hachi", "hachi", 90);
+  set("kogane", "kogane", 84); set("kogane2", "kogane", 84, "filter:hue-rotate(-75deg) saturate(.9) brightness(.95)");
 })();
 const NAME = { kame:"カメムシ", hae:"ハエ", ga:"ガ", hachi:"ハチ", kogane:"コガネムシ", tento:"テントウムシ" };
 

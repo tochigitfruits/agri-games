@@ -127,6 +127,7 @@ function clusterDefs(){
 const SPK = id => LAB.sprUrl(id);
 const FRASS_BODY = SPK("frass") ? `<image href="${SPK("frass")}" x="50" y="226" width="100" height="55" preserveAspectRatio="xMidYMax meet"/>` : frassPile();
 const SPDEFS = (SPK("kubiaka") ? `<g id="g-kubiakaS"><image href="${SPK("kubiaka")}" x="0" y="0" width="384" height="278"/></g>` : "") +
+  [["chou", 384, 227], ["semi", 384, 191], ["ruriboshi", 384, 363]].map(([id, w, h]) => SPK(id) ? `<g id="g-${id}S"><image href="${SPK(id)}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g>` : "").join("") +
   (SPK("tentoumushi") ? `<g id="g-tentoumushiS"><image href="${SPK("tentoumushi")}" x="-151" y="-160" width="302" height="320"/></g>` : "");
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454545"/><stop offset=".4" stop-color="#101010"/><stop offset="1" stop-color="#000"/></linearGradient>
@@ -140,7 +141,7 @@ ${clusterDefs()}
  <path d="M0 14 L0 19" stroke="#4e2a10" stroke-width="1.6" stroke-linecap="round"/>
  <path d="M0 -9 L0 13 M0 -3 L-5 -7 M0 -3 L5 -7 M0 3 L-5 -1 M0 3 L5 -1" stroke="#4e2a10" stroke-width=".9" fill="none" opacity=".7"/></g>
 <g id="g-frass">${FRASS_BODY}</g>
-<g id="g-leaves">${leafPile()}</g>
+<g id="g-leaves">${SPK("ochiba") ? `<image href="${SPK("ochiba")}" x="52" y="212" width="96" height="67" preserveAspectRatio="xMidYMax meet"/>` : leafPile()}</g>
 <!-- クビアカツヤカミキリ：頭は右。全身つやのある黒、胸（くび）だけ赤、からだと同じ以上の長い触角、足6本 -->
 <g id="g-beetle">
  <g fill="none" stroke-linecap="round">
@@ -271,13 +272,13 @@ const EVG = {
     <text x="148" y="176" font-size="11.5" font-weight="900" text-anchor="middle" fill="#5d4037" font-family="sans-serif">春・昨年</text>
     <text x="148" y="189" font-size="11.5" font-weight="900" text-anchor="middle" fill="#5d4037" font-family="sans-serif">被害</text>
     <ellipse cx="100" cy="236" rx="4.4" ry="3" fill="#2b1d14"/><path d="M97 237 Q93 241 98 245 Q101 248 97 252" stroke="#c9b27a" stroke-width="4.6" fill="none" stroke-linecap="round"/>`,
-  ruri: () => `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-ruri"/></g>`,
+  ruri: () => SPK("ruriboshi") ? `<use href="#g-ruriboshiS" transform="translate(100 196) scale(.17)"/>` : `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-ruri"/></g>`,
   frass: i => `<use href="#g-frass"${i % 2 ? ' transform="translate(200 0) scale(-1 1)"' : ""}/>`,
   leaves: i => `<use href="#g-leaves"${i % 2 ? ' transform="translate(200 0) scale(-1 1)"' : ""}/>`,
   beetle: () => SPK("kubiaka") ? `<use href="#g-kubiakaS" transform="translate(100 198) scale(.29) translate(-192 -139)"/>` : `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-beetle"/></g>`,
   lady: () => SPK("tentoumushi") ? `<use href="#g-tentoumushiS" transform="translate(103 196) scale(.15)"/>` : `<g transform="translate(103 196) scale(1.25)"><use href="#g-lady"/></g>`,
-  butterfly: () => `<g transform="translate(100 190) scale(1.2) rotate(-8)"><use href="#g-butterfly"/></g>`,
-  cicada: () => `<g transform="translate(100 200) scale(1.05)"><use href="#g-cicada"/></g>`
+  butterfly: () => SPK("chou") ? `<use href="#g-chouS" transform="translate(100 190) rotate(-8) scale(.13)"/>` : `<g transform="translate(100 190) scale(1.2) rotate(-8)"><use href="#g-butterfly"/></g>`,
+  cicada: () => SPK("semi") ? `<use href="#g-semiS" transform="translate(100 200) scale(.17)"/>` : `<g transform="translate(100 200) scale(1.05)"><use href="#g-cicada"/></g>`
 };
 const ZOOM = {   // ずかん（拡大図）
   frass: ["28 212 144 78", "frass"], leaves: ["28 212 144 78", "leaves"], beetle: ["0 0 300 150", "beetle"],
@@ -287,6 +288,9 @@ const ZOOM = {   // ずかん（拡大図）
 
 /* ---------- 内容 ---------- */
 if (SPK("kubiaka")) ZOOM.beetle = ["-4 -4 392 286", "kubiakaS"];
+if (SPK("chou")) ZOOM.butterfly = ["-200 -120 400 240", "chouS"];
+if (SPK("semi")) ZOOM.cicada = ["-200 -100 400 200", "semiS"];
+if (SPK("ruriboshi")) ZOOM.ruri = ["-200 -190 400 380", "ruriboshiS"];
 if (SPK("tentoumushi")) ZOOM.lady = ["-160 -165 320 330", "tentoumushiS"];
 const X = () => LAB.expert;
 const RB = LAB.r, NM = () => LAB.kanji && !LAB.expert;   // NM＝ノーマル（漢字かなまじり＋ふりがな）

@@ -182,18 +182,18 @@ const GR = {
 const PR = {
   udon:   { n: "うどん", s: "", e: LAB.spr("udon","🍜"), ok: g => g === "wheat" || g === "men", fin: "boil", minis: ["boil", "knead"],
             tip: ["うどんは 中力粉が むいているよ", "こむぎを こなに して、こねて ゆでると うどんに なるよ"] },
-  pan:    { n: "パン", s: "", e: "🍞", ok: g => g === "wheat" || g === "pan", fin: "bake", minis: ["bake", "ferment"],
+  pan:    { n: "パン", s: "", e: LAB.spr("pan","🍞"), ok: g => g === "wheat" || g === "pan", fin: "bake", minis: ["bake", "ferment"],
             tip: ["パンは ふくらみやすい 強力粉が むいているよ", "こねて はっこうさせて、やくと パンに なるよ"] },
   mugicha:{ n: "むぎちゃ", s: "", e: LAB.spr("mugicha","🍵"), ok: g => g === "six", fin: "pack", minis: ["roast"],
             tip: ["むぎちゃは 六条大麦を いって つくるよ", "いりかたで いろが かわるよ"] },
   oshi:   { n: "むぎごはん", s: "（おしむぎ）", e: LAB.spr("oshimugi","🍚"), ok: g => g === "six", fin: "dry2", minis: ["pearl"],
             tip: ["むぎごはん（おしむぎ）は 六条大麦の 外がわの かわを けずって つくるよ", "けずって、むして、おしつぶして、かんそうさせるよ"] },
-  malt:   { n: "ばくが", s: "（モルト）", e: LAB.spr("mugi_nae","🌱"), ok: g => g === "two", fin: "kiln", minis: ["sprout"],
+  malt:   { n: "ばくが", s: "（モルト）", e: LAB.spr("bakuga","🌱"), ok: g => g === "two", fin: "kiln", minis: ["sprout"],
             tip: ["ばくが（モルト）は 二条大麦に めを ださせて かんそうさせたものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] },
-  beer:   { n: "ビール", s: "おとなの のみもの", e: "🍺", ok: g => g === "two", fin: "age", minis: ["sprout", "hopboil"], adult: true,
+  beer:   { n: "ビール", s: "おとなの のみもの", e: LAB.spr("beer","🍺"), ok: g => g === "two", fin: "age", minis: ["sprout", "hopboil"], adult: true,
             tip: ["ビールは 二条大麦の ばくがから つくる おとなの のみものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] }
 };
-const PSPR = { udon: "udon", mugicha: "mugicha", oshi: "oshimugi" };   // 製品カードの絵（スプライトがあれば）
+const PSPR = { udon: "udon", pan: "pan", mugicha: "mugicha", oshi: "oshimugi", malt: "bakuga", beer: "beer" };   // 製品カードの絵（スプライトがあれば）
 const BACK = {
   udon: ["mill", "knead", "rest", "roll", "cut", "boil"],
   pan: ["mill", "knead", "ferment", "shape", "bake"],

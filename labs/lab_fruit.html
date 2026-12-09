@@ -124,7 +124,7 @@ const CFG={
 const TOOLS={
   fogger:{name:"フォガー（きり）",icon:LAB.spr("fogger","💨"),c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",n:{name:"フォガー（{霧|きり}）",when:"{暑|あつ}すぎる",ok:"細かい{霧|きり}で、{気温|きおん}と{実|み}の{温度|おんど}を下げた！"},x:{name:"{細霧冷房|さいむれいぼう}（フォガー）",when:"{高温|こうおん}で{果実温度|かじつおんど}が上がっている",ok:"{細霧冷房|さいむれいぼう}で{気温|きおん}と{果実温度|かじつおんど}を下げた！"}},
   water:{name:"みずやり",icon:LAB.spr("jouro","🚿"),c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",n:{name:"水やり",when:"土がからから",ok:"水をあげて、木を元気に！"},x:{name:"かん水",when:"{土壌|どじょう}が{乾燥|かんそう}している",ok:"かん水で{土壌水分|どじょうすいぶん}を{補|おぎな}い、{樹勢|じゅせい}を{保|たも}った！"}},
-  tsuihi:{name:"ついひ（ひりょう）",icon:"🌱",c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",n:{name:"{追肥|ついひ}（{肥料|ひりょう}）",when:"木がバテてきた",ok:"{栄養|えいよう}を足して、{暑|あつ}さに{負|ま}けない木に！"},x:{name:"{追肥|ついひ}",when:"{樹勢|じゅせい}が落ちて{葉色|はいろ}がうすい",ok:"{追肥|ついひ}で{養分|ようぶん}を{補|おぎな}い、{高温|こうおん}に{負|ま}けない{樹|き}に！"}},
+  tsuihi:{name:"ついひ（ひりょう）",icon:LAB.spr("hiryo","🌱"),c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",n:{name:"{追肥|ついひ}（{肥料|ひりょう}）",when:"木がバテてきた",ok:"{栄養|えいよう}を足して、{暑|あつ}さに{負|ま}けない木に！"},x:{name:"{追肥|ついひ}",when:"{樹勢|じゅせい}が落ちて{葉色|はいろ}がうすい",ok:"{追肥|ついひ}で{養分|ようぶん}を{補|おぎな}い、{高温|こうおん}に{負|ま}けない{樹|き}に！"}},
   harvest:{name:"しゅうかく",icon:LAB.spr("kago","🧺"),c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",n:{name:"{収穫|しゅうかく}",when:"実が{熟|じゅく}した",ok:"ちょうどいい時に{収穫|しゅうかく}！ {取|と}り{遅|おく}れると{中身|なかみ}が{傷|いた}むよ"},x:{name:"{適期収穫|てきしゅうかく}",when:"{果実|かじつ}が{適期|てきき}（{適熟|てきじゅく}）になった",ok:"{適期|てきき}に{収穫|しゅうかく}！ 収穫が{遅|おく}れると{果肉|かにく}が{傷|いた}む"}}
 };
 const ISS={
@@ -146,12 +146,13 @@ function pearSpr(id,s,dy){return LAB.sprSvg(id,-13*s,(-19+(dy||0))*s,26*s,30*s,"
 function pearSVG(x,y,st){
   if(st==="picked") return `<g class="pear picked" transform="translate(${x} ${y-14})"><line x1="0" y1="0" x2="0" y2="-5" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/><circle r="2" fill="#7b5a2a"/></g>`;
   const stem='<line x1="0" y1="-10" x2="1" y2="-17" stroke="#5d4037" stroke-width="2.2" stroke-linecap="round"/><path d="M1 -13 q7 -6 12 -1 q-6 5 -12 1z" fill="#558b2f"/>';
-  const SP=LAB.sprUrl("nashi")&&LAB.sprUrl("nashi_yake")&&LAB.sprUrl("nashi_kare");
-  if(SP&&st!=="over"){
+  const SP=LAB.sprUrl("nashi")&&LAB.sprUrl("nashi_yake")&&LAB.sprUrl("nashi_kare")&&LAB.sprUrl("nashi_kajuku");
+  if(SP){
     let b;
     if(st==="ok") b=`<circle class="glow" r="17"/>${pearSpr("nashi",1)}`;
     else if(st==="burn") b=pearSpr("nashi_yake",1);
     else if(st==="small") b=`<g transform="translate(0 5)">${pearSpr("nashi",.6)}</g>`;
+    else if(st==="over") b=`<g transform="translate(0 2)">${pearSpr("nashi_kajuku",.9)}</g>`;
     else b=`<g transform="translate(0 2)">${pearSpr("nashi_kare",.85)}</g>`;
     return `<g class="pear ${st}" transform="translate(${x} ${y})">${b}</g>`;
   }
