@@ -29,11 +29,12 @@
 .slot.ok::after{content:"○";color:#2e9e44}.slot.ng::after{content:"✕";color:#d32f2f}
 .slot .ol{position:absolute;left:50%;top:50%;opacity:.7;pointer-events:none}
 .berry{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;transition:left .18s,top .18s,transform .18s;will-change:transform,left,top;z-index:5}
-.berry svg{width:100%;height:100%;display:block;overflow:visible}
+.berry svg,.berry img.bsp{width:100%;height:100%;display:block;overflow:visible;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.berry .bdot{position:absolute;left:50%;top:55%;width:22%;height:18%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;box-sizing:border-box}
 .berry.drag{transition:none;z-index:100;cursor:grabbing}
-.berry.drag svg{filter:drop-shadow(0 10px 6px rgba(0,0,0,.4))}
-.berry.ok svg{filter:drop-shadow(0 0 3px #2e9e44) drop-shadow(0 0 2px #2e9e44)}
-.berry.ng svg{filter:drop-shadow(0 0 4px #ff1111) drop-shadow(0 0 2px #ff1111)}
+.berry.drag svg,.berry.drag img.bsp{filter:drop-shadow(0 10px 6px rgba(0,0,0,.4))}
+.berry.ok svg,.berry.ok img.bsp{filter:drop-shadow(0 0 3px #2e9e44) drop-shadow(0 0 2px #2e9e44)}
+.berry.ng svg,.berry.ng img.bsp{filter:drop-shadow(0 0 4px #ff1111) drop-shadow(0 0 2px #ff1111)}
 .berry.lock{pointer-events:none}
 @media (orientation:portrait){
   #pk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,44fr) minmax(0,56fr)}
@@ -41,6 +42,7 @@
 }
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -102,6 +104,14 @@ function berrySVG(id, kind, lv, dot) {
     <path d="${d}" fill="url(#g${id})" stroke="#8e1b1b" stroke-width="1.5" stroke-linejoin="round"/>
     <g clip-path="url(#c${id})">${seeds}<ellipse cx="30" cy="52" rx="6" ry="14" transform="rotate(14 30 52)" fill="#fff" opacity=".22"/>${extra}</g>
     <path d="M50 30L50 8" stroke="#558b2f" stroke-width="6" stroke-linecap="round"/>${leaves}${dotEl}</svg>`;
+}
+// スプライトがあれば絵（img）、無ければ今までの SVG。ちょうどよさ（スーパー）の微妙な傷は SVG のまま
+function berryHTML(id, kind, lv, dot) {
+  const m = { scar: "ichigo_kizu", unripe: "ichigo_mijuku", shape: "ichigo_ibitsu" }, sid = kind ? (m[kind] || "ichigo") : "ichigo";
+  const u = lv !== "super" && LAB.sprUrl(sid);
+  if (!u) return berrySVG(id, kind, lv, dot);
+  const sty = kind === "shape" && !LAB.sprUrl("ichigo_ibitsu") ? ' style="transform:scale(1.14,.86) skewX(-9deg)"' : "";
+  return `<img class="bsp" src="${u}" alt="" draggable="false"${sty}>` + (dot ? `<i class="bdot" style="background:${dot}"></i>` : "");
 }
 function outlineSVG() { return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;overflow:visible"><path d="${BODY1}" fill="rgba(255,255,255,.25)" stroke="#8a6d3b" stroke-width="3" stroke-dasharray="7 5"/></svg>`; }
 
@@ -366,7 +376,7 @@ function start(level) {
   LAB.stage.querySelectorAll(":scope > :not(.overlay):not(#labtoast)").forEach(e => e.remove());
   const cfg = LVS[level], classes = Object.keys(cfg.frac);
   const root = LAB.el(`<div id="pk"><div id="pk-table"><div id="pk-left"></div><div id="pk-hint">${S("パックの いちごを タップで くるっ", "パックのいちごをタップでくるっ")}</div></div>
-    <div id="pk-side"><div id="pk-packs"></div><div id="pk-basket"><div class="bl">${LAB.kanji ? S("", "🧺 弾くかご<small>傷・未熟・形</small>") : "🧺 はじく かご<small>きず・みじゅく・かたち</small>"}</div></div></div><div id="pk-layer"></div></div>`);
+    <div id="pk-side"><div id="pk-packs"></div><div id="pk-basket"><div class="bl">${LAB.kanji ? S("", LAB.spr("kago","🧺") + " 弾くかご<small>傷・未熟・形</small>") : LAB.spr("kago","🧺") + " はじく かご<small>きず・みじゅく・かたち</small>"}</div></div></div><div id="pk-layer"></div></div>`);
   LAB.stage.append(root);
   G = { cfg, level, root, tableEl: root.querySelector("#pk-table"), packsEl: root.querySelector("#pk-packs"), basketEl: root.querySelector("#pk-basket"), layer: root.querySelector("#pk-layer"),
     packs: [], berries: [], drag: null, locked: false, final: false, cleared: false, left: cfg.time, c: 0 };
@@ -394,7 +404,7 @@ function start(level) {
   if (level === "easy") G.per = 900 / G.N;
   list.forEach((o, i) => {
     const b = { id: i, cls: o.cls, bad: o.bad, jit: 1 + rnd(-.04, .04), loc: "table", rot: rnd(-35, 35), x: 0, y: 0, sc: 1, len: 10, nx: .5, ny: .5 };
-    b.el = LAB.el(`<div class="berry">${berrySVG(i, o.bad, level, cfg.aid === "dot" ? CC[o.cls] : null)}</div>`);
+    b.el = LAB.el(`<div class="berry">${berryHTML(i, o.bad, level, cfg.aid === "dot" ? CC[o.cls] : null)}</div>`);
     b.el.dataset.id = i;
     G.layer.append(b.el); G.berries.push(b); bindBerry(b);
   });
@@ -410,7 +420,7 @@ function start(level) {
 }
 
 LAB.init({
-  id: "ichigo", title: "いちご パックづめ めいじん", lab: "いちご研究所", icon: "🍓", color: "#e53935",
+  id: "ichigo", title: "いちご パックづめ めいじん", lab: "いちご研究所", icon: LAB.spr("ichigo","🍓"), color: "#e53935",
   how: ["いちごをパックにドラッグ", "同じ大きさを同じパックへ", "傷んだいちごが出たら弾くかごへ（ノーマルから）", "ハード以上：先の向きを揃えよう（タップでくるっ）"].map(Fall),
   tips: TIPS,
   onStart: start

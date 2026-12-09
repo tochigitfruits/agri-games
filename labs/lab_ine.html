@@ -73,6 +73,7 @@
 .tbar i{display:block;height:100%;width:100%;background:#d32f2f}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -159,7 +160,7 @@ const N_TXT = [
 ];
 const NAMEN = { deep: "{深|ふか}く入れる", shallow: "{浅|あさ}く入れる", drain: "水を{抜|ぬ}く" };
 const SKY = [["#bfe0f2","#e6f3fa"],["#a5dcf5","#e1f4fb"],["#86d0f3","#d6f0fb"],["#6ec6f2","#d0eefb"],["#ffb74d","#ffe8b0"],["#ffd966","#fff1c1"]];
-const SEASON = [{ n:"たうえ", k:"田植", kn:"{田植|たう}え", ic:"🌱" }, { n:"なつ", k:"夏", kn:"夏", ic:"☀️" }, { n:"あき", k:"秋", kn:"秋", ic:"🌾" }];
+const SEASON = [{ n:"たうえ", k:"田植", kn:"{田植|たう}え", ic:"🌱" }, { n:"なつ", k:"夏", kn:"夏", ic:"☀️" }, { n:"あき", k:"秋", kn:"秋", ic:LAB.spr("ine_ho","🌾") }];
 /* いねの育ち（段階ごとの形） */
 const STAGE = [
   { n:4, h:96,  sp:.34, w:3.4, lean:.12, col:"#4fa83a" },
@@ -460,7 +461,7 @@ ${keys.map(k => `<button class="btn wbtn" data-k="${k}">${ICON(k)}<span>${R_(exp
   // .info の中身は .cont に入れる（display:contents でレイアウトは .info のまま）
 }
 LAB.init({
-  id:"ine", title:"たんぼの みずばん", lab:"水稲研究室", icon:"🌾", color:"#0288d1",
+  id:"ine", title:"たんぼの みずばん", lab:"水稲研究室", icon:LAB.spr("ine_ho","🌾"), color:"#0288d1",
   how:["{稲|いね}の{育|そだ}ち{具合|ぐあい}をよく見てね。","{田|た}んぼの水を「{深|ふか}く入れる」「{浅|あさ}く入れる」「水を{抜|ぬ}く」などから{選|えら}ぼう。","{全部|ぜんぶ}で4〜6つの{場面|ばめん}！ {稲|いね}が元気に{育|そだ}つように水を{変|か}えよう。"].map(R_),
   tips:["田んぼの水は、{稲|いね}の{育|そだ}ちに{合|あ}わせて、{深|ふか}くしたり、{抜|ぬ}いたりするよ。",
         "夏に{一度|いちど}水を{抜|ぬ}くことを『{中干|なかぼ}し』と言うよ。{根|ね}が{丈夫|じょうぶ}になるんだ。",

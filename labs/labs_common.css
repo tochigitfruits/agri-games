@@ -116,3 +116,6 @@ ruby{ruby-position:over}
 .nick .nk-keys{overflow:hidden}
 .nick .nk-slots{width:100%;min-height:max(44px,calc(var(--u)*6.6))}.nick .nkslot{flex:0 0 auto}.nick .nk-done .btn{font-size:max(18px,calc(var(--u)*3));padding:.5em 1.6em}
 .nick .nk-keys{padding-bottom:5px}
+
+/* AI スプライト（<img class="spr">）：文字と同じ高さ・クリックはじゃましない */
+img.spr{height:1em;width:auto;max-width:none;vertical-align:-.14em;display:inline-block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}

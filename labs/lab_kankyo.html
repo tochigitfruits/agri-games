@@ -112,6 +112,7 @@ table.ana th{background:#eceff1}
 .overlay>div:not([class]),.overlay .small{line-height:1.9}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -162,6 +163,13 @@ function recolor(s, m) { return s.replace(/#[0-9a-fA-F]{6}/g, c => m[c.toLowerCa
 /* 似た虫：形は同じで、色と大きさがちがう */
 BUG.kame2 = recolor(BUG.kame, {"#a1823f":"#7e8aa3","#7d6030":"#5c6985","#6b4f26":"#44506b","#4e3a1c":"#2b3347","#3e2d14":"#262c3d","#e6d79b":"#d8e0f0"});
 BUG.kogane2 = recolor(BUG.kogane, {"#556b2f":"#8a4b2b","#9bb55a":"#d9a07a","#2b3a17":"#4a2410","#26361a":"#3b1f10","#16200c":"#2a1408"});
+/* AI スプライト：あれば カメムシ・にたむし（色ちがい）・テントウムシを絵に置きかえ（ほかは今までの SVG） */
+(function () {
+  const im = (id, w, h, st) => { const u = LAB.sprUrl(id); return u ? `<image href="${u}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"${st ? ` style="${st}"` : ""}/>` : null; };
+  const k = im("kamemushi", 76, 83), k2 = im("kamemushi", 76, 83, "filter:hue-rotate(165deg) saturate(.75) brightness(1.05)"), tt = im("tentoumushi", 58, 61);
+  if (k) { BUG.kame = k; BUG.kame2 = k2; }
+  if (tt) BUG.tento = tt;
+})();
 const NAME = { kame:"カメムシ", hae:"ハエ", ga:"ガ", hachi:"ハチ", kogane:"コガネムシ", tento:"テントウムシ" };
 
 /* ============ むし のわな ============ */
@@ -613,7 +621,7 @@ function end() {
 }
 
 LAB.init({
-  id: "kankyo", title: "むしの よほうし ＆ けんさかん", lab: "環境指導部", icon: "🔍", color: "#1565c0",
+  id: "kankyo", title: "むしの よほうし ＆ けんさかん", lab: "環境指導部", icon: LAB.spr("kamemushi","🔍"), color: "#1565c0",
   how: [`${RB("前半", "ぜんはん")}：${RB("罠", "わな")}についたカメムシをタッチして数えて、「${RB("予報", "よほう")}」を出そう！`,
         `${RB("後半", "こうはん")}：ラベルと${RB("検査", "けんさ")}の${RB("結果", "けっか")}を見て、「${RB("合格", "ごうかく")}」か「${RB("不合格", "ふごうかく")}」を${RB("選", "えら")}ぼう！`,
         `${RB("全部", "ぜんぶ")}で4${RB("問", "もん")}。${RB("当", "あ")}たると点が${RB("増", "ふ")}えるよ。`],

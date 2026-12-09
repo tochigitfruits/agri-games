@@ -23,6 +23,7 @@
 .pcard:active{transform:translateY(3px)}
 .pcard .pic{flex:1 1 0;min-height:0;width:100%}
 .pcard .pic svg{width:100%;height:100%;display:block}
+.pcard .pic img.big{width:100%;height:100%;display:block;object-fit:contain;padding:6%;box-sizing:border-box}
 .pcard .nm{font-size:clamp(14px,calc(var(--cw)*.12),32px);line-height:1.15;text-align:center}
 .pcard .sb{font-size:clamp(11px,calc(var(--cw)*.085),20px);line-height:1.15;color:#8d6e63;text-align:center;min-height:1.15em}
 .pcard.tried{opacity:.35;pointer-events:none}
@@ -96,6 +97,7 @@
 .overlay>div:not([class]),.overlay .small{line-height:1.9}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -178,19 +180,20 @@ const GR = {
   six:   { n: "六条大麦", s: "つぶが 6 れつ", kind: "six" }
 };
 const PR = {
-  udon:   { n: "うどん", s: "", e: "🍜", ok: g => g === "wheat" || g === "men", fin: "boil", minis: ["boil", "knead"],
+  udon:   { n: "うどん", s: "", e: LAB.spr("udon","🍜"), ok: g => g === "wheat" || g === "men", fin: "boil", minis: ["boil", "knead"],
             tip: ["うどんは 中力粉が むいているよ", "こむぎを こなに して、こねて ゆでると うどんに なるよ"] },
   pan:    { n: "パン", s: "", e: "🍞", ok: g => g === "wheat" || g === "pan", fin: "bake", minis: ["bake", "ferment"],
             tip: ["パンは ふくらみやすい 強力粉が むいているよ", "こねて はっこうさせて、やくと パンに なるよ"] },
-  mugicha:{ n: "むぎちゃ", s: "", e: "🍵", ok: g => g === "six", fin: "pack", minis: ["roast"],
+  mugicha:{ n: "むぎちゃ", s: "", e: LAB.spr("mugicha","🍵"), ok: g => g === "six", fin: "pack", minis: ["roast"],
             tip: ["むぎちゃは 六条大麦を いって つくるよ", "いりかたで いろが かわるよ"] },
-  oshi:   { n: "むぎごはん", s: "（おしむぎ）", e: "🍚", ok: g => g === "six", fin: "dry2", minis: ["pearl"],
+  oshi:   { n: "むぎごはん", s: "（おしむぎ）", e: LAB.spr("oshimugi","🍚"), ok: g => g === "six", fin: "dry2", minis: ["pearl"],
             tip: ["むぎごはん（おしむぎ）は 六条大麦の 外がわの かわを けずって つくるよ", "けずって、むして、おしつぶして、かんそうさせるよ"] },
-  malt:   { n: "ばくが", s: "（モルト）", e: "🌱", ok: g => g === "two", fin: "kiln", minis: ["sprout"],
+  malt:   { n: "ばくが", s: "（モルト）", e: LAB.spr("mugi_nae","🌱"), ok: g => g === "two", fin: "kiln", minis: ["sprout"],
             tip: ["ばくが（モルト）は 二条大麦に めを ださせて かんそうさせたものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] },
   beer:   { n: "ビール", s: "おとなの のみもの", e: "🍺", ok: g => g === "two", fin: "age", minis: ["sprout", "hopboil"], adult: true,
             tip: ["ビールは 二条大麦の ばくがから つくる おとなの のみものだよ", "とちぎは 二条大麦（ビール大麦）の さんちとして ゆうめいだよ"] }
 };
+const PSPR = { udon: "udon", mugicha: "mugicha", oshi: "oshimugi" };   // 製品カードの絵（スプライトがあれば）
 const BACK = {
   udon: ["mill", "knead", "rest", "roll", "cut", "boil"],
   pan: ["mill", "knead", "ferment", "shape", "bake"],
@@ -200,7 +203,7 @@ const BACK = {
   beer: ["soak", "sprout", "kiln", "crush", "mash", "strain", "hopboil", "cool", "ferment2", "age"]
 };
 const ST = {
-  harvest: { n: "しゅうかく", d: "コンバイン", e: "🚜", cap: "コンバインで かりとったよ" },
+  harvest: { n: "しゅうかく", d: "コンバイン", e: LAB.spr("combine","🚜"), cap: "コンバインで かりとったよ" },
   dry:     { n: "かんそう", d: "みずを へらす", e: "☀️", cap: "かんそうきで すいぶんを へらしたよ" },
   sort:    { n: "ちょうせい", d: "ふるいで ごみを とる", e: "🧹", cap: "ふるいで ごみや 小さい つぶを とりのぞいたよ" },
   mill:    { n: "せいふん", d: "こなに する", e: "⚙️", cap: "こなに したよ" },
@@ -219,7 +222,7 @@ const ST = {
   press:   { n: "おしつぶす", d: "", e: "⬇️", cap: "おしつぶしたよ" },
   dry2:    { n: "かんそう", d: "", e: "🌬️", cap: "かんそうさせたよ" },
   soak:    { n: "みずに つける", d: "", e: "💧", cap: "みずに つけたよ" },
-  sprout:  { n: "めを ださせる", d: "", e: "🌱", cap: "めを ださせたよ" },
+  sprout:  { n: "めを ださせる", d: "", e: LAB.spr("mugi_nae","🌱"), cap: "めを ださせたよ" },
   kiln:    { n: "かんそう", d: "", e: "🌞", cap: "かんそうさせて ばくがに したよ" },
   crush:   { n: "こなに くだく", d: "", e: "🔨", cap: "こなに くだいたよ" },
   mash:    { n: "おゆと まぜる", d: "でんぷんを 糖に かえる", e: "🥣", cap: "おゆと まぜて でんぷんを 糖に かえたよ" },
@@ -629,7 +632,7 @@ function showProdPick() {
   P.innerHTML = `<div class="ph">${T("つくる せいひんを えらぼう", "作る" + RB("製品", "せいひん") + "を" + RB("選", "えら") + "ぼう")}<small>${T("どれを つくる？", "どれを作る？")}</small></div><div class="grid" style="--n:${n};--pc:${pc}"></div>`;
   const grid = $1(".grid", P);
   list.forEach(p => {
-    const d = PR[p], b = LAB.el(`<button class="pcard${d.adult ? " ad" : ""}" data-prod="${p}"><div class="pic">${svgBox(sceneFor(d.fin, {}, null, p), "xMidYMid")}</div><div class="nm">${d.e} ${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
+    const d = PR[p], b = LAB.el(`<button class="pcard${d.adult ? " ad" : ""}" data-prod="${p}"><div class="pic">${PSPR[p] && LAB.sprUrl(PSPR[p]) ? `<img class="spr big" src="${LAB.sprUrl(PSPR[p])}" alt="">` : svgBox(sceneFor(d.fin, {}, null, p), "xMidYMid")}</div><div class="nm">${d.e} ${d.n}</div><div class="sb">${d.s || "&nbsp;"}</div></button>`);
     b.addEventListener("click", () => {
       if (!alive(G) || G.phase !== "prod") return;
       LAB.sfx("tap"); G.prod = p; showGrainPick();
@@ -702,7 +705,7 @@ function setPic(inner, pop) {
   el.insertAdjacentHTML("afterbegin", svgBox(inner));
   const sv = el.querySelector("svg"); if (pop) { sv.style.animation = "labpop .3s ease-out"; }
 }
-function actPop(e) { const a = $1("#mg-act"); a.textContent = e; a.classList.remove("go"); void a.offsetWidth; a.classList.add("go"); const p = G.picEl; p.classList.remove("mv"); void p.offsetWidth; p.classList.add("mv"); }
+function actPop(e) { const a = $1("#mg-act"); a.innerHTML = e; a.classList.remove("go"); void a.offsetWidth; a.classList.add("go"); const p = G.picEl; p.classList.remove("mv"); void p.offsetWidth; p.classList.add("mv"); }
 function renderSlots() {
   const S = $1("#mg-slots"), W = $1("#mg-line").clientWidth - 16, H = $1("#mg-line").clientHeight, N = G.N;
   const sw = clamp(Math.floor((W - (N - 1) * 3) / N), 18, Math.min(54, Math.round(H * .26)));
@@ -912,7 +915,7 @@ function endGame(cleared) {
 }
 
 LAB.init({
-  id: "mugi", title: "むぎの せいひん こうじょう", lab: "麦類研究室", icon: "🌾", color: "#f9a825",
+  id: "mugi", title: "むぎの せいひん こうじょう", lab: "麦類研究室", icon: LAB.spr("mugi_ho","🌾"), color: "#f9a825",
   how: ["作るものを" + RB("選", "えら") + "ぶ", RB("使", "つか") + "う麦を" + RB("選", "えら") + "ぶ", KOU + "を" + RB("順番", "じゅんばん") + "に" + RB("選", "えら") + "ぶ", "バーは" + RB("緑", "みどり") + "で止めよう"],
   tips: [RB("栃木", "とちぎ") + "は" + NI + "（ビール大麦）の" + RB("産地", "さんち") + "として" + RB("有名", "ゆうめい"), "パンは" + RB("膨", "ふく") + "らみやすい" + RB("強力粉", "きょうりきこ") + "、うどんは" + RB("中力粉", "ちゅうりきこ") + "が" + RB("向", "む") + "いている", "麦茶は" + RO + "を" + RB("炒", "い") + "って作る"],
   onStart: start

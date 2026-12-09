@@ -33,11 +33,14 @@
 .hsl div{background:#fff;border:2px solid #c5e1a5;border-radius:10px;padding:0 .6em}
 .hsl b{color:#2e7d32}.hsl i{font-style:normal;color:#8d6e63;font-size:.85em}
 .ic svg{width:1em;height:1em;vertical-align:-.15em;display:inline-block}
+.ic img.ph{height:1.3em;width:auto;vertical-align:-.3em;border-radius:5px}
 .fit .nm.wr{white-space:normal;word-break:break-all;line-height:1.2}
 .fit .em.s{font-size:1.9em}
 /* カードの絵：カードの高さに合わせて大きく（文字の大きさとは別に決める） */
 .fit .art{display:block;margin:0 auto .08em;text-align:center}
 .fit .art svg{width:100%;height:100%;display:block}
+.fit .art img.ph{width:100%;height:100%;display:block;object-fit:contain;border-radius:8px;background:#fffdf5}
+.fit .art img.spr{height:100%;width:100%;vertical-align:top}
 .hc.blk .fr{background:#000!important;border-color:#000!important}
 .hc.blk .fr *{visibility:hidden}
 .hc.frz .bk::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1em;color:#0277bd;
@@ -91,16 +94,18 @@ body.hs-cold #labtime{background:#4fc3f7!important;color:#01579b!important}
 .hsx .sm{font-size:clamp(11px,min(2vw,2.3vh),19px);font-weight:700}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
+<script src="labs_photos.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
 /* ============ とちぎ生まれの 品種 しんけいすいじゃく ============ */
 const R = LAB.r;
 const CROPS = {
-  ichigo: { h: "いちご", k: "いちご", e: "🍓" },
+  ichigo: { h: "いちご", k: "いちご", e: LAB.spr("ichigo","🍓") },
   nashi: { h: "なし", k: "なし", e: "" },   /* 絵は LAB.nashi()（🍐 は洋梨なので使わない） */
-  kome: { h: "おこめ", k: "お" + R("米", "こめ"), e: "🍚" },
-  mugi: { h: "にじょうおおむぎ", k: R("二条", "にじょう") + R("大麦", "おおむぎ"), e: "🌾" },
+  kome: { h: "おこめ", k: "お" + R("米", "こめ"), e: LAB.spr("ine_ho","🍚") },
+  mugi: { h: "にじょうおおむぎ", k: R("二条", "にじょう") + R("大麦", "おおむぎ"), e: LAB.spr("mugi_ho","🌾") },
   nira: { h: "にら", k: "にら", e: "" }   /* 絵は niraSVG()（🌿 は にら ではない） */,
   ajisai: { h: "あじさい", k: "あじさい", e: "" }   /* 絵は ajisaiSVG()（💠 は 花ではない） */
 };
@@ -231,8 +236,11 @@ function ajisaiGakuSVG() {
   for (let i = 0; i < 10; i++) { const a = i * Math.PI * 2 / 10, x = 50 + Math.cos(a) * 36, y = 46 + Math.sin(a) * 19; f += ajFloret(x.toFixed(1), y.toFixed(1), 9.5, i % 2 ? "#9fa8da" : "#7986cb", i * 23); }
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${ajLeaves}<ellipse cx="50" cy="46" rx="27" ry="14" fill="#c5cae9" opacity=".8"/>${d}${f}</svg>`;
 }
-const cropArt = c => c === "nashi" ? LAB.nashi() : c === "nira" ? niraSVG() : c === "ajisai" ? ajisaiSVG() : CROPS[c].e;
-const art = v => v.white ? milkySVG() : BERRY[v.id] ? berryVarSVG(v.id) : v.id === "kirakira" ? ajisaiGakuSVG() : cropArt(v.c);
+const cropArt = c => c === "nashi" ? LAB.spr("nashi", LAB.nashi()) : c === "nira" ? niraSVG() : c === "ajisai" ? ajisaiSVG() : CROPS[c].e;
+const photoOf = v => { try { return (window.KD_PHOTOS || {})[v.id] || null; } catch (e) { return null; } };
+const photoImg = v => `<img class="ph" src="${photoOf(v)}" alt="" draggable="false">`;
+const art0 = v => v.white ? milkySVG() : BERRY[v.id] ? berryVarSVG(v.id) : v.id === "kirakira" ? ajisaiGakuSVG() : cropArt(v.c);
+const art = v => photoOf(v) ? photoImg(v) : art0(v);
 const icon = v => `<span class="ic">${art(v)}</span>`;
 
 /* ---------- ゲーム ---------- */
@@ -259,7 +267,8 @@ function fitCard(c) {
   let availH = h * .9;
   const art = fit.querySelector(".art");
   if (art) {   // 絵は カードの 高さの 半分くらいを つかう
-    const ah = Math.round(h * (c.kind === "name" ? .56 : .52)), aw = Math.min(w * .9, ah * 1.1);
+    const ah = Math.round(h * (c.kind === "name" ? .56 : .52)); let aw = Math.min(w * .9, ah * 1.1);
+    if (art.querySelector("img.ph")) aw = Math.min(w * .92, ah * 1.8);
     Object.assign(art.style, { height: ah + "px", width: aw + "px", fontSize: Math.round(ah * .82) + "px", lineHeight: ah + "px" });
     availH = h * .94;   // 絵＋文字 ぜんぶで カードに 入る 高さ
     fs = Math.min(fs, Math.max(10, (h * .9 - ah) * (c.kind === "same" ? .42 : .55)), w * .16);
@@ -593,7 +602,7 @@ function endGame(g, cleared) {
 }
 
 LAB.init({
-  id: "hinshu", title: "とちぎ生まれの 品種 しんけいすいじゃく", lab: "", icon: "🃏", color: "#2e7d32",
+  id: "hinshu", title: "とちぎ生まれの 品種 しんけいすいじゃく", lab: "", icon: LAB.spr("ichigo_tochiaika","🃏"), color: "#2e7d32",
   how: [
     "カードを 2" + R("枚", "まい") + " めくって、ペアを " + R("見", "み") + "つけよう",
     "ペアが そろうと、その " + R("品種", "ひんしゅ") + "の " + R("説明", "せつめい") + "が " + R("出", "で") + "るよ",

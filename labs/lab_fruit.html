@@ -52,6 +52,8 @@
 .cell.wilt .wiltov{opacity:.55}
 .cell.wilt .canopy{transform:translateY(5px)}
 .glow{fill:#ffe082;opacity:0}
+.cell.ripe .pear.ok image.body{filter:saturate(1.3) brightness(1.1)}
+.cell.heat .pear.ok image.body{filter:sepia(.55) saturate(1.6) hue-rotate(-14deg)}
 .cell.ripe .pear.ok .body{fill:url(#gGold)}
 .cell.heat .pear.ok .body{fill:#d98a4a}
 .cell.ripe .pear.ok .glow{opacity:.85;animation:glow .8s ease-in-out infinite alternate}
@@ -108,6 +110,7 @@
   <radialGradient id="gGold" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff59d"/><stop offset=".55" stop-color="#ffca28"/><stop offset="1" stop-color="#f29d12"/></radialGradient>
   <radialGradient id="gMist" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#e1f5fe" stop-opacity="0"/></radialGradient>
 </defs></svg>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -119,16 +122,16 @@ const CFG={
   super: {trees:9,grace:5,  maxSim:4,interval:3.4,penalty:30,unit:42,dbl:.3}
 };
 const TOOLS={
-  fogger:{name:"フォガー（きり）",icon:"💨",c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",n:{name:"フォガー（{霧|きり}）",when:"{暑|あつ}すぎる",ok:"細かい{霧|きり}で、{気温|きおん}と{実|み}の{温度|おんど}を下げた！"},x:{name:"{細霧冷房|さいむれいぼう}（フォガー）",when:"{高温|こうおん}で{果実温度|かじつおんど}が上がっている",ok:"{細霧冷房|さいむれいぼう}で{気温|きおん}と{果実温度|かじつおんど}を下げた！"}},
-  water:{name:"みずやり",icon:"🚿",c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",n:{name:"水やり",when:"土がからから",ok:"水をあげて、木を元気に！"},x:{name:"かん水",when:"{土壌|どじょう}が{乾燥|かんそう}している",ok:"かん水で{土壌水分|どじょうすいぶん}を{補|おぎな}い、{樹勢|じゅせい}を{保|たも}った！"}},
+  fogger:{name:"フォガー（きり）",icon:LAB.spr("fogger","💨"),c:"#039be5",when:"あつすぎる",for:"heat",ok:"こまかい きりで、きおんと みの おんどを さげた！",n:{name:"フォガー（{霧|きり}）",when:"{暑|あつ}すぎる",ok:"細かい{霧|きり}で、{気温|きおん}と{実|み}の{温度|おんど}を下げた！"},x:{name:"{細霧冷房|さいむれいぼう}（フォガー）",when:"{高温|こうおん}で{果実温度|かじつおんど}が上がっている",ok:"{細霧冷房|さいむれいぼう}で{気温|きおん}と{果実温度|かじつおんど}を下げた！"}},
+  water:{name:"みずやり",icon:LAB.spr("jouro","🚿"),c:"#1e88e5",when:"つちが からから",for:"dry",ok:"みずを あげて、きを げんきに！",n:{name:"水やり",when:"土がからから",ok:"水をあげて、木を元気に！"},x:{name:"かん水",when:"{土壌|どじょう}が{乾燥|かんそう}している",ok:"かん水で{土壌水分|どじょうすいぶん}を{補|おぎな}い、{樹勢|じゅせい}を{保|たも}った！"}},
   tsuihi:{name:"ついひ（ひりょう）",icon:"🌱",c:"#43a047",when:"きが バテて きた",for:"weak",ok:"えいようを たして、あつさに まけない きに！",n:{name:"{追肥|ついひ}（{肥料|ひりょう}）",when:"木がバテてきた",ok:"{栄養|えいよう}を足して、{暑|あつ}さに{負|ま}けない木に！"},x:{name:"{追肥|ついひ}",when:"{樹勢|じゅせい}が落ちて{葉色|はいろ}がうすい",ok:"{追肥|ついひ}で{養分|ようぶん}を{補|おぎな}い、{高温|こうおん}に{負|ま}けない{樹|き}に！"}},
-  harvest:{name:"しゅうかく",icon:"🧺",c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",n:{name:"{収穫|しゅうかく}",when:"実が{熟|じゅく}した",ok:"ちょうどいい時に{収穫|しゅうかく}！ {取|と}り{遅|おく}れると{中身|なかみ}が{傷|いた}むよ"},x:{name:"{適期収穫|てきしゅうかく}",when:"{果実|かじつ}が{適期|てきき}（{適熟|てきじゅく}）になった",ok:"{適期|てきき}に{収穫|しゅうかく}！ 収穫が{遅|おく}れると{果肉|かにく}が{傷|いた}む"}}
+  harvest:{name:"しゅうかく",icon:LAB.spr("kago","🧺"),c:"#ef6c00",when:"みが じゅくした",for:"ripe",ok:"ちょうど いい ときに しゅうかく！ とりおくれると なかみが いたむよ",n:{name:"{収穫|しゅうかく}",when:"実が{熟|じゅく}した",ok:"ちょうどいい時に{収穫|しゅうかく}！ {取|と}り{遅|おく}れると{中身|なかみ}が{傷|いた}むよ"},x:{name:"{適期収穫|てきしゅうかく}",when:"{果実|かじつ}が{適期|てきき}（{適熟|てきじゅく}）になった",ok:"{適期|てきき}に{収穫|しゅうかく}！ 収穫が{遅|おく}れると{果肉|かにく}が{傷|いた}む"}}
 };
 const ISS={
   heat:{ic:"☀️",tx:"あつすぎる！",tool:"fogger",bad:"burn",fail:"あつさで、なしが ひやけして いたんじゃった…",xf:"{高温|こうおん}で{果実|かじつ}が{日焼|ひや}けし、{傷|いた}んだ…",n:{tx:"{暑|あつ}すぎる！",fail:"{暑|あつ}さで、{梨|なし}が{日焼|ひや}けして{傷|いた}んじゃった…"}},
   dry:{ic:"💧",tx:"つちが からから…",tool:"water",bad:"wilt",fail:"みずが たりなくて、はが しおれ、なしが いたんじゃった…",xf:"{水不足|みずぶそく}で葉がしおれ、果実が傷んだ…",n:{tx:"土がからから…",fail:"水が足りなくて、{葉|は}がしおれ、{梨|なし}が{傷|いた}んじゃった…"}},
   weak:{ic:"🍃",tx:"きが バテて きた…",tool:"tsuihi",bad:"small",fail:"きが よわって、なしが ちいさく なっちゃった…",xf:"{樹勢|じゅせい}が落ち、{果実|かじつ}が{小玉|こだま}になった…",n:{tx:"木がバテてきた…",fail:"木が{弱|よわ}って、{梨|なし}が小さくなっちゃった…"}},
-  ripe:{ic:LAB.nashi(),tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"{収穫|しゅうかく}が{遅|おく}れ、{果実|かじつ}が{過熟|かじゅく}になった…",n:{tx:"実が{熟|じゅく}した！",fail:"{取|と}り{遅|おく}れて、{梨|なし}が{熟|う}れすぎになっちゃった…"}}
+  ripe:{ic:LAB.spr("nashi",LAB.nashi()),tx:"みが じゅくした！",tool:"harvest",bad:"over",fail:"とりおくれて、なしが うれすぎに なっちゃった…",xf:"{収穫|しゅうかく}が{遅|おく}れ、{果実|かじつ}が{過熟|かじゅく}になった…",n:{tx:"実が{熟|じゅく}した！",fail:"{取|と}り{遅|おく}れて、{梨|なし}が{熟|う}れすぎになっちゃった…"}}
 };
 const GAUGES=`<div class="gauges"><div class="g"><span class="f">果実温度</span><span class="s">温度</span><div class="gb hi"><i class="nd"></i></div></div><div class="g"><span class="f">土壌水分</span><span class="s">水分</span><div class="gb lo"><i class="nd"></i></div></div><div class="g">葉色<div class="gb lo"><i class="nd"></i></div></div></div>`;
 const PEAR_X=[45,78,122,155], PEAR_Y=104, GAME_SEC=60;
@@ -139,9 +142,19 @@ const tn=k=>R_(G.exp?TOOLS[k].x.name:G.kj?TOOLS[k].n.name:TOOLS[k].name);
 const tv=(o,f)=>R_(G.exp?o.x[f]:G.kj?o.n[f]:o[f]);   // レベル別の表記を選ぶ
 
 /* ---------- 絵 ---------- */
+function pearSpr(id,s,dy){return LAB.sprSvg(id,-13*s,(-19+(dy||0))*s,26*s,30*s,"",'class="body"');}
 function pearSVG(x,y,st){
   if(st==="picked") return `<g class="pear picked" transform="translate(${x} ${y-14})"><line x1="0" y1="0" x2="0" y2="-5" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/><circle r="2" fill="#7b5a2a"/></g>`;
   const stem='<line x1="0" y1="-10" x2="1" y2="-17" stroke="#5d4037" stroke-width="2.2" stroke-linecap="round"/><path d="M1 -13 q7 -6 12 -1 q-6 5 -12 1z" fill="#558b2f"/>';
+  const SP=LAB.sprUrl("nashi")&&LAB.sprUrl("nashi_yake")&&LAB.sprUrl("nashi_kare");
+  if(SP&&st!=="over"){
+    let b;
+    if(st==="ok") b=`<circle class="glow" r="17"/>${pearSpr("nashi",1)}`;
+    else if(st==="burn") b=pearSpr("nashi_yake",1);
+    else if(st==="small") b=`<g transform="translate(0 5)">${pearSpr("nashi",.6)}</g>`;
+    else b=`<g transform="translate(0 2)">${pearSpr("nashi_kare",.85)}</g>`;
+    return `<g class="pear ${st}" transform="translate(${x} ${y})">${b}</g>`;
+  }
   let b;
   if(st==="ok") b=`<circle class="glow" r="17"/><circle class="body" r="11" fill="url(#gPear)"/>${DOTS}<ellipse cx="-4" cy="-5" rx="3.2" ry="1.8" fill="#fff" opacity=".35" transform="rotate(-30 -4 -5)"/>`;
   else if(st==="burn") b=`<circle class="body" r="11" fill="url(#gPear)"/>${DOTS}<path d="M-1 -9.5Q10 -8 10.5 2Q8 9.5 0 10Q5 0 -1 -9.5Z" fill="#4a2b10" opacity=".9"/><path d="M3 -4l3.5 3.5-2.5 4.5" stroke="#1f1008" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
@@ -381,7 +394,7 @@ function end(early){
 }
 
 LAB.init({
-  id:"fruit",title:"なしを あつさから まもれ！",lab:"果樹研究室",icon:LAB.nashi(),color:"#ef6c00",
+  id:"fruit",title:"なしを あつさから まもれ！",lab:"果樹研究室",icon:LAB.spr("nashi",LAB.nashi()),color:"#ef6c00",
   how:["木に「{困|こま}りごと」が出るよ。<b>木をタッチ</b>して、合う<b>{道具|どうぐ}</b>をタッチ！",
        "ほうっておくと、{梨|なし}が{傷|いた}むよ。60{秒|びょう}でたくさん{守|まも}ろう！",
        "{道具|どうぐ}：フォガー（{霧|きり}）・水やり・{追肥|ついひ}（{肥料|ひりょう}）・{収穫|しゅうかく}"].map(R_),

@@ -214,6 +214,7 @@ rt{font-size:max(8px,.5em);font-weight:700;letter-spacing:0;line-height:1}
 }
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -754,7 +755,7 @@ function showModeSelect() {
   clearGame(); LAB.setInfo(tp("つくりかたを えらぼう", "作り方を選ぼう"));
   const mk = (m, icon, col, sub) => `<button class="mbtn" data-m="${m}" style="background:${col}"><span class="mi">${icon}</span><span class="mt">${modeName(m)}</span><span class="ms">${sub}</span></button>`;
   const el = LAB.el(`<div class="mode" id="mode"><div class="mh">${tx("どちらで あそぶ？", "どちらで{遊|あそ}ぶ？")}</div><div class="mb">
-    ${mk("free", "🌸", "#8e24aa", tx("もくひょうは なし。じぶんの すきな はなを つくって、なまえを つけよう！ てんすうは ひんしつで きまるよ（1000てん まんてん）", "目標は なし。{交配|こうはい}・{選抜|せんばつ}をして、気に入った{株|かぶ}に{名前|なまえ}を付けよう。点数は{品質|ひんしつ}で決まる（1000点{満点|まんてん}）"))}
+    ${mk("free", LAB.spr("ajisai_pink","🌸"), "#8e24aa", tx("もくひょうは なし。じぶんの すきな はなを つくって、なまえを つけよう！ てんすうは ひんしつで きまるよ（1000てん まんてん）", "目標は なし。{交配|こうはい}・{選抜|せんばつ}をして、気に入った{株|かぶ}に{名前|なまえ}を付けよう。点数は{品質|ひんしつ}で決まる（1000点{満点|まんてん}）"))}
     ${mk("aim", "🎯", "#f57c00", tx("さいしょに りそうの はなを きめて、それに ちかい はなを つくるよ。とくちょうと ひんしつで てんすうが きまるよ", "最初に{理想|りそう}の 花を決め、それに近い{品種|ひんしゅ}を{育成|いくせい}する。{特徴|とくちょう}の{一致|いっち}と{品質|ひんしつ}で点数が決まる"))}
     </div></div>`);
   LAB.stage.insertBefore(el, LAB.stage.firstChild);
@@ -772,7 +773,7 @@ function onStart(level) {
   if (ms.length === 1) beginMode(ms[0]); else showModeSelect();
 }
 LAB.init({
-  id: "flower", title: "あじさい ブリーダー", lab: "花き研究室", icon: "💠", color: "#8e24aa",
+  id: "flower", title: "あじさい ブリーダー", lab: "花き研究室", icon: LAB.spr("ajisai","💠"), color: "#8e24aa",
   how: ["① レベルと「つくりかた」を{選|えら}ぶ（{好|す}きな はなを つくる／ねらいどおりに{育成|いくせい}する）",
         "② {親|おや}を 2つ{選|えら}んで {交配|こうはい}する（かけあわせる）",
         "③ {咲|さ}いた{苗|なえ}から 1つ{選|えら}ぶ（{選抜|せんばつ}）を{決|き}めた{回数|かいすう}だけ くりかえす",

@@ -63,6 +63,7 @@
 }
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -122,6 +123,11 @@ function clusterDefs(){
   });
   return s;
 }
+// AI スプライト（あれば使う。無ければ今までの SVG）
+const SPK = id => LAB.sprUrl(id);
+const FRASS_BODY = SPK("frass") ? `<image href="${SPK("frass")}" x="50" y="226" width="100" height="55" preserveAspectRatio="xMidYMax meet"/>` : frassPile();
+const SPDEFS = (SPK("kubiaka") ? `<g id="g-kubiakaS"><image href="${SPK("kubiaka")}" x="0" y="0" width="384" height="278"/></g>` : "") +
+  (SPK("tentoumushi") ? `<g id="g-tentoumushiS"><image href="${SPK("tentoumushi")}" x="-151" y="-160" width="302" height="320"/></g>` : "");
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454545"/><stop offset=".4" stop-color="#101010"/><stop offset="1" stop-color="#000"/></linearGradient>
 <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5a"/><stop offset=".5" stop-color="#d32f2f"/><stop offset="1" stop-color="#8e1b1b"/></linearGradient>
@@ -133,7 +139,7 @@ ${clusterDefs()}
 <g id="g-leaf"><path d="M0 -12 C9 -8 10 4 0 13 C-10 4 -9 -8 0 -12 Z" stroke="#4e2a10" stroke-width=".8"/>
  <path d="M0 14 L0 19" stroke="#4e2a10" stroke-width="1.6" stroke-linecap="round"/>
  <path d="M0 -9 L0 13 M0 -3 L-5 -7 M0 -3 L5 -7 M0 3 L-5 -1 M0 3 L5 -1" stroke="#4e2a10" stroke-width=".9" fill="none" opacity=".7"/></g>
-<g id="g-frass">${frassPile()}</g>
+<g id="g-frass">${FRASS_BODY}</g>
 <g id="g-leaves">${leafPile()}</g>
 <!-- クビアカツヤカミキリ：頭は右。全身つやのある黒、胸（くび）だけ赤、からだと同じ以上の長い触角、足6本 -->
 <g id="g-beetle">
@@ -238,7 +244,7 @@ ${clusterDefs()}
  <ellipse cx="0" cy="-15" rx="11" ry="12" fill="#2e3b2a"/><path d="M-5 -22 L-3 -9 M5 -22 L3 -9" stroke="#7cb342" stroke-width="2.4" stroke-linecap="round"/>
  <ellipse cx="0" cy="-30" rx="14" ry="7.5" fill="#3b2a20"/><circle cx="-11" cy="-31" r="4.4" fill="#8e2a1c"/><circle cx="11" cy="-31" r="4.4" fill="#8e2a1c"/>
 </g>
-</defs></svg>`;
+${SPDEFS}</defs></svg>`;
 document.body.insertAdjacentHTML("afterbegin", DEFS);
 
 const LENTI = [[90,168,10],[102,176,8],[92,190,12],[103,205,9],[89,218,11],[100,232,12],[91,246,9]];
@@ -268,8 +274,8 @@ const EVG = {
   ruri: () => `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-ruri"/></g>`,
   frass: i => `<use href="#g-frass"${i % 2 ? ' transform="translate(200 0) scale(-1 1)"' : ""}/>`,
   leaves: i => `<use href="#g-leaves"${i % 2 ? ' transform="translate(200 0) scale(-1 1)"' : ""}/>`,
-  beetle: () => `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-beetle"/></g>`,
-  lady: () => `<g transform="translate(103 196) scale(1.25)"><use href="#g-lady"/></g>`,
+  beetle: () => SPK("kubiaka") ? `<use href="#g-kubiakaS" transform="translate(100 198) scale(.29) translate(-192 -139)"/>` : `<g transform="translate(100 196) rotate(-80) scale(.5) translate(-150 -75)"><use href="#g-beetle"/></g>`,
+  lady: () => SPK("tentoumushi") ? `<use href="#g-tentoumushiS" transform="translate(103 196) scale(.15)"/>` : `<g transform="translate(103 196) scale(1.25)"><use href="#g-lady"/></g>`,
   butterfly: () => `<g transform="translate(100 190) scale(1.2) rotate(-8)"><use href="#g-butterfly"/></g>`,
   cicada: () => `<g transform="translate(100 200) scale(1.05)"><use href="#g-cicada"/></g>`
 };
@@ -280,6 +286,8 @@ const ZOOM = {   // ずかん（拡大図）
 };
 
 /* ---------- 内容 ---------- */
+if (SPK("kubiaka")) ZOOM.beetle = ["-4 -4 392 286", "kubiakaS"];
+if (SPK("tentoumushi")) ZOOM.lady = ["-160 -165 320 330", "tentoumushiS"];
 const X = () => LAB.expert;
 const RB = LAB.r, NM = () => LAB.kanji && !LAB.expert;   // NM＝ノーマル（漢字かなまじり＋ふりがな）
 const NAME = { frass: "フラス（きくず）", beetle: "クビアカツヤカミキリ", lady: "テントウムシ", butterfly: "チョウ", cicada: "セミ", leaves: "おちば",
@@ -373,7 +381,7 @@ const PARAMS = {
 const WT = { beetle: 1.4 };
 
 LAB.init({
-  id: "kubiaka", title: "クビアカ パトロール", lab: "病理昆虫研究室", icon: "🌸", color: "#6d4c41",
+  id: "kubiaka", title: "クビアカ パトロール", lab: "病理昆虫研究室", icon: LAB.spr("kubiaka","🌸"), color: "#6d4c41",
   how: [
     `サクラの木をタッチして、どうするか${RB("選", "えら")}ぼう！`,
     `${RB("根元", "ねもと")}の『フラス』（うどんみたいな${RB("木屑", "きくず")}）と、黒くて首だけ赤い『クビアカツヤカミキリ』は${RB("退治", "たいじ")}！`,

@@ -59,6 +59,7 @@
 .bd-res .sub b{font-size:1.5em;color:var(--accent)}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -557,7 +558,7 @@ function loop(now) {
 }
 
 LAB.init({
-  id: "budou", title: "ぶどうの てきりゅう めいじん", lab: "果樹研究室", icon: "🍇", color: "#6a1b9a",
+  id: "budou", title: "ぶどうの てきりゅう めいじん", lab: "果樹研究室", icon: LAB.spr("budou_fusa","🍇"), color: "#6a1b9a",
   how: ["最初に{品種|ひんしゅ}（{巨峰|きょほう}・シャインマスカット）を{選|えら}ぶよ",
         "{時間|じかん}の中で、何{房|ふさ}も{仕上|しあ}げよう。ひと{房|ふさ}{終|お}わったら『この{房|ふさ}はできあがり！』",
         "{粒|つぶ}が小さいうちに、いらない{粒|つぶ}をタッチで{取|と}ろう",
@@ -578,7 +579,7 @@ LAB.init({
 function pickVariety(level) {
   const E = LAB.kanji, X = LAB.expert;
   const sw = k => { const p = PAL[k]; return `radial-gradient(circle at 35% 30%, ${css(p.hi)}, ${css(p.base)} 55%, ${css(p.edge)})`; };
-  const ov = LAB.el(`<div class="overlay"><div class="icon">🍇</div><h1>${E ? R_(X ? "{品種|ひんしゅ}を{選|えら}ぶ" : "{品種|ひんしゅ}を{選|えら}ぼう") : "ひんしゅを えらぼう"}</h1>
+  const ov = LAB.el(`<div class="overlay"><div class="icon">${LAB.spr("budou_fusa","🍇")}</div><h1>${E ? R_(X ? "{品種|ひんしゅ}を{選|えら}ぶ" : "{品種|ひんしゅ}を{選|えら}ぼう") : "ひんしゅを えらぼう"}</h1>
     <div class="levels" style="gap:calc(var(--u)*3)">${["kyoho", "shine"].map(k => { const v = VARIETY[k]; return `<button class="btn" data-v="${k}" style="background:#fff;color:#4a148c;border:4px solid #6a1b9a;display:flex;flex-direction:column;align-items:center;gap:.3em;min-width:calc(var(--u)*26)">
       <span style="display:block;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:${sw(k)};box-shadow:0 .1em .3em rgba(0,0,0,.35)"></span>
       <span>${E ? R_(v.nameE === "巨峰" ? "{巨峰|きょほう}" : v.nameE) : v.name}</span><small style="font-size:.6em">${E ? R_("{目安|めやす}") : "めやす"} ${v.lo}〜${v.hi}${E ? R_("{粒|つぶ}") : "つぶ"}</small></button>`; }).join("")}</div>

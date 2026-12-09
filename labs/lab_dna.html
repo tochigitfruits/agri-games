@@ -53,6 +53,7 @@
 .pr .bond{width:var(--cw,28px);text-align:center;font-weight:900;color:#00695c;line-height:1}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -124,7 +125,12 @@ function floret(cx, cy, r, col){
   for (let a = 0; a < 4; a++) s += `<ellipse cx="${cx}" cy="${cy-r*.62}" rx="${r*.5}" ry="${r*.62}" fill="${col}" stroke="#fff" stroke-width="1" transform="rotate(${a*90} ${cx} ${cy})"/>`;
   return s + `<circle cx="${cx}" cy="${cy}" r="${r*.2}" fill="#fff59d"/>`;
 }
+const CROPSPR = { strawberry: "ichigo", pear: "nashi", rice: "ine_ho", hydrangea: "ajisai" };
 function cropSVG(c){
+  const u = LAB.sprUrl(CROPSPR[c]);
+  return u ? `<svg viewBox="0 0 100 100"><image href="${u}" x="4" y="4" width="92" height="92" preserveAspectRatio="xMidYMid meet"/></svg>` : cropSVG0(c);
+}
+function cropSVG0(c){
   if (c === "strawberry") return `<svg viewBox="0 0 100 100"><path d="M50 94C30 82 12 58 19 40C24 27 38 25 50 31C62 25 76 27 81 40C88 58 70 82 50 94Z" fill="#e53935" stroke="#b71c1c" stroke-width="2"/>
     ${[[36,46],[52,44],[66,48],[30,60],[46,60],[62,62],[40,74],[56,76],[50,88]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="2.4" ry="3.4" fill="#ffe082"/>`).join("")}
     <path d="M50 34 L36 24 L45 32 L40 16 L50 28 L60 16 L55 32 L64 24Z" fill="#43a047" stroke="#2e7d32" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -371,7 +377,7 @@ function finishGame(){
 }
 
 LAB.init({
-  id:"dna", title:"DNAたんてい", lab:"生物工学研究室", icon:"🧬", color:"#00897b",
+  id:"dna", title:"DNAたんてい", lab:"生物工学研究室", icon:LAB.spr("dna_helix","🧬"), color:"#00897b",
   how:[
     "目印で見つけろ！　「目印」は、A・T・G・C の並びだよ。",
     "目印を覚えて、同じ並びを持つ苗を 1つ タッチ！",

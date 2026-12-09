@@ -31,6 +31,7 @@
 .endbn b{color:#d32f2f}
 </style></head>
 <body><main id="stage"></main>
+<script src="labs_sprites.js"></script>
 <script src="labs_common.js"></script>
 <script>
 "use strict";
@@ -149,7 +150,7 @@ const ICON={
     ${U("cleaf","translate(0 -4) scale(.42)","#3e9b3e")}${U("sk2","translate(4 -12) scale(1.15)")}
     <circle cx="14" cy="-34" r="22" fill="none" stroke="#ff9800" stroke-width="4" stroke-dasharray="7 5"/></svg>`,
   flower:`<svg viewBox="-17 -17 34 34">${U("flower","scale(1.25)")}</svg>`,
-  tom:`<svg viewBox="-20 -23 40 40">${U("tom","scale(1.05) translate(0 2)","#e53935")}</svg>`,
+  tom:`<svg viewBox="-20 -23 40 40">${LAB.sprSvg("tomato",-18,-21,36,36,U("tom","scale(1.05) translate(0 2)","#e53935"))}</svg>`,
   apex:`<svg viewBox="-30 -26 60 50">${U("apex","scale(1.25)")}</svg>`,
   leaf:`<svg viewBox="-4 -30 100 60">${U("cleaf","translate(0 12) scale(.8)","#3e9b3e")}</svg>`
 };
@@ -449,7 +450,7 @@ function endGame(R){
 }
 
 LAB.init({
-  id:"yasai", title:"トマトの わきめかき", lab:"野菜研究室", icon:"🍅", color:"#43a047",
+  id:"yasai", title:"トマトの わきめかき", lab:"野菜研究室", icon:LAB.spr("tomato","🍅"), color:"#43a047",
   how:["トマトの{茎|くき}と{葉|は}の{付|つ}け{根|ね}から出る小さな{芽|め}「{脇芽|わきめ}」をタッチして{取|と}ろう！",
        "花・{実|み}・先っぽ・{葉|は}は{取|と}らないよ。{間違|まちが}えないでね。",
        "赤くなったトマトが多いほどボーナス！"].map(R_),
