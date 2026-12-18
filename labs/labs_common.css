@@ -132,3 +132,8 @@ img.spr{height:1em;width:auto;max-width:none;vertical-align:-.14em;display:inlin
 .nick .nkname::after{content:"";display:inline-block;width:3px;height:1.1em;margin-left:.12em;background:var(--orange);animation:nkblink 1s steps(1) infinite}
 .nick .nkname.nkempty::before{content:"ここに でるよ";color:#bbb;font-size:.6em;letter-spacing:0;font-weight:700}
 @keyframes nkblink{50%{opacity:0}}
+
+/* タイトル画面：入れた 名前の 表示 */
+.overlay .nickchip{display:flex;align-items:center;justify-content:center;gap:.8em;font-weight:900;font-size:max(15px,calc(var(--u)*2.4));margin:.2em 0 .5em}
+.overlay .nickchip b{color:var(--accent);font-size:1.15em}
+.overlay .nickchip .btn{font-size:max(13px,calc(var(--u)*1.9));padding:.25em 1em;min-height:0}

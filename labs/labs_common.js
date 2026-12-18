@@ -85,18 +85,22 @@ const LAB = (() => {
   // ---- 会場ランキング（labs_server.py が あるときだけ。file:// や GitHub Pages では ボタンを 出さない） ----
   const RANK_GAMES = ["ichigo", "yasai", "fruit", "budou", "flower", "ine", "mugi", "dna", "dojo", "kubiaka", "kankyo", "hinshu"];
   let rankP = null;
+  // 会場の サーバーが あるか。「ある／ない」が はっきり したときだけ 覚える。
+  // 時間切れ・通信エラー（Wi-Fi が こんでいる とき など）は 覚えずに、次に 呼ばれたとき もういちど 確かめる。
   function rankPing() {
     if (rankP) return rankP;
-    rankP = new Promise(res => {
+    const p = new Promise(res => {
+      const unsure = () => { if (rankP === p) rankP = null; res(false); };
       try {
         if (!/^https?:$/.test(location.protocol) || !window.fetch) return res(false);
         const ac = window.AbortController ? new AbortController() : null;
-        const to = setTimeout(() => { if (ac) ac.abort(); res(false); }, 2500);
+        const to = setTimeout(() => { if (ac) ac.abort(); unsure(); }, 6000);
         fetch("/api/ping", { cache: "no-store", signal: ac ? ac.signal : undefined })
-          .then(r => r.ok ? r.json() : null).then(j => { clearTimeout(to); res(!!(j && j.ok === true)); })
-          .catch(() => { clearTimeout(to); res(false); });
+          .then(r => r.ok ? r.json().catch(() => null) : null).then(j => { clearTimeout(to); res(!!(j && j.ok === true)); })
+          .catch(() => { clearTimeout(to); unsure(); });
       } catch (e) { res(false); }
     });
+    rankP = p;
     return rankP;
   }
   const HIRA_ROWS = ["あいうえお", "かきくけこ", "さしすせそ", "たちつてと", "なにぬねの", "はひふへほ", "まみむめも", "や　ゆ　よ", "らりるれろ", "わをんー　"];
@@ -116,7 +120,8 @@ const LAB = (() => {
     return n ? name.slice(0, -1) + n : name;
   }
   // ニックネーム入力画面（あそぶ 前に 出す）。ctx = { initial, onOK(name), onCancel() }
-  let playerName = "", curName = "";   // この端末で 最後に 入れた 名前（「もう一度」の ときに 出しておく）
+  let playerName = "", curName = "";   // この端末で 最後に 入れた 名前（つぎの ゲームでも 出しておく）
+  try { const sv = sessionStorage.getItem("labs_nick") || ""; if (/^[\u3041-\u3096\u30A1-\u30FAーA-Za-z0-9]{1,8}$/.test(sv)) playerName = sv; } catch (e) {}
   function openNick(ctx) {
     let name = ctx.initial || "", tab = /^[A-Za-z0-9]+$/.test(name) ? "abc" : "hira", busy = false;
     const ov = $(`<div class="overlay nick" role="dialog" aria-label="ニックネーム">
@@ -125,7 +130,7 @@ const LAB = (() => {
       <div class="nk-tabs"><button class="nk-tab" data-t="hira">ひらがな</button><button class="nk-tab" data-t="abc">ABC・123</button></div>
       <div class="nk-keys"></div>
       <div class="nk-mods"><button class="nkey nkmod" data-m="daku">゛</button><button class="nkey nkmod" data-m="handaku">゜</button><button class="nkey nkmod" data-m="small">小</button><button class="nkey nkmod" data-act="del">けす（1字）</button></div>
-      <div class="nk-acts"><button class="btn sub" data-act="cancel">もどる</button><button class="btn sub" data-act="clear">ぜんぶ けす</button><button class="btn orange" data-act="ok" disabled>OK（はじめる）</button></div>
+      <div class="nk-acts"><button class="btn sub" data-act="cancel">もどる</button><button class="btn sub" data-act="clear">ぜんぶ けす</button><button class="btn orange" data-act="ok" disabled>${ctx.okLabel || "OK（はじめる）"}</button></div>
       <div class="nk-msg" role="status"></div></div>`);
     const slots = ov.querySelector(".nk-slots"), keys = ov.querySelector(".nk-keys"), msg = ov.querySelector(".nk-msg"), okb = ov.querySelector('[data-act="ok"]');
     slots.append($(`<span class="nkname"></span>`));
@@ -156,7 +161,7 @@ const LAB = (() => {
       else if (act === "ok") {
         if (!name.length || busy) return;
         busy = true; draw(); say("かくにん しているよ…");
-        const go = () => { playerName = name; close(); ctx.onOK(name); };
+        const go = () => { playerName = name; try { sessionStorage.setItem("labs_nick", name); } catch (e) {} close(); ctx.onOK(name); };
         const ac = window.AbortController ? new AbortController() : null, to = setTimeout(() => { if (ac) ac.abort(); }, 5000);
         fetch("/api/name", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ac ? ac.signal : undefined, body: JSON.stringify({ name }) })
           .then(r => r.json().catch(() => ({})))
@@ -201,6 +206,7 @@ const LAB = (() => {
     const ov = $(`<div class="overlay">
       <div class="icon">${opt.icon || ""}</div>${opt.lab ? `<div class="lab">${opt.lab}</div>` : ""}<h1>${opt.title}</h1>
       <ul class="how">${(opt.how || []).map(l => `<li>${l}</li>`).join("")}</ul>
+      <div class="nickchip" style="display:none"><span>なまえ：<b></b> さん</span><button class="btn sub nickchg">かえる</button></div>
       <div class="levels"></div>
       ${b ? `<div class="small">これまでの <ruby>最高<rt>さいこう</rt></ruby>：<b>${b}</b> <ruby>点<rt>てん</rt></ruby></div>` : ""}</div>`);
     const lv = ov.querySelector(".levels");
@@ -211,15 +217,26 @@ const LAB = (() => {
         sfx("start");
         const begin = () => { curLevel = key; ov.remove(); setScore(0); showBack(); opt.onStart(key); };
         if (RANK_GAMES.indexOf(opt.id) < 0) { curName = ""; begin(); return; }
+        if (curName) { begin(); return; }                       // 名前は さいしょに 入れて ある
         rankPing().then(ok => {
           if (!ok) { curName = ""; begin(); return; }          // 会場の サーバーが ない とき（GitHub など）は 名前なしで はじめる
-          openNick({ initial: playerName, onOK: (nm) => { curName = nm; begin(); }, onCancel: () => {} });
+          if (stage.querySelector(".overlay.nick")) return;
+          openNick({ initial: playerName, onOK: (nm) => { curName = nm; begin(); }, onCancel: () => {} });   // 名前を 入れずに 進んだ とき
         });
       });
       lv.append(bt);
     });
     stage.append(ov);
-    fitOverlay(ov);
+    // さいしょに 名前を きく（会場の サーバーが ある ときだけ）。入れた 名前は レベルの 上に 出し、「かえる」で 入れなおせる。
+    const chip = ov.querySelector(".nickchip");
+    const drawChip = () => { chip.style.display = curName ? "" : "none"; chip.querySelector("b").textContent = curName; fitOverlay(ov); };
+    const askName = (initial) => openNick({ initial, okLabel: "OK（つぎへ）", onOK: (nm) => { curName = nm; drawChip(); },
+                                            onCancel: () => { if (!curName && fromMenu) goMenu(); } });
+    chip.querySelector(".nickchg").addEventListener("click", () => { sfx("tap"); askName(curName); });
+    drawChip();
+    if (RANK_GAMES.indexOf(opt.id) >= 0 && !curName) {
+      rankPing().then(ok => { if (ok && !curName && ov.isConnected && !stage.querySelector(".overlay.nick")) askName(playerName); });
+    }
   }
   // 中身が画面より長いときは、全体を少し縮めて 1 画面に収める（それでも足りなければスクロール）
   function fitOverlay(ov) {
