@@ -1,4 +1,4 @@
-// とちぎ農研セ 研究室ゲーム 共通部品
+// とちぎ農研セ タブレットゲーム 共通部品
 // 使い方は LABS_SPEC.md の「共通部品」を参照。<script src="labs_common.js"> を body の最後（ゲームの script の前）で読み込む。
 "use strict";
 // ---- 画面の拡大（ピンチ・ダブルタップ）をふせぐ。iPhone/iPad の Safari は user-scalable=no を無視するため ----
@@ -74,7 +74,7 @@ const LAB = (() => {
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const best = () => { try { return Number(localStorage.getItem("labs_best_" + opt.id) || 0); } catch (e) { return 0; } };
   const saveBest = (s) => { try { if (s > best()) localStorage.setItem("labs_best_" + opt.id, String(s)); } catch (e) {} };
-  // どこから来たか：?from=menu（統合メニュー）／?from=lab-fruit（研究室ごとのメニュー）／なし（単独で開いた）
+  // どこから来たか：?from=menu（統合メニュー）／?from=lab-fruit（絞り込みメニュー）／なし（単独で開いた）
   const FROM = (() => { try { return new URLSearchParams(location.search).get("from") || ""; } catch (e) { return ""; } })();
   const fromMenu = FROM === "menu" || /^lab-[a-z]+$/.test(FROM);
   function menuUrl() { return FROM === "menu" ? "index.html" : "index.html?lab=" + FROM.slice(4); }
@@ -180,7 +180,7 @@ const LAB = (() => {
     document.documentElement.style.setProperty("--accent", o.color || "#2e7d32");
     document.title = o.title;
     bar = $(`<header id="labbar"><button class="back">${fromMenu ? "◀ メニュー" : "◀ さいしょへ"}</button>
-      <div class="ttl"><small>${o.lab}</small>${o.icon || ""} ${o.title}</div>
+      <div class="ttl">${o.lab ? `<small>${o.lab}</small>` : ""}${o.icon || ""} ${o.title}</div>
       <div class="pill" id="labtime" style="display:none"></div><div class="pill" id="labscore">0 てん</div></header>`);
     stage = document.getElementById("stage") || $(`<main id="stage"></main>`);
     document.body.prepend(bar); if (!stage.parentNode) document.body.append(stage);

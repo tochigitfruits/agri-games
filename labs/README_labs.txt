@@ -5,13 +5,13 @@
   インターネットも Python も不要です（カメラも使いません）。
   操作は画面タッチ（パソコンはマウス）。
 
-■ ブースごとに 1 本だけ出したいとき
+■ 1 本だけ出したいとき
   index.html のうしろに ?only=◯◯ をつけて開く（ブックマークやショートカットにしておく）。
-    いちご研究所 … ?only=ichigo        野菜 … ?only=yasai
-    果樹 … ?only=fruit,budou           花き … ?only=flower
-    水稲 … ?only=ine                   麦類 … ?only=mugi
-    生物工学 … ?only=dna               土壌環境 … ?only=dojo
-    病理昆虫 … ?only=kubiaka           環境指導部 … ?only=kankyo
+    いちご … ?only=ichigo              トマト … ?only=yasai
+    なし・ぶどう … ?only=fruit,budou   あじさい … ?only=flower
+    たんぼ … ?only=ine                 むぎ … ?only=mugi
+    DNA … ?only=dna                    つち … ?only=dojo
+    クビアカ … ?only=kubiaka           むしの よほう … ?only=kankyo
   ゲームのファイル（lab_dna.html など）を直接開いても遊べます。
 
 ■ タブレットでのおすすめ設定

@@ -172,7 +172,7 @@ function pickVarieties(level) {
   return sample(st, 5).concat(aj, sample(rest, 3));
 }
 const nameK = v => NAME_K[v.n] || v.n;
-/* いちごの 品種ごとの 絵（大きさ・色・形を 変える）。写真と 研究所の 説明を もとに：
+/* いちごの 品種ごとの 絵（大きさ・色・形を 変える）。写真と 品種の 説明を もとに：
    スカイベリー＝いちばん 大きく 色は やや うすめ／とちあいか＝次に 大きく 色が こく、ヘタの ところが 少し くぼむ／
    とちおとめ＝いちばん 標準的な 形と 色／とちひめ＝先に むかって 細く、色が 少し こい／なつおとめ＝色が ほんの 少し くすみ、形は まるみ */
 const BERRY = {
@@ -602,7 +602,7 @@ function endGame(g, cleared) {
 }
 
 LAB.init({
-  id: "hinshu", title: "とちぎ生まれの 品種 しんけいすいじゃく", lab: "", icon: LAB.spr("ichigo_tochiaika","🃏"), color: "#2e7d32",
+  id: "hinshu", title: "とちぎ生まれの 品種 しんけいすいじゃく", lab:"", icon: LAB.spr("ichigo_tochiaika","🃏"), color: "#2e7d32",
   how: [
     "カードを 2" + R("枚", "まい") + " めくって、ペアを " + R("見", "み") + "つけよう",
     "ペアが そろうと、その " + R("品種", "ひんしゅ") + "の " + R("説明", "せつめい") + "が " + R("出", "で") + "るよ",
