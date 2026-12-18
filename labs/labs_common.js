@@ -128,9 +128,9 @@ const LAB = (() => {
       <div class="nk-acts"><button class="btn sub" data-act="cancel">もどる</button><button class="btn sub" data-act="clear">ぜんぶ けす</button><button class="btn orange" data-act="ok" disabled>OK（はじめる）</button></div>
       <div class="nk-msg" role="status"></div></div>`);
     const slots = ov.querySelector(".nk-slots"), keys = ov.querySelector(".nk-keys"), msg = ov.querySelector(".nk-msg"), okb = ov.querySelector('[data-act="ok"]');
-    for (let i = 0; i < 8; i++) slots.append($(`<span class="nkslot"></span>`));
+    slots.append($(`<span class="nkname"></span>`));
     function draw() {
-      [...slots.children].forEach((s, i) => { s.textContent = name[i] || ""; s.classList.toggle("nkcur", i === name.length); });
+      const box = slots.firstChild; box.textContent = name; box.classList.toggle("nkempty", !name.length);   // 1 つの 入力らん（文字数の 丸は 出さない）
       okb.disabled = busy || !name.length;
       ov.querySelectorAll(".nkmod[data-m]").forEach(b => { b.style.display = tab === "hira" ? "" : "none"; });
     }
@@ -147,7 +147,7 @@ const LAB = (() => {
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || busy) return;
       if (b.classList.contains("nk-tab")) { tab = b.dataset.t; ov.querySelectorAll(".nk-tab").forEach(x => x.classList.toggle("nkon", x === b)); sfx("tap"); fill(); draw(); return; }
-      if (b.dataset.c) { if (name.length < 8) { name += b.dataset.c; sfx("tap"); } else say("もじは 8こまでだよ", true); draw(); return; }
+      if (b.dataset.c) { if (name.length < 8) { name += b.dataset.c; sfx("tap"); } else { say("これ いじょうは はいらないよ（8もじまで）", true); sfx("ng"); } draw(); return; }
       if (b.dataset.m) { name = modLast(name, b.dataset.m); sfx("tap"); say(""); draw(); return; }
       const act = b.dataset.act;
       if (act === "del") { name = name.slice(0, -1); sfx("tap"); say(""); draw(); }
