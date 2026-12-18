@@ -596,9 +596,39 @@ function endGame(g, cleared) {
     detail += `<br>${R("起", "お")}きた${R("災害", "さいがい")}：${happened}<br>${R("前", "まえ")}もって ${R("防", "ふせ")}いだ：${g.blockedN} ${R("回", "かい")}　${R("応急対策", "おうきゅうたいさく")}：${g.emergN} ${R("回", "かい")}　${R("枯", "か")}れた${R("品種", "ひんしゅ")}：${dead}`;
   }
   if (list) detail += `<div class="hsl" style="margin:.4em auto 0">${list}</div>`;
+  if (cleared && RALLY_UM) detail = rallyBox(g.level) + "<br>" + detail;
   LAB.finish({ score, stars, message: msg, detail, tips: g.level === "super" ? TIPS_FIX.concat([TIP_SUPER]) : TIPS_FIX });
   window.__HSlast = { score, matched: g.matched, miss: g.miss, blocked: g.blockedN, emerg: g.emergN, hist: g.hist, log: g.log, peeked: g.peeked };
   G = null;
+}
+
+/* ---- 公開デーのスタンプラリー（牛指導マスターから ?um=<牧場ID> 付きで開いたときだけ） ----
+   クリアしたら、レベルごとの 4 けたの合言葉を出す。牛指導マスター（farm.js の rallyCodes）と同じ計算。um が無いときは何もしない */
+const RALLY_UM = (() => { try { const v = new URLSearchParams(location.search).get("um") || ""; return /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : ""; } catch (e) { return ""; } })();
+function rallyCodes(um) {   // {easy, normal, hard, super} → "0000"〜"9999"（レベルどうしで重ならない）
+  const out = {}, used = {};
+  ["easy", "normal", "hard", "super"].forEach(k => {
+    let n = 0, c;
+    do {
+      const s = "openday-rally|2026-12-19|" + k + "|" + um + (n ? "#" + n : "");
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h >>>= 0;
+      c = String(h % 10000).padStart(4, "0"); n++;
+    } while (used[c]);
+    used[c] = 1; out[k] = c;
+  });
+  return out;
+}
+function rallyBox(level) {
+  if (!RALLY_UM || !LV[level]) return "";
+  const LVN = { easy: "イージー", normal: "ノーマル", hard: "ハード", super: "スーパーハード" };
+  const code = rallyCodes(RALLY_UM)[level];
+  window.__HSrally = { um: RALLY_UM, level, code };
+  return `<div id="hs-rally" style="margin:.3em auto .4em;padding:.25em .8em;background:#fff8e1;border:4px solid #ff8f00;border-radius:16px;color:#4e342e;font-weight:900;line-height:1.4;display:inline-block">` +
+    `<div style="font-size:clamp(13px,min(2.6vw,3vh),24px)">🎴 牛マスの合言葉</div>` +
+    `<div style="font-size:clamp(34px,min(9vw,10vh),84px);letter-spacing:.12em;font-family:ui-monospace,Menlo,monospace" class="rcode">${code}</div>` +
+    `<div style="font-size:clamp(13px,min(2.6vw,3vh),24px)">（${LVN[level]}）</div></div>`;
 }
 
 LAB.init({
