@@ -119,3 +119,9 @@ ruby{ruby-position:over}
 
 /* AI スプライト（<img class="spr">）：文字と同じ高さ・クリックはじゃましない */
 img.spr{height:1em;width:auto;max-width:none;vertical-align:-.14em;display:inline-block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+/* 結果画面：ランキングの 結果 */
+.rankres{background:#e3f2fd;border:3px solid #1976d2;border-radius:calc(var(--u)*1.6);padding:.5em 1em;font-weight:900;font-size:max(15px,calc(var(--u)*2.4));line-height:1.9;text-align:center}
+.rankres.ok{background:#fff8e1;border-color:#f9a825}.rankres .rk{font-size:1.6em;color:#e65100}.rankres .btn{font-size:.8em;padding:.2em .8em;margin-left:.5em}
+
+@media (max-width:520px){.nick .nk-acts{gap:6px}.nick .nk-acts .btn{font-size:14px;padding:.35em .6em;white-space:nowrap}}
