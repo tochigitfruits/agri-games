@@ -288,7 +288,7 @@ const LAB = (() => {
             clearTimeout(to);
             if (j && j.ok) {
               const lv = opt.levels === false ? "" : LEVEL_NAME[lvKey] + "で ";
-              box.innerHTML = `🏆 <b class="rknm"></b> さんは ${lv}<b class="rk">${j.rank}</b><ruby>位<rt>い</rt></ruby>！${j.rank <= 5 ? " ランキング<ruby>画面<rt>がめん</rt></ruby>に でるよ！" : ""}`;
+              box.innerHTML = `🏆 <b class="rknm"></b> さんは ${lv}<b class="rk">${j.rank}</b><ruby>位<rt>い</rt></ruby>！${j.rank <= 5 && j.shown !== false ? " ランキング<ruby>画面<rt>がめん</rt></ruby>に でるよ！" : ""}`;
               box.querySelector(".rknm").textContent = myName; box.classList.add("ok"); fitOverlay(ov); return;
             }
             if (s === 429 && tries < 4) { setTimeout(send, 3200); return; }
